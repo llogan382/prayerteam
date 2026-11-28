@@ -2,7 +2,7 @@
 
 One Expo app for iOS, Android and the web (ADR 0001), a Fastify API (ADR 0002) and AWS hosting defined in CDK (ADR 0005), in one pnpm + Turborepo workspace.
 
-Needs Node 24 (`.nvmrc`), pnpm 12 (`packageManager`; run `corepack enable` once) and Docker, for the local Postgres in `compose.yaml` (port 54320).
+Needs Node 24 (`.nvmrc`), pnpm 12 (`packageManager`; run `corepack enable` once) and Docker, for the local Postgres (port 54320) and Mailpit in `compose.yaml`. Every email the API sends locally, such as a password reset, lands in Mailpit at http://localhost:8025.
 
 ## Commands
 
@@ -11,7 +11,7 @@ Run from the repository root.
 | Command | What it does |
 |---|---|
 | `pnpm install` | Install every workspace package. |
-| `pnpm dev` | Start Postgres (Docker Compose), then the API (`node --watch`, port 3000) and the Expo dev server together. The web app reaches `/api` through the dev server's proxy. |
+| `pnpm dev` | Start Postgres and Mailpit (Docker Compose), then the API (`node --watch`, port 3000) and the Expo dev server together. The web app reaches `/api` through the dev server's proxy. |
 | `pnpm db:migrate` | Apply the committed migrations in `packages/db/migrations` to the local database. |
 | `pnpm db:seed` | Create the demo Account ("Sam Demo", `demo@prayerteam.example`, password `pray-for-one-another`) in the local database. Safe to run again. |
 | `pnpm generate` | Write `apps/server/openapi.json` from the routes, then the typed client in `packages/api-client`. Commit both; CI fails if they are stale. |

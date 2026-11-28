@@ -43,6 +43,9 @@ catalog:
   better-auth: 1.7.28
   auth: 1.7.28
   "@better-auth/expo": 1.7.28
+  # Auth email (apps/server, #32): SMTP to Mailpit locally, SES in production
+  nodemailer: ^10.6.1
+  "@aws-sdk/client-sesv2": ^3.1179.0
   # Typed API client (packages/api-client, ADR 0002)
   openapi-typescript: 7.13.0
   openapi-fetch: 0.17.0
@@ -82,3 +85,4 @@ minimumReleaseAgeExclude:
   - "@fallow-cli/win32-arm64-msvc@3.50.0"
   - "@fallow-cli/win32-x64-msvc@3.50.0"
   - fallow@3.50.0
+  - "@aws-sdk/client-sesv2@3.1179.0"

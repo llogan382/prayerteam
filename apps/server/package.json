@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-sesv2": "catalog:",
     "@better-auth/expo": "catalog:",
     "@fastify/swagger": "catalog:",
     "@prayerteam/db": "workspace:*",
@@ -21,6 +22,7 @@
     "drizzle-orm": "catalog:",
     "fastify": "catalog:",
     "fastify-type-provider-zod": "catalog:",
+    "nodemailer": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -3,6 +3,7 @@
 import { createDatabase, localDatabaseUrl } from "@prayerteam/db";
 import { MinimumVersions } from "@prayerteam/domain";
 import { buildApp } from "./app.ts";
+import { type EmailSender, sesEmailSender, smtpEmailSender } from "./email.ts";
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -31,14 +32,36 @@ function setting(name: string, developmentDefault: string): string {
 const database = createDatabase({ connectionString: setting("DATABASE_URL", localDatabaseUrl("prayerteam")) });
 const baseUrl = setting("AUTH_BASE_URL", "http://localhost:8081");
 
+// The proxies in front of the server: 2 in production (deploy/README.md).
+function proxyHops(): number {
+  const hops = Number(setting("TRUST_PROXY_HOPS", "0"));
+  if (!Number.isInteger(hops) || hops < 0) throw new Error(`TRUST_PROXY_HOPS must be a whole number, got ${hops}`);
+  return hops;
+}
+
+// SES in production (ADR 0005); SMTP to the Compose Mailpit in local dev
+// and Playwright (#32).
+function emailSender(): EmailSender {
+  const transport = setting("EMAIL_TRANSPORT", "smtp");
+  const from = setting("EMAIL_FROM", "Prayer Team <no-reply@prayerteam.example>");
+  if (transport === "ses") return sesEmailSender({ region: setting("AWS_REGION", "us-east-1"), from });
+  if (transport === "smtp") {
+    return smtpEmailSender({ host: setting("SMTP_HOST", "127.0.0.1"), port: Number(setting("SMTP_PORT", "1025")), from });
+  }
+  throw new Error(`EMAIL_TRANSPORT must be "ses" or "smtp", got ${JSON.stringify(transport)}`);
+}
+
 const app = await buildApp({
   logger: { level: process.env.LOG_LEVEL ?? "info" },
+  trustProxy: proxyHops(),
   minimumVersions: () => minimumVersions,
   database: database.db,
   auth: {
     secret: setting("AUTH_SECRET", "development-only-secret-not-for-production"),
     baseUrl,
     trustedOrigins: setting("AUTH_TRUSTED_ORIGINS", baseUrl).split(","),
+    email: emailSender(),
+    rateLimit: true,
   },
 });
 
