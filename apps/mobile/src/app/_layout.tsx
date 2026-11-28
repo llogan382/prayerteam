@@ -1,16 +1,36 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { Platform } from "react-native";
-import { queryClient } from "../api";
+import { useSessionState } from "../auth";
 import { ForcedUpdate } from "../forced-update";
+import { queryClient } from "../query-client";
+import { Loading } from "../ui";
 import { useUpgradeRequired } from "../upgrade";
 
 export default function RootLayout() {
   // The web build is always the newest, so it is never forced to update.
   const forcedUpdate = useUpgradeRequired() && Platform.OS !== "web";
+  return <QueryClientProvider client={queryClient}>{forcedUpdate ? <ForcedUpdate /> : <Routes />}</QueryClientProvider>;
+}
+
+// Signed-out Accounts see only the auth group, signed-in ones only the app
+// group (#32); either is sent to the other's first screen. Nothing renders
+// until the session is known, so a signed-out screen never flashes a
+// signed-in one. The reset page is open to both, since its link is opened
+// from an email. This is UX only: the API enforces every rule.
+function Routes() {
+  const session = useSessionState();
+  if (session === "loading") return <Loading testID="session-loading" />;
+  const signedIn = session === "signed-in";
   return (
-    <QueryClientProvider client={queryClient}>
-      {forcedUpdate ? <ForcedUpdate /> : <Stack screenOptions={{ headerShown: false }} />}
-    </QueryClientProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn} redirectTo="/">
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Screen name="reset-password" />
+    </Stack>
   );
 }

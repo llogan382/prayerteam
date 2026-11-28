@@ -11,6 +11,7 @@ export {
   problemCodes,
   problemContentType,
 } from "./problem.ts";
+export { minPasswordLength } from "./password.ts";
 export { ListQuery, Page } from "./pagination.ts";
 export { PlaceholderItem, PlaceholderItemPage } from "./placeholder.ts";
 export {

@@ -1,5 +1,6 @@
 import type { Database } from "@prayerteam/db";
 import { schema } from "@prayerteam/db";
+import { minPasswordLength } from "@prayerteam/domain";
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -60,7 +61,7 @@ export function createAuth(db: Database, config: AuthConfig, runInBackground?: (
       // No open sign-up: Accounts are created by Accounts.create()
       // (accounts.ts), which the joining flows and the seed call.
       disableSignUp: true,
-      minPasswordLength: 8,
+      minPasswordLength,
       revokeSessionsOnPasswordReset: true,
       // Better Auth's default lifetime, an hour; the link works once.
       // The reset email says "within the next hour"; change both together.

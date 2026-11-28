@@ -14,6 +14,6 @@ test("the web app sends its version and platform and is never blocked, however h
   expect(response.status()).toBe(200);
   expect(await response.json()).toMatchObject({ minimumVersions: { ios: "99.0.0", android: "99.0.0" } });
 
-  await expect(page.getByTestId("home-app-name")).toHaveText("Prayer Team");
+  await expect(page.getByTestId("sign-in-app-name")).toHaveText("Prayer Team");
   await expect(page.getByTestId("forced-update")).toHaveCount(0);
 });
