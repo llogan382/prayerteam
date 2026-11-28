@@ -2,11 +2,13 @@ import { createTestDatabase } from "@prayerteam/db/testing";
 import type { LightMyRequestResponse } from "fastify";
 import { afterAll, afterEach } from "vitest";
 import { buildApp, type App, type AppConfig } from "../src/app.ts";
+import type { Email, EmailSender } from "../src/email.ts";
 import { noMinimumVersions } from "../src/version-check.ts";
 
 // Each test file gets its own copy of the migrated database (#14).
 const database = await createTestDatabase();
 afterAll(() => database.close());
+export const testDatabaseUrl = database.connectionString;
 
 export const origin = "http://localhost:8081";
 
@@ -17,15 +19,33 @@ afterEach(async () => {
 });
 
 export async function testApp(config: Partial<AppConfig> = {}): Promise<App> {
-  const app = await buildApp({
-    logger: false,
-    minimumVersions: noMinimumVersions,
-    database: database.db,
-    auth: testAuthConfig(origin),
-    ...config,
-  });
+  const auth = config.auth ?? testAuthConfig(origin);
+  const app = await buildApp({ logger: false, trustProxy: 0, minimumVersions: noMinimumVersions, database: database.db, ...config, auth });
   open.push(app);
+  senders.set(app, auth.email);
   return app;
+}
+
+// The recording email sender (#32): keeps every email an app sent, so a
+// test can read what reached the inbox.
+type RecordingEmailSender = EmailSender & { outbox: Email[] };
+const senders = new WeakMap<App, EmailSender>();
+
+function recordingEmailSender(): RecordingEmailSender {
+  const outbox: Email[] = [];
+  return {
+    outbox,
+    async send(email) {
+      outbox.push(email);
+    },
+  };
+}
+
+// Every email the app has sent so far, oldest first.
+export function sentEmails(app: App): Email[] {
+  const sender = senders.get(app);
+  if (!sender || !("outbox" in sender)) throw new Error("This app was not built with a recording email sender");
+  return (sender as RecordingEmailSender).outbox;
 }
 
 // A new Account with a unique email, created the way the joining flows will.
@@ -59,4 +79,8 @@ export const testAuthConfig = (baseUrl: string) => ({
   secret: "test-secret-at-least-32-characters-long",
   baseUrl,
   trustedOrigins: [baseUrl],
+  email: recordingEmailSender(),
+  // Off, because these tests sign in many times from one address; on in
+  // test/rate-limits.test.ts.
+  rateLimit: false,
 });

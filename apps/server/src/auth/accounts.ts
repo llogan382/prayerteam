@@ -64,7 +64,13 @@ export interface Accounts {
 }
 
 export function createAccounts(db: Database, config: AuthConfig): Accounts {
-  const auth = createAuth(db, config);
+  // Better Auth's background work, such as reset emails, finished before
+  // the app closes so a shutdown doesn't drop an email.
+  const background = new Set<Promise<unknown>>();
+  const auth = createAuth(db, config, (work) => {
+    background.add(work);
+    void work.finally(() => background.delete(work));
+  });
   return {
     create: (input) => createAccount(auth, input),
     async revokeAllSessions(accountId) {
@@ -73,6 +79,9 @@ export function createAccounts(db: Database, config: AuthConfig): Accounts {
     },
     mount(api) {
       api.addHook("onRequest", requireSession(auth));
+      api.addHook("onClose", async () => {
+        await Promise.allSettled(background);
+      });
       mountAuthEndpoints(api, auth, config.baseUrl);
     },
   };
@@ -136,11 +145,16 @@ function hasCode(error: unknown, code: string): boolean {
   return false;
 }
 
+// The request's headers for Better Auth, with X-Forwarded-For replaced by
+// the one client address Fastify resolved (request.ip), which Better Auth
+// rate-limits by and records on the session. Whatever a client puts in the
+// header itself is ignored, except for the hops AppConfig.trustProxy trusts.
 function headersOf(request: FastifyRequest): Headers {
   const headers = new Headers();
   for (const [name, value] of Object.entries(request.headers)) {
     if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(", ") : value);
   }
+  headers.set("x-forwarded-for", request.ip);
   return headers;
 }
 

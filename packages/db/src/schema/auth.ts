@@ -6,10 +6,12 @@
 // - ids are uuid with a uuidv7() default (Better Auth's generateId: false)
 // - every timestamp is timestamptz
 // - no relations; nothing queries across these tables yet
+// The one exception: rate_limit.last_request stays the generated bigint,
+// because Better Auth stores epoch milliseconds there, not a timestamp.
 // When Better Auth's schema changes, regenerate, re-apply these three
 // adaptations, then `db:generate` a migration.
 import { sql } from "drizzle-orm";
-import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 const id = () => uuid("id").primaryKey().default(sql`uuidv7()`);
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -85,3 +87,13 @@ export const verification = pgTable(
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
+
+// Rate-limit counters, one per client address and endpoint, so limits hold
+// across restarts and both servers of a deploy. `last_request` is Better
+// Auth's epoch milliseconds, not a timestamp.
+export const rateLimit = pgTable("rate_limit", {
+  id: id(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});

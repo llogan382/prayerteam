@@ -12,6 +12,7 @@ import { noMinimumVersions } from "./version-check.ts";
 const database = createDatabase({ connectionString: "postgres://unused/unused" });
 const app = await buildApp({
   logger: false,
+  trustProxy: 0,
   minimumVersions: noMinimumVersions,
   database: database.db,
   auth: offlineAuthConfig,

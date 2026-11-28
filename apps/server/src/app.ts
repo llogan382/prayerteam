@@ -18,6 +18,11 @@ import { appVersionCheck, type MinimumVersionsProvider } from "./version-check.t
 // instance with their own config. Only main.ts reads the environment.
 export interface AppConfig {
   logger: FastifyServerOptions["logger"];
+  // How many proxies in front of the server to trust in X-Forwarded-For,
+  // so request.ip, which rate limits count by, is the client's address:
+  // 2 in production (CloudFront, then Caddy: deploy/README.md), 0 when
+  // clients connect directly.
+  trustProxy: number;
   // The iOS and Android minimum app versions, read on every checked request.
   minimumVersions: MinimumVersionsProvider;
   // The app's Postgres (packages/db). Better Auth's tables live there too.
@@ -39,7 +44,12 @@ declare module "fastify" {
 // Builds a ready Fastify instance without listening. Tests call it with
 // inject(); main.ts is the only caller that listens.
 export async function buildApp(config: AppConfig) {
-  const app = Fastify({ logger: config.logger }).withTypeProvider<ZodTypeProvider>();
+  const app = Fastify({
+    logger: config.logger,
+    // Hop 0 is the socket's peer; each trusted hop lets Fastify read one
+    // more address back from the end of X-Forwarded-For.
+    trustProxy: (_address, hop) => hop < config.trustProxy,
+  }).withTypeProvider<ZodTypeProvider>();
   const accounts = createAccounts(config.database, config.auth);
   app.decorate("accounts", accounts);
   // Requests are validated and responses serialized through their Zod
