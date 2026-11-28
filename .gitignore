@@ -25,3 +25,6 @@ cdk.out/
 
 # Better Auth's raw generated schema (apps/server auth:generate)
 .better-auth/
+
+# Claude Code agent worktrees
+.claude/worktrees/
