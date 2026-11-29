@@ -13,6 +13,7 @@ describe("OpenAPI document", () => {
       "/api/church/email-invites",
       "/api/church/email-invites/{inviteId}",
       "/api/church/email-invites/{inviteId}/resend",
+      "/api/church/membership",
       "/api/comments/{id}",
       "/api/email-invites/by-token/{token}",
       "/api/email-invites/by-token/{token}/accept",

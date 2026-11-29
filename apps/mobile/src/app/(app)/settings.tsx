@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../../api";
 import { signOut } from "../../session";
 import { BlockedMembers } from "../../settings/blocked-members";
+import { LeaveChurch } from "../../settings/leave-church";
 import { Button, Notice, Screen, TextLink, Title } from "../../ui";
 
 export default function Settings() {
@@ -24,6 +25,7 @@ export default function Settings() {
       </TextLink>
       <InvitesLink />
       <BlockedMembers />
+      <LeaveChurch />
       {failed ? (
         <Notice testID="settings-sign-out-error" tone="error">
           Couldn't sign out. Check your connection and try again.

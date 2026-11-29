@@ -7,9 +7,9 @@
 // - a Team membership's Member and Team are in the same Church
 // - a Block's two Members are in the same Church
 import { sql } from "drizzle-orm";
-import { boolean, index, pgTable, primaryKey, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, pgTable, primaryKey, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { account } from "./auth.ts";
-import { createdAt, id, updatedAt } from "./columns.ts";
+import { createdAt, id, timestamptz, updatedAt } from "./columns.ts";
 
 export const church = pgTable("church", {
   id: id(),
@@ -41,24 +41,30 @@ export const team = pgTable(
 );
 
 // An Account's place in one Church (GLOSSARY.md). Its display name is the
-// Account's.
+// Account's. When the Member leaves, the row stays as the former-member
+// identity (ADR 0010): no Account, no Teams, not a Church Admin, so their
+// content reads as Former member and Blocks on them still hold.
 export const member = pgTable(
   "member",
   {
     id: id(),
-    // At most one Member per Account: one Church each.
+    // At most one Member per Account: one Church each. Null once departed.
     accountId: uuid("account_id")
-      .notNull()
       .unique()
       .references(() => account.id),
     churchId: uuid("church_id")
       .notNull()
       .references(() => church.id, { onDelete: "cascade" }),
     isChurchAdmin: boolean("is_church_admin").notNull().default(false),
+    departedAt: timestamptz("departed_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (table) => [index("member_church_id_idx").on(table.churchId)],
+  (table) => [
+    index("member_church_id_idx").on(table.churchId),
+    check("member_departed_has_no_account", sql`(${table.accountId} is null) = (${table.departedAt} is not null)`),
+    check("member_departed_is_not_admin", sql`${table.departedAt} is null or not ${table.isChurchAdmin}`),
+  ],
 );
 
 export const teamMembership = pgTable(

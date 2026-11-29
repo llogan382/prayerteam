@@ -16,6 +16,10 @@ _Avoid_: User, profile
 A person who belongs to exactly one **Church** and to one or more of its **Teams**. Not interchangeable with **Account**: an Account may belong to no Church.
 _Avoid_: User, congregant
 
+**Former member**:
+How the app credits what a **Member** wrote after they left, were removed, or deleted their **Account**: no name, and nothing that leads back to them. Their **Prayer Requests**, **Updates** and **Comments** stay with the **Team**, and those **Prayer Requests** are **Archived**, except ones posted for a **Submitter**. Rejoining makes a new **Member**, never linked to the old content.
+_Avoid_: Deleted user, anonymous, ex-member
+
 **Church Admin**:
 A **Member** who manages their **Church**: creates **Teams**, assigns and removes **Members**, removes **Prayer Requests** and **Comments**, and shares each **Team**'s **Weekly Summary**. Can see the **Prayer Requests** of every **Team** in the **Church**.
 _Avoid_: Administrator, owner, leader

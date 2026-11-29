@@ -1,7 +1,7 @@
 // Blocks through the viewer (#33, #20). A Block hides the blocked Member's
 // content from the blocker only, silently. Both are in the same Church.
 import type { BlockedMember } from "@prayerteam/domain";
-import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { account } from "../schema/auth.ts";
 import { block } from "../schema/block.ts";
@@ -20,9 +20,10 @@ export async function listBlocks(db: Database, viewer: MemberViewer): Promise<Bl
     .orderBy(asc(account.name), asc(member.id));
 }
 
-// Another Member of the viewer's Church: the only kind that can be Blocked.
+// Another Member of the viewer's Church who hasn't left (ADR 0010): the
+// only kind that can be Blocked.
 function blockable(viewer: MemberViewer, memberId: string) {
-  return and(eq(member.id, memberId), eq(member.churchId, viewer.member.churchId), ne(member.id, viewer.member.id));
+  return and(eq(member.id, memberId), eq(member.churchId, viewer.member.churchId), ne(member.id, viewer.member.id), isNotNull(member.accountId));
 }
 
 // Block: an existing Block is a no-op. Yourself, a Member of another Church
