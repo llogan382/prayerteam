@@ -1,0 +1,91 @@
+import {
+  changePrayerRequest,
+  type Database,
+  type FeedPosition,
+  getPrayerRequest,
+  postPrayerRequest,
+  prayerRequestCounts,
+  type RequesterChange,
+  teamFeed,
+} from "@prayerteam/db";
+import {
+  NewPrayerRequest,
+  PrayerRequest,
+  PrayerRequestCounts,
+  PrayerRequestFeedQuery,
+  PrayerRequestPage,
+} from "@prayerteam/domain";
+import type { FastifyPluginAsync } from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
+import { z } from "zod";
+import { found, written } from "./outcome.ts";
+import { keysetPagination } from "./pagination.ts";
+import { memberViewer } from "./viewer.ts";
+
+const TeamParams = z.object({ teamId: z.uuid() });
+const PrayerRequestParams = z.object({ id: z.uuid() });
+
+// Keyset: the last request's created-at (Postgres's text, to the
+// microsecond) and id. Newest first.
+const feedPagination = keysetPagination({
+  position: z.object({ createdAt: z.string().min(1), id: z.uuid() }),
+  keyOf: (entry: { item: PrayerRequest; position: FeedPosition }) => entry.position,
+});
+
+// Prayer Requests (#33). Every route is for Members; all permission rules
+// are in the viewer-scoped queries (ADR 0004).
+export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
+  return async (plugin) => {
+    const api = plugin.withTypeProvider<ZodTypeProvider>();
+    const config = { member: true };
+
+    api.get(
+      "/teams/:teamId/prayer-requests",
+      { config, schema: { params: TeamParams, querystring: PrayerRequestFeedQuery, response: { 200: PrayerRequestPage } } },
+      async (request) => {
+        const viewer = memberViewer(request);
+        const { teamId } = request.params;
+        const page = await feedPagination.page(request.query, async (after, limit) =>
+          found(await teamFeed(db, viewer, { teamId, tab: request.query.tab, after, limit })),
+        );
+        return { items: page.items.map((entry) => entry.item), nextCursor: page.nextCursor };
+      },
+    );
+
+    api.get(
+      "/teams/:teamId/prayer-request-counts",
+      { config, schema: { params: TeamParams, response: { 200: PrayerRequestCounts } } },
+      async (request) => found(await prayerRequestCounts(db, memberViewer(request), request.params.teamId)),
+    );
+
+    api.post(
+      "/teams/:teamId/prayer-requests",
+      { config, schema: { params: TeamParams, body: NewPrayerRequest, response: { 201: PrayerRequest } } },
+      async (request, reply) => {
+        const posted = written(await postPrayerRequest(db, memberViewer(request), request.params.teamId, request.body));
+        return reply.code(201).send(posted);
+      },
+    );
+
+    api.get(
+      "/prayer-requests/:id",
+      { config, schema: { params: PrayerRequestParams, response: { 200: PrayerRequest } } },
+      async (request) => found(await getPrayerRequest(db, memberViewer(request), request.params.id)),
+    );
+
+    // The requester's actions, as idempotent PUT / DELETE on sub-resources.
+    const actions: [method: "put" | "delete", url: string, change: RequesterChange][] = [
+      ["put", "/prayer-requests/:id/answered", "mark_answered"],
+      ["delete", "/prayer-requests/:id/answered", "unmark_answered"],
+      ["put", "/prayer-requests/:id/archived", "archive"],
+      ["delete", "/prayer-requests/:id/archived", "unarchive"],
+    ];
+    for (const [method, url, change] of actions) {
+      api[method](
+        url,
+        { config, schema: { params: PrayerRequestParams, response: { 200: PrayerRequest } } },
+        async (request) => written(await changePrayerRequest(db, memberViewer(request), request.params.id, change)),
+      );
+    }
+  };
+}

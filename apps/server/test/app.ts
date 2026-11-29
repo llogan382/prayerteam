@@ -2,6 +2,7 @@ import { createTestDatabase } from "@prayerteam/db/testing";
 import type { LightMyRequestResponse } from "fastify";
 import { afterAll, afterEach } from "vitest";
 import { buildApp, type App, type AppConfig } from "../src/app.ts";
+import { createFixtureBuilder } from "../src/fixtures.ts";
 import type { Email, EmailSender } from "../src/email.ts";
 import { noMinimumVersions } from "../src/version-check.ts";
 
@@ -48,6 +49,12 @@ export function sentEmails(app: App): Email[] {
   return (sender as RecordingEmailSender).outbox;
 }
 
+// The fixture builder over this file's database (#33): each test builds its
+// own Church.
+export function fixtures(app: App) {
+  return createFixtureBuilder(database.db, app.accounts);
+}
+
 // A new Account with a unique email, created the way the joining flows will.
 export async function testAccount(app: App, overrides: { email?: string; password?: string } = {}) {
   const email = overrides.email ?? `account-${crypto.randomUUID()}@example.org`;
@@ -81,6 +88,6 @@ export const testAuthConfig = (baseUrl: string) => ({
   trustedOrigins: [baseUrl],
   email: recordingEmailSender(),
   // Off, because these tests sign in many times from one address; on in
-  // test/rate-limits.test.ts.
+  // test/rate-limits.ts.
   rateLimit: false,
 });

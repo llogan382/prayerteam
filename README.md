@@ -13,7 +13,7 @@ Run from the repository root.
 | `pnpm install` | Install every workspace package. |
 | `pnpm dev` | Start Postgres and Mailpit (Docker Compose), then the API (`node --watch`, port 3000) and the Expo dev server together. The web app reaches `/api` through the dev server's proxy. |
 | `pnpm db:migrate` | Apply the committed migrations in `packages/db/migrations` to the local database. |
-| `pnpm db:seed` | Create the demo Account ("Sam Demo", `demo@prayerteam.example`, password `pray-for-one-another`) in the local database. Safe to run again. |
+| `pnpm db:seed` | Create the demo Church in the local database: two Teams, the Church Admin "Sam Demo" (`demo@prayerteam.example`), three Members and sample Prayer Requests, all with the password `pray-for-one-another`. Safe to run again: it does nothing once `demo@prayerteam.example` exists, so a database seeded before the demo Church needs `docker compose down --volumes` first. |
 | `pnpm generate` | Write `apps/server/openapi.json` from the routes, then the typed client in `packages/api-client`. Commit both; CI fails if they are stale. |
 | `pnpm typecheck` | Type-check every package that has a `typecheck` script. |
 | `pnpm test` | Unit and integration tests: the API through `inject()` and `packages/db`, both against real Postgres (start it with `docker compose up -d`), and the CDK assertions. |

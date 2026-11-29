@@ -1,28 +1,66 @@
-import { productName } from "@prayerteam/domain";
+import { type PrayerRequestState, prayerRequestStates, type Team } from "@prayerteam/domain";
+import { router, useLocalSearchParams } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { api } from "../../api";
-import { Body, Loading, Notice, Screen, TextLink, Title } from "../../ui";
+import { Cards } from "../../feed/cards";
+import { FeedError } from "../../feed/feed-error";
+import { TeamHeader } from "../../feed/team-header";
+import { Loading } from "../../ui";
 
-// Home, signed in: the Account's display name from GET /api/me, standing in
-// for the Team feed that comes later.
-export default function Home() {
+// The Team feed (#33, prototype variant A from #17): a Team switcher, the
+// Active / Answered / Archived tabs with counts, and newest-first cards that
+// load more as you scroll. `?team=&tab=` keep the choice in the URL.
+export default function Feed() {
+  const params = useLocalSearchParams<{ team?: string; tab?: string }>();
   const me = api.query.useQuery("get", "/api/me");
+  const teams = api.query.useQuery("get", "/api/teams");
+  const tab: PrayerRequestState = prayerRequestStates.find((t) => t === params.tab) ?? "active";
 
-  if (me.isPending) return <Loading testID="home-loading" />;
+  if (teams.isPending) return <Loading testID="feed-loading" />;
+  if (teams.isError) return <FeedError />;
+  const items = teams.data.items;
+  const team = items.find((t) => t.id === params.team) ?? items[0];
   return (
-    <Screen testID="home">
-      {me.isError ? (
-        <Notice testID="home-error" tone="error">
-          Couldn't reach {productName}. Check your connection and try again.
-        </Notice>
+    <View testID="feed" style={styles.screen}>
+      <TeamHeader churchName={me.data?.member?.church.name} teams={items} team={team} tab={tab} />
+      {team ? (
+        <Cards teamId={team.id} tab={tab} />
       ) : (
-        <>
-          <Title testID="home-display-name">{me.data.displayName}</Title>
-          <Body>Your Team's Prayer Requests will appear here.</Body>
-        </>
+        <Text style={styles.empty}>You're not in a Team yet. Ask a Church Admin to add you to one.</Text>
       )}
-      <TextLink testID="home-settings" href="/settings">
-        Settings
-      </TextLink>
-    </Screen>
+      {items.some((t) => t.isMember) ? <ComposeButton team={team} /> : null}
+    </View>
   );
 }
+
+// Compose starts in the Team being viewed when the viewer can post there.
+function ComposeButton({ team }: { team: Team | undefined }) {
+  return (
+    <Pressable
+      testID="feed-compose"
+      accessibilityRole="button"
+      accessibilityLabel="New Prayer Request"
+      onPress={() => router.push({ pathname: "/compose", params: team?.isMember ? { team: team.id } : {} })}
+      style={styles.fab}
+    >
+      <Text style={styles.fabText}>+</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fafaf9" },
+  empty: { padding: 32, textAlign: "center", color: "#a8a29e" },
+  fab: {
+    position: "absolute",
+    right: 20,
+    bottom: 32,
+    height: 56,
+    width: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 28,
+    backgroundColor: "#4f46e5",
+  },
+  fabText: { fontSize: 30, color: "white" },
+});

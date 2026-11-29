@@ -2,6 +2,7 @@
 // (`pnpm --filter @prayerteam/server auth:generate`). Nothing connects: the
 // CLI reads the configuration, not the database.
 import { createDatabase } from "@prayerteam/db";
-import { createAuth, offlineAuthConfig } from "./auth.ts";
+import { createAuth } from "./auth.ts";
+import { offlineAuthConfig } from "./config.ts";
 
 export const auth = createAuth(createDatabase({ connectionString: "postgres://unused/unused" }).db, offlineAuthConfig);

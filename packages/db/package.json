@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./fixtures": "./src/fixtures.ts"
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
@@ -15,6 +16,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@prayerteam/domain": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "catalog:"
   },

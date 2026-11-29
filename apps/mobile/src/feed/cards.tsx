@@ -1,0 +1,74 @@
+import type { PrayerRequest, PrayerRequestState } from "@prayerteam/domain";
+import { router } from "expo-router";
+import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text } from "react-native";
+import { authorName, timeAgo } from "../prayer";
+import { Loading } from "../ui";
+import { FeedError } from "./feed-error";
+import { useFeedPages } from "./use-feed-pages";
+
+const web = Platform.OS === "web";
+
+// A tab's newest-first cards, loading more as you scroll.
+export function Cards({ teamId, tab }: { teamId: string; tab: PrayerRequestState }) {
+  const { feed, refreshing, refresh, loadMore } = useFeedPages(teamId, tab);
+
+  if (feed.isPending) return <Loading testID="feed-cards-loading" />;
+  if (feed.isError) return <FeedError />;
+  return (
+    <FlatList
+      testID="feed-cards"
+      data={feed.data.pages.flatMap((page) => page.items)}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => <Card request={item} />}
+      onEndReached={loadMore}
+      // The web has no pull-to-refresh, so it gets a Refresh row (#17).
+      refreshControl={web ? undefined : <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}
+      ListHeaderComponent={web ? <RefreshRow refreshing={refreshing} onPress={() => void refresh()} /> : undefined}
+      ListEmptyComponent={<Text style={styles.empty}>Nothing here yet.</Text>}
+      ListFooterComponent={feed.isFetchingNextPage ? <Loading testID="feed-more-loading" /> : undefined}
+      contentContainerStyle={styles.cards}
+    />
+  );
+}
+
+function RefreshRow({ refreshing, onPress }: { refreshing: boolean; onPress: () => void }) {
+  return (
+    <Pressable testID="feed-refresh" accessibilityRole="button" onPress={onPress} style={styles.refresh}>
+      <Text style={styles.refreshText}>{refreshing ? "Refreshing…" : "↻ Refresh"}</Text>
+    </Pressable>
+  );
+}
+
+function Card({ request }: { request: PrayerRequest }) {
+  return (
+    <Pressable
+      testID={`prayer-request-${request.id}`}
+      accessibilityRole="link"
+      onPress={() => router.push({ pathname: "/prayer-requests/[id]", params: { id: request.id } })}
+      style={styles.card}
+    >
+      <Text style={styles.meta}>
+        {authorName(request.requester)} · {timeAgo(request.createdAt)}
+      </Text>
+      <Text testID="prayer-request-card-title" style={styles.title}>
+        {request.title}
+      </Text>
+      {request.details ? (
+        <Text numberOfLines={2} style={styles.details}>
+          {request.details}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  cards: { paddingBottom: 120 },
+  card: { marginHorizontal: 12, marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: "#e7e5e4", backgroundColor: "white", padding: 16 },
+  meta: { fontSize: 12, color: "#a8a29e" },
+  title: { marginTop: 4, fontSize: 16, fontWeight: "600", color: "#1c1917" },
+  details: { marginTop: 4, color: "#57534e" },
+  empty: { padding: 32, textAlign: "center", color: "#a8a29e" },
+  refresh: { alignItems: "center", paddingVertical: 8 },
+  refreshText: { fontSize: 12, color: "#a8a29e" },
+});

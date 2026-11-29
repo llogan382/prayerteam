@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { type AuthFailure, attempt, authClient, commonFailureMessage } from "../../auth";
-import { Body, Button, Field, Notice, Screen, TextLink, Title } from "../../ui";
+import { type AuthFailure, attempt, commonFailureMessage } from "../../auth-failure";
+import { authClient } from "../../auth";
+import { Field } from "../../fields";
+import { Body, Button, Notice, Screen, TextLink, Title } from "../../ui";
 
 function failureMessage(failure: AuthFailure): string {
   if (failure.status === 400) return "Enter the email address you sign in with.";

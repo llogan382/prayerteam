@@ -1,0 +1,80 @@
+// What the Prayer Request queries share: the visible rows, their mapping
+// to the API's PrayerRequest, the tab filters and the Team visibility check.
+import type { PrayerRequest, PrayerRequestState } from "@prayerteam/domain";
+import { and, eq, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
+import type { Database } from "../database.ts";
+import { account } from "../schema/auth.ts";
+import { member, team } from "../schema/church.ts";
+import { prayerRequest } from "../schema/prayer-request.ts";
+import type { MemberViewer } from "../viewer.ts";
+import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
+
+// Where a feed page starts: just after this request in the keyset order.
+// `createdAt` is Postgres's own text for the timestamp, so microseconds
+// survive the round trip through a cursor.
+export interface FeedPosition {
+  createdAt: string;
+  id: string;
+}
+
+const columns = {
+  id: prayerRequest.id,
+  teamId: prayerRequest.teamId,
+  requesterMemberId: prayerRequest.requesterMemberId,
+  requesterName: account.name,
+  title: prayerRequest.title,
+  details: prayerRequest.details,
+  answeredAt: prayerRequest.answeredAt,
+  archivedAt: prayerRequest.archivedAt,
+  createdAt: prayerRequest.createdAt,
+  position: sql<string>`${prayerRequest.createdAt}::text`,
+};
+
+function stateOf(row: { answeredAt: Date | null; archivedAt: Date | null }): PrayerRequestState {
+  if (row.archivedAt) return "archived";
+  return row.answeredAt ? "answered" : "active";
+}
+
+type Row = Awaited<ReturnType<typeof visibleRequests>>[number];
+
+export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {
+  return {
+    id: row.id,
+    teamId: row.teamId,
+    requester:
+      row.requesterMemberId && row.requesterName !== null
+        ? { kind: "member", id: row.requesterMemberId, displayName: row.requesterName }
+        : { kind: "former_member" },
+    isRequester: row.requesterMemberId === viewer.member.id,
+    title: row.title,
+    details: row.details,
+    state: stateOf(row),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export const inTab: Record<PrayerRequestState, SQL> = {
+  active: and(isNull(prayerRequest.archivedAt), isNull(prayerRequest.answeredAt))!,
+  answered: and(isNull(prayerRequest.archivedAt), isNotNull(prayerRequest.answeredAt))!,
+  archived: isNotNull(prayerRequest.archivedAt),
+};
+
+// The Prayer Requests the viewer may see: in a visible Team, and not
+// posted by someone they've Blocked.
+export function visibleRequests(db: Database, viewer: MemberViewer, where: SQL | undefined) {
+  return db
+    .select(columns)
+    .from(prayerRequest)
+    .innerJoin(team, eq(team.id, prayerRequest.teamId))
+    .leftJoin(member, eq(member.id, prayerRequest.requesterMemberId))
+    .leftJoin(account, eq(account.id, member.accountId))
+    .where(and(teamVisibleTo(viewer), notBlockedBy(viewer, prayerRequest.requesterMemberId), where));
+}
+
+export async function teamIsVisible(db: Database, viewer: MemberViewer, teamId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: team.id })
+    .from(team)
+    .where(and(eq(team.id, teamId), teamVisibleTo(viewer)));
+  return rows.length > 0;
+}

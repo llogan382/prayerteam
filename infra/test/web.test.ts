@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ORIGIN_SECRET_HEADER } from "../src/app-stack.ts";
+import { ORIGIN_SECRET_HEADER } from "../src/app/web.ts";
 import { ORIGIN_SECRET_PARAMETER } from "../src/settings.ts";
 import { settings, synth } from "./stacks.ts";
 

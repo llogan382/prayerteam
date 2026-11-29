@@ -1,16 +1,10 @@
 // Shared Zod schemas and types for the app and the API, consumed as TypeScript source.
 // Erasable-only syntax and explicit `.ts` import extensions, so Node can strip types (research doc §4.3).
 export { ProductInfo, productInfo, productName, productTagline } from "./product.ts";
-export { HealthResponse, MeResponse, MetaResponse } from "./meta.ts";
-export {
-  FieldError,
-  isProblemStatus,
-  Problem,
-  ProblemCode,
-  problem,
-  problemCodes,
-  problemContentType,
-} from "./problem.ts";
+export { HealthResponse, MetaResponse } from "./meta.ts";
+export { Account, BlockedMember, BlockList, MeResponse, Member, Team, TeamList } from "./church.ts";
+export { FieldError, Problem, problem, problemContentType } from "./problem.ts";
+export { isProblemStatus, ProblemCode, problemCodes } from "./problem-catalogue.ts";
 export { minPasswordLength } from "./password.ts";
 export { ListQuery, Page } from "./pagination.ts";
 export { PlaceholderItem, PlaceholderItemPage } from "./placeholder.ts";
@@ -23,3 +17,14 @@ export {
   compareAppVersions,
   MinimumVersions,
 } from "./app-version.ts";
+export {
+  NewPrayerRequest,
+  PrayerRequest,
+  PrayerRequestAuthor,
+  PrayerRequestCounts,
+  PrayerRequestFeedQuery,
+  PrayerRequestPage,
+  PrayerRequestState,
+  prayerRequestLimits,
+  prayerRequestStates,
+} from "./prayer-request.ts";

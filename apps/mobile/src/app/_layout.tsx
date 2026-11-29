@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { Platform } from "react-native";
-import { useSessionState } from "../auth";
+import { useSessionState } from "../session";
 import { ForcedUpdate } from "../forced-update";
 import { queryClient } from "../query-client";
 import { Loading } from "../ui";

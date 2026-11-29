@@ -5,3 +5,6 @@
 //   column, or declare the table with `snakeCase.table(...)` from
 //   drizzle-orm/pg-core (Drizzle v1 sets casing per table, not in config)
 export * from "./auth.ts";
+export * from "./church.ts";
+export * from "./prayer-request.ts";
+export * from "./block.ts";
