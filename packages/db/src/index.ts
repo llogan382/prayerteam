@@ -12,6 +12,7 @@ export type { FeedPosition } from "./queries/prayer-request-rows.ts";
 export { getPrayerRequest, prayerRequestCounts, teamFeed } from "./queries/prayer-requests.ts";
 export { changePrayerRequest, postPrayerRequest, type RequesterChange } from "./queries/prayer-request-writes.ts";
 export type { Refused, Written } from "./queries/outcome.ts";
+export { weeklySummary, type WeeklySummary, type WeeklySummaryEntry } from "./queries/weekly-summary.ts";
 export { blockMember, listBlocks, unblockMember } from "./queries/blocks.ts";
 export { sendEmailInvite, type SendRefusal } from "./queries/email-invites.ts";
 export { resendEmailInvite } from "./queries/email-invite-resend.ts";

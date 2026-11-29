@@ -26,6 +26,7 @@ describe("OpenAPI document", () => {
       "/api/teams",
       "/api/teams/{teamId}/prayer-request-counts",
       "/api/teams/{teamId}/prayer-requests",
+      "/api/teams/{teamId}/weekly-summary",
     ]);
   });
 

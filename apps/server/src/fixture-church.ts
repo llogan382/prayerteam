@@ -16,6 +16,8 @@ export interface MemberSpec {
 
 export interface ChurchSpec {
   name?: string;
+  // An IANA zone. Default: UTC.
+  timeZone?: string;
   defaultTeam?: string;
   // Other Teams, by name.
   teams?: readonly string[];
@@ -72,7 +74,12 @@ export async function buildChurch(
   const defaultTeam = spec.defaultTeam ?? "Everyone";
   const specs = spec.members ?? {};
   const accounts = await memberAccounts(account, specs);
-  const church = await fixtures.createChurch({ name: spec.name ?? "Grace Fellowship", defaultTeam, teams: spec.teams ?? [] });
+  const church = await fixtures.createChurch({
+    name: spec.name ?? "Grace Fellowship",
+    defaultTeam,
+    teams: spec.teams ?? [],
+    ...(spec.timeZone && { timeZone: spec.timeZone }),
+  });
   const members: Record<string, BuiltMember> = {};
   for (const [key, memberSpec] of Object.entries(specs)) {
     const { id: accountId, email, password, displayName } = accounts[key]!;

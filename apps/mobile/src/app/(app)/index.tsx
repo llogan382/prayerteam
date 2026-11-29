@@ -23,7 +23,10 @@ export default function Feed() {
   const team = items.find((t) => t.id === params.team) ?? items[0];
   return (
     <View testID="feed" style={styles.screen}>
-      <TeamHeader churchName={me.data?.member?.church.name} teams={items} team={team} tab={tab} />
+      <TeamHeader
+        churchName={me.data?.member?.church.name}
+        isChurchAdmin={me.data?.member?.isChurchAdmin === true}
+        teams={items} team={team} tab={tab} />
       <JoinedNote />
       {team ? (
         <Cards teamId={team.id} tab={tab} />
