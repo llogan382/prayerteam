@@ -16,8 +16,8 @@ export default function RootLayout() {
 // Signed-out Accounts see only the auth group, signed-in ones only the app
 // group (#32); either is sent to the other's first screen. Nothing renders
 // until the session is known, so a signed-out screen never flashes a
-// signed-in one. The reset page is open to both, since its link is opened
-// from an email. This is UX only: the API enforces every rule.
+// signed-in one. The reset and invite pages are open to both, since their
+// links are opened from an email, and so are the terms they link to. This is UX only: the API enforces every rule.
 function Routes() {
   const session = useSessionState();
   if (session === "loading") return <Loading testID="session-loading" />;
@@ -31,6 +31,8 @@ function Routes() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
       <Stack.Screen name="reset-password" />
+      <Stack.Screen name="invite/[token]" />
+      <Stack.Screen name="terms" />
     </Stack>
   );
 }
