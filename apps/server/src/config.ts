@@ -25,6 +25,8 @@ export interface AppConfig {
   // The background-job runner (#34). Absent, it is off, and enqueueing
   // throws: the OpenAPI generator, the seed and tests without jobs.
   jobRunner?: JobRunnerConfig;
+  // Email Invite sends and resends per sender per day (#43). Default 50.
+  emailInviteDailyLimit?: number;
   // Extra jobs for tests only, next to the app's own.
   testJobs?: readonly AnyJob[];
   // Extra routes under /api for tests only, such as a handler that throws

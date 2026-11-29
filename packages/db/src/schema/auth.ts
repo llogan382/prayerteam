@@ -20,6 +20,10 @@ export const account = pgTable("account", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  // Ours, not Better Auth's: the terms of use version agreed to, and when,
+  // at Account creation (#43).
+  termsVersion: text("terms_version"),
+  termsAcceptedAt: timestamptz("terms_accepted_at"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

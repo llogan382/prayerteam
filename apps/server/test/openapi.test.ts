@@ -10,6 +10,12 @@ describe("OpenAPI document", () => {
     expect(Object.keys(document.paths ?? {}).sort()).toEqual([
       "/api/blocks",
       "/api/blocks/{memberId}",
+      "/api/church/email-invites",
+      "/api/church/email-invites/{inviteId}",
+      "/api/church/email-invites/{inviteId}/resend",
+      "/api/email-invites/by-token/{token}",
+      "/api/email-invites/by-token/{token}/accept",
+      "/api/email-invites/by-token/{token}/accept-new",
       "/api/health",
       "/api/me",
       "/api/meta",

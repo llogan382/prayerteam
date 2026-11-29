@@ -7,6 +7,8 @@ import { type Accounts, createAccounts } from "./auth/accounts.ts";
 import type { AppConfig } from "./config.ts";
 import { type JobRunner, startJobRunner, stoppedJobRunner } from "./jobs/runner.ts";
 import { blockRoutes } from "./blocks.ts";
+import { emailInvites } from "./email-invites/index.ts";
+import { redactingLogger } from "./logging.ts";
 import { coreRoutes } from "./core-routes.ts";
 import { openApiComponents, transformRoute } from "./openapi.ts";
 import { placeholderRoutes } from "./placeholder.ts";
@@ -31,16 +33,17 @@ declare module "fastify" {
 // inject(); main.ts is the only caller that listens.
 export async function buildApp(config: AppConfig) {
   const app = Fastify({
-    logger: config.logger,
+    logger: redactingLogger(config.logger),
     // Hop 0 is the socket's peer; each trusted hop lets Fastify read one
     // more address back from the end of X-Forwarded-For.
     trustProxy: (_address, hop) => hop < config.trustProxy,
   }).withTypeProvider<ZodTypeProvider>();
   const accounts = createAccounts(config.database, config.auth);
   app.decorate("accounts", accounts);
+  const invites = emailInvites(config);
   const jobs = config.jobRunner
     ? await startJobRunner(config.jobRunner, {
-        jobs: [...(config.testJobs ?? [])],
+        jobs: [...invites.jobs, ...(config.testJobs ?? [])],
         clock: config.clock,
         log: app.log,
         db: config.database,
@@ -76,6 +79,7 @@ export async function buildApp(config: AppConfig) {
       await api.register(teamRoutes(config.database));
       await api.register(prayerRequestRoutes(config.database));
       await api.register(blockRoutes(config.database));
+      await api.register(invites.routes);
 
       await api.register(placeholderRoutes);
 

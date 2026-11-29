@@ -4,7 +4,7 @@
 import { account, credential, rateLimit, session, verification } from "./schema/auth.ts";
 
 export const authSchema = { account, credential, rateLimit, session, verification };
-export { createDatabase, localDatabaseUrl, type Database, type DatabaseOptions } from "./database.ts";
+export { createDatabase, localDatabaseUrl, type Database, type DatabaseOptions, type Transaction } from "./database.ts";
 export { migrateDatabase } from "./migrate.ts";
 export { loadViewer, type MemberViewer, type Viewer, type ViewerMember } from "./viewer.ts";
 export { listTeams } from "./queries/teams.ts";
@@ -13,3 +13,10 @@ export { getPrayerRequest, prayerRequestCounts, teamFeed } from "./queries/praye
 export { changePrayerRequest, postPrayerRequest, type RequesterChange } from "./queries/prayer-request-writes.ts";
 export type { Refused, Written } from "./queries/outcome.ts";
 export { blockMember, listBlocks, unblockMember } from "./queries/blocks.ts";
+export { sendEmailInvite, type SendRefusal } from "./queries/email-invites.ts";
+export { resendEmailInvite } from "./queries/email-invite-resend.ts";
+export type { SendLimits } from "./queries/email-invite-rows.ts";
+export { cancelEmailInvite, listEmailInvites, type InvitePosition } from "./queries/email-invite-list.ts";
+export { findEmailInvite, markEmailInviteAccepted, type EmailInviteLookup, type UsableEmailInvite } from "./queries/email-invite-tokens.ts";
+export { joinChurch, type Joined, type JoinRefusal } from "./queries/join.ts";
+export { countRequest } from "./queries/rate-limit.ts";

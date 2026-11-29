@@ -8,3 +8,4 @@ export * from "./auth.ts";
 export * from "./church.ts";
 export * from "./prayer-request.ts";
 export * from "./block.ts";
+export * from "./email-invite.ts";

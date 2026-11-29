@@ -1,10 +1,10 @@
 import type { Database } from "@prayerteam/db";
 import type { Account } from "@prayerteam/domain";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { createAuth } from "./auth.ts";
 import type { AuthConfig } from "./config.ts";
-import { createAccount } from "./create-account.ts";
-import { mountAuthEndpoints, requireSession } from "./http.ts";
+import { createAccount, type CreateAccountOptions } from "./create-account.ts";
+import { mountAuthEndpoints, requireSession, signInOnReply } from "./http.ts";
 
 // The Accounts module: the only thing outside src/auth that knows Better
 // Auth exists (ADR 0003). Its instance, internal adapter, header and cookie
@@ -33,7 +33,10 @@ export interface Accounts {
   // since open sign-up is off. The joining flows (Invite Link, Email Invite)
   // and the seed call it. The email is normalised; a taken one (whatever
   // its case) throws AccountEmailTakenError, even when two creates race.
-  create(input: { email: string; password: string; displayName: string }): Promise<Account>;
+  create(input: { email: string; password: string; displayName: string }, options?: CreateAccountOptions): Promise<Account>;
+  // Signs an Account in on this request's reply, as POST
+  // /api/auth/sign-in/email does: the session cookie is set (#43).
+  signIn(request: FastifyRequest, reply: FastifyReply, credentials: { email: string; password: string }): Promise<void>;
   // Revoke all sessions for an Account (#32): every device is signed out,
   // and the very next request from any of them gets 401. Member removal and
   // Account deletion call it (#23); password reset and change revoke
@@ -55,7 +58,8 @@ export function createAccounts(db: Database, config: AuthConfig): Accounts {
     void work.finally(() => background.delete(work));
   });
   return {
-    create: (input) => createAccount(auth, input),
+    create: (input, options) => createAccount(auth, db, input, options),
+    signIn: (request, reply, credentials) => signInOnReply(auth, request, reply, credentials),
     async revokeAllSessions(accountId) {
       const context = await auth.$context;
       await context.internalAdapter.deleteUserSessions(accountId);

@@ -6,6 +6,7 @@ export { Account, BlockedMember, BlockList, MeResponse, Member, Team, TeamList }
 export { FieldError, Problem, problem, problemContentType } from "./problem.ts";
 export { isProblemStatus, ProblemCode, problemCodes } from "./problem-catalogue.ts";
 export { minPasswordLength } from "./password.ts";
+export { normaliseEmail } from "./email.ts";
 export { ListQuery, Page } from "./pagination.ts";
 export { PlaceholderItem, PlaceholderItemPage } from "./placeholder.ts";
 export {
@@ -28,3 +29,14 @@ export {
   prayerRequestLimits,
   prayerRequestStates,
 } from "./prayer-request.ts";
+export {
+  AcceptedEmailInvite,
+  AcceptNewEmailInvite,
+  DisplayName,
+  EmailInvitePage,
+  EmailInviteSummary,
+  EmailInviteView,
+  emailInviteLifetimeDays,
+  NewEmailInvite,
+  termsVersion,
+} from "./email-invite.ts";
