@@ -121,11 +121,21 @@ describe("visibility", () => {
     const { app, church, inB } = await twoTeams();
     const client = await signedIn(app, await fixtures(app).account());
     const team = church.teams.B!;
+    const request = `/api/prayer-requests/${inB.id}`;
+    const block = `/api/blocks/${church.members.ben.id}`;
     for (const response of [
+      await client.get("/api/teams"),
       await client.get(feedUrl(team)),
       await client.get(`/api/teams/${team}/prayer-request-counts`),
       await client.post(feedUrl(team), { title: "Hi" }),
-      await client.get(`/api/prayer-requests/${inB.id}`),
+      await client.get(request),
+      await client.put(`${request}/answered`),
+      await client.delete(`${request}/answered`),
+      await client.put(`${request}/archived`),
+      await client.delete(`${request}/archived`),
+      await client.get("/api/blocks"),
+      await client.put(block),
+      await client.delete(block),
     ]) {
       expectProblem(response, "not_a_member");
     }

@@ -86,3 +86,22 @@ describe("the requester's actions", () => {
     expect((await church.as.bob.put(`/api/prayer-requests/${request.id}/answered`)).json()).toEqual(missing.json());
   });
 });
+
+describe("writes from outside the Team", () => {
+  it("are not_found for a Member of another Team and a Church Admin not in it, as for a missing id", async () => {
+    const app = await testApp();
+    const church = await testChurch(app, {
+      teams: ["A", "B"],
+      members: { ben: { teams: ["B"] }, amy: { teams: ["A"] }, pat: { churchAdmin: true, teams: ["A"] } },
+    });
+    const request: PrayerRequest = (await church.as.ben.post(`/api/teams/${church.teams.B}/prayer-requests`, { title: "In B" })).json();
+    const missing = (await church.as.amy.put(`/api/prayer-requests/${randomUUID()}/answered`)).json();
+    for (const who of ["amy", "pat"] as const) {
+      for (const [method, action] of writes) {
+        const response = await send(church.as[who], method, `/api/prayer-requests/${request.id}/${action}`);
+        expect(expectProblem(response, "not_found"), `${who} ${method} ${action}`).toEqual(missing);
+      }
+    }
+    expect(((await church.as.ben.get(`/api/prayer-requests/${request.id}`)).json() as PrayerRequest).state).toBe("active");
+  });
+});

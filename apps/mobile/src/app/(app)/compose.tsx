@@ -6,7 +6,7 @@ import { api } from "../../api";
 import { refreshAll } from "../../prayer";
 import { Button, Loading, Notice, TextField } from "../../ui";
 
-type FieldErrors = Partial<Record<"title" | "details", string>>;
+type FieldErrors = Partial<Record<keyof NewPrayerRequest, string>>;
 
 function fieldErrors(issues: { path: string; message: string }[]): FieldErrors {
   const errors: FieldErrors = {};
@@ -105,7 +105,7 @@ export default function Compose() {
         />
         {failed ? (
           <Notice testID="compose-error" tone="error">
-            Couldn't post your request. Check your connection and try again.
+            Couldn't post your Prayer Request. Check your connection and try again.
           </Notice>
         ) : null}
         {team ? <Button testID="compose-submit" label="Post" busy={post.isPending} onPress={() => void submit()} /> : null}

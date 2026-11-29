@@ -50,7 +50,7 @@ const statusLine: Record<PrayerRequest["state"], string> = {
 };
 
 function problemMessage(problem: Problem): string {
-  if (problem.code === "prayer_request_archived") return "This request is Archived. Un-archive it to change it.";
+  if (problem.code === "prayer_request_archived") return "This Prayer Request is Archived. Un-archive it to change it.";
   if (problem.code === "not_found") return "This Prayer Request is no longer available.";
   return "Couldn't make that change. Check your connection and try again.";
 }
@@ -177,7 +177,7 @@ function Detail({ request }: { request: PrayerRequest }) {
             {problemMessage(problem)}
           </Notice>
         ) : null}
-        {archived ? <Text style={styles.readOnly}>Archived requests are read-only.</Text> : null}
+        {archived ? <Text style={styles.readOnly}>Archived Prayer Requests are read-only.</Text> : null}
       </ScrollView>
     </View>
   );

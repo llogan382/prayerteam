@@ -20,6 +20,8 @@ test("a Member sees only their Teams, and switching Teams changes the list", asy
   await expect(page.getByTestId(`team-switcher-${church.teams.Choir}`)).toHaveCount(0);
   await expect(cardTitles(page)).toHaveText(["For everyone"]);
   await expect(page.getByTestId("tab-active")).toHaveText("Active (1)");
+  await expect(page.getByTestId("tab-answered")).toHaveText("Answered (0)");
+  await expect(page.getByTestId("tab-archived")).toHaveText("Archived (0)");
 
   await page.getByTestId(`team-switcher-${church.teams.Youth}`).click();
   await expect(page.getByTestId("feed-team-name")).toHaveText("Youth");
