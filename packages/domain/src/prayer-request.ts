@@ -47,6 +47,8 @@ export const PrayerRequest = z.object({
   details: z.string().nullable(),
   state: PrayerRequestState,
   prayers: PrayerRequestPrayers,
+  // Comments the viewer can see: a Blocked Member's aren't counted (#20).
+  commentCount: z.int(),
   createdAt: z.iso.datetime({ offset: true }),
 });
 export type PrayerRequest = z.infer<typeof PrayerRequest>;

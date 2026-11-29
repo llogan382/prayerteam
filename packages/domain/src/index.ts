@@ -31,6 +31,7 @@ export {
   prayerRequestLimits,
   prayerRequestStates,
 } from "./prayer-request.ts";
+export { commentLimits, NewComment, ThreadEntry, ThreadPage } from "./thread.ts";
 export {
   AcceptedEmailInvite,
   AcceptNewEmailInvite,

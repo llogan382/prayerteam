@@ -10,3 +10,4 @@ export * from "./prayer-request.ts";
 export * from "./block.ts";
 export * from "./email-invite.ts";
 export * from "./prayed-mark.ts";
+export * from "./comment.ts";

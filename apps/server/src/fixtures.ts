@@ -3,7 +3,7 @@
 // (#32). Vitest helpers, the seed and Playwright's test-only fixture routes
 // share it. There is no joining flow yet; this stands in for one.
 import type { Database } from "@prayerteam/db";
-import { createFixtures, type PrayerRequestFixture } from "@prayerteam/db/fixtures";
+import { type CommentFixture, createFixtures, type PrayerRequestFixture } from "@prayerteam/db/fixtures";
 import { normaliseEmail } from "@prayerteam/domain";
 import { randomUUID } from "node:crypto";
 import type { Accounts } from "./auth/accounts.ts";
@@ -38,6 +38,8 @@ export function createFixtureBuilder(db: Database, accounts: Accounts) {
     setChurchAdmin: fixtures.setChurchAdmin,
 
     prayerRequest: (input: PrayerRequestFixture) => fixtures.addPrayerRequest(input),
+
+    comment: (input: CommentFixture) => fixtures.addComment(input),
 
     // A pending Email Invite, without the email job (#43). Returns the raw
     // token its link would carry.
