@@ -26,6 +26,7 @@ export {
   PrayerRequestFeedQuery,
   PrayerRequestPage,
   PrayerRequestState,
+  PrayerRequestSubmitter,
   prayerRequestLimits,
   prayerRequestStates,
 } from "./prayer-request.ts";

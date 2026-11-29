@@ -15,10 +15,21 @@ export const prayerRequestStates = ["active", "answered", "archived"] as const;
 export const PrayerRequestState = z.enum(prayerRequestStates);
 export type PrayerRequestState = z.infer<typeof PrayerRequestState>;
 
+// Who a Prayer Request is for when a Member posted it for a Submitter
+// (GLOSSARY.md, #51): someone who emailed it in, named or anonymous. The
+// email is there only for the Requester and Church Admins.
+export const PrayerRequestSubmitter = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("named"), name: z.string(), email: z.string().optional() }),
+  z.object({ kind: z.literal("anonymous") }),
+]);
+export type PrayerRequestSubmitter = z.infer<typeof PrayerRequestSubmitter>;
+
 export const PrayerRequest = z.object({
   id: z.uuid(),
   teamId: z.uuid(),
   requester: PrayerRequestAuthor,
+  // Null when the Requester posted it for themselves.
+  submitter: PrayerRequestSubmitter.nullable(),
   // Whether the viewer posted it, so the app knows which actions to show.
   isRequester: z.boolean(),
   title: z.string(),
@@ -38,10 +49,31 @@ export type PrayerRequestPage = z.infer<typeof PrayerRequestPage>;
 export const PrayerRequestCounts = z.object({ active: z.int(), answered: z.int(), archived: z.int() });
 export type PrayerRequestCounts = z.infer<typeof PrayerRequestCounts>;
 
-export const prayerRequestLimits = { title: 120, details: 4000 } as const;
+export const prayerRequestLimits = { title: 120, details: 4000, submitterName: 100, submitterEmail: 254 } as const;
+
+// Who a new Prayer Request is for, when not the Requester. An empty email
+// is none.
+const NewSubmitter = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("named"),
+    name: z
+      .string()
+      .trim()
+      .min(1, "Give their name, or choose Anonymous.")
+      .max(prayerRequestLimits.submitterName, `Keep the name to ${prayerRequestLimits.submitterName} characters.`),
+    email: z
+      .string()
+      .trim()
+      .max(prayerRequestLimits.submitterEmail, `Keep the email to ${prayerRequestLimits.submitterEmail} characters.`)
+      .refine((email) => email === "" || z.email().safeParse(email).success, "Enter a valid email address.")
+      .optional(),
+  }),
+  z.object({ kind: z.literal("anonymous") }),
+]);
 
 // POST /api/teams/{teamId}/prayer-requests. Surrounding spaces are trimmed;
-// empty details are none.
+// empty details are none. No submitter means the Requester posts it for
+// themselves.
 export const NewPrayerRequest = z.object({
   title: z.string().trim().min(1, "Give your request a title.").max(prayerRequestLimits.title, `Keep the title to ${prayerRequestLimits.title} characters.`),
   details: z
@@ -49,5 +81,6 @@ export const NewPrayerRequest = z.object({
     .trim()
     .max(prayerRequestLimits.details, `Keep the details to ${prayerRequestLimits.details} characters.`)
     .optional(),
+  submitter: NewSubmitter.optional(),
 });
 export type NewPrayerRequest = z.infer<typeof NewPrayerRequest>;

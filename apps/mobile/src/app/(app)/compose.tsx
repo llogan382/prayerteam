@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { api } from "../../api";
+import { ForWhomPicker } from "../../compose/for-whom-picker";
 import { TeamPicker } from "../../compose/team-picker";
 import { useCompose } from "../../compose/use-compose";
 import { TextField } from "../../fields";
@@ -31,6 +32,26 @@ export default function Compose() {
       </View>
       <ScrollView contentContainerStyle={styles.body}>
         <TeamPicker teams={mine} team={team} onChoose={setChosen} />
+        <ForWhomPicker value={form.forWhom} onChoose={form.setForWhom} />
+        {form.forWhom === "named" ? (
+          <>
+            <TextField
+              testID="compose-submitter-name"
+              label="Their name"
+              value={form.submitterName}
+              onChangeText={form.setSubmitterName}
+              error={form.errors.submitterName}
+            />
+            <TextField
+              testID="compose-submitter-email"
+              label="Their email (optional)"
+              keyboard="email"
+              value={form.submitterEmail}
+              onChangeText={form.setSubmitterEmail}
+              error={form.errors.submitterEmail}
+            />
+          </>
+        ) : null}
         <TextField
           testID="compose-title"
           label="Title"

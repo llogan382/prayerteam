@@ -1,0 +1,146 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "641961eb-ec87-4536-94e2-27cc9bb09a1f",
+  "prevIds": [
+    "bcfa6047-91d7-4df0-ad09-60c64e5f7aab"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "prayer_request",
+        "for_submitter"
+      ],
+      "writes": [
+        "s|col|public.prayer_request.for_submitter",
+        "n|col|public.prayer_request.for_submitter",
+        "e|col|public.prayer_request.for_submitter"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "prayer_request",
+        "submitter_name"
+      ],
+      "writes": [
+        "s|col|public.prayer_request.submitter_name",
+        "n|col|public.prayer_request.submitter_name",
+        "e|col|public.prayer_request.submitter_name"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "prayer_request",
+        "submitter_email"
+      ],
+      "writes": [
+        "s|col|public.prayer_request.submitter_email",
+        "n|col|public.prayer_request.submitter_email",
+        "e|col|public.prayer_request.submitter_email"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "prayer_request"
+      ],
+      "writes": [
+        "s|ck|public.prayer_request.prayer_request_submitter",
+        "n|ck|public.prayer_request.prayer_request_submitter",
+        "e|ck|public.prayer_request.prayer_request_submitter",
+        "n|con|public.prayer_request.prayer_request_submitter"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request",
+        "n|sch|public",
+        "n|col|public.prayer_request.for_submitter",
+        "n|col|public.prayer_request.submitter_name",
+        "n|col|public.prayer_request.submitter_email"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request",
+        "name": "for_submitter",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request",
+        "name": "submitter_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request",
+        "name": "submitter_email",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request",
+        "name": "prayer_request_submitter",
+        "value": "(\"for_submitter\" or (\"submitter_name\" is null and \"submitter_email\" is null)) and (\"submitter_email\" is null or \"submitter_name\" is not null)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

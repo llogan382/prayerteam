@@ -1,7 +1,7 @@
 import type { PrayerRequest, Problem } from "@prayerteam/domain";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { authorName, timeAgo } from "../prayer";
+import { authorName, forLine, timeAgo } from "../prayer";
 import { Notice } from "../ui";
 import { type Action, backToFeed, useActions } from "./use-actions";
 
@@ -39,8 +39,14 @@ export function Detail({ request }: { request: PrayerRequest }) {
           {statusLine[request.state]}
         </Text>
         <Text testID="prayer-request-requester" style={styles.meta}>
-          {authorName(request.requester)} · {timeAgo(request.createdAt)}
+          {authorName(request.requester)}
+        {forLine(request.submitter)} · {timeAgo(request.createdAt)}
         </Text>
+        {request.submitter?.kind === "named" && request.submitter.email ? (
+          <Text testID="prayer-request-submitter-email" selectable style={styles.meta}>
+            {request.submitter.name}'s email: {request.submitter.email}
+          </Text>
+        ) : null}
         <Text testID="prayer-request-title" style={styles.title}>
           {request.title}
         </Text>
