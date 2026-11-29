@@ -23,6 +23,7 @@ describe("OpenAPI document", () => {
       "/api/prayer-requests/{id}",
       "/api/prayer-requests/{id}/answered",
       "/api/prayer-requests/{id}/archived",
+      "/api/prayer-requests/{id}/prayed-marks",
       "/api/teams",
       "/api/teams/{teamId}/prayer-request-counts",
       "/api/teams/{teamId}/prayer-requests",

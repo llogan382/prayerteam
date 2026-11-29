@@ -12,6 +12,7 @@ import { redactingLogger } from "./logging.ts";
 import { coreRoutes } from "./core-routes.ts";
 import { openApiComponents, transformRoute } from "./openapi.ts";
 import { placeholderRoutes } from "./placeholder.ts";
+import { prayedMarkRoutes } from "./prayed-marks.ts";
 import { prayerRequestRoutes } from "./prayer-requests.ts";
 import { handleProblems } from "./problems.ts";
 import { teamRoutes } from "./teams.ts";
@@ -80,6 +81,7 @@ export async function buildApp(config: AppConfig) {
       await api.register(coreRoutes(config.database, config.minimumVersions));
       await api.register(teamRoutes(config.database));
       await api.register(prayerRequestRoutes(config.database));
+      await api.register(prayedMarkRoutes(config.database));
       await api.register(blockRoutes(config.database));
       await api.register(weeklySummaryRoutes(config.database, config.clock));
       await api.register(invites.routes);

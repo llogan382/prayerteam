@@ -300,6 +300,11 @@ export interface paths {
                                 details: string | null;
                                 /** @enum {string} */
                                 state: "active" | "answered" | "archived";
+                                prayers: {
+                                    people: number;
+                                    prayedBy: string[];
+                                    viewerHasPrayed: boolean;
+                                };
                                 /** Format: date-time */
                                 createdAt: string;
                             }[];
@@ -386,6 +391,11 @@ export interface paths {
                             details: string | null;
                             /** @enum {string} */
                             state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -521,6 +531,11 @@ export interface paths {
                             details: string | null;
                             /** @enum {string} */
                             state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -604,6 +619,11 @@ export interface paths {
                             details: string | null;
                             /** @enum {string} */
                             state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -672,6 +692,11 @@ export interface paths {
                             details: string | null;
                             /** @enum {string} */
                             state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -752,6 +777,11 @@ export interface paths {
                             details: string | null;
                             /** @enum {string} */
                             state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -820,6 +850,11 @@ export interface paths {
                             details: string | null;
                             /** @enum {string} */
                             state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -836,6 +871,61 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prayer-requests/{id}/prayed-marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            people: number;
+                            prayedBy: string[];
+                            viewerHasPrayed: boolean;
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1500,7 +1590,7 @@ export interface components {
             title: string;
             status: number;
             /** @enum {string} */
-            code: "validation_failed" | "invalid_cursor" | "invalid_app_version" | "upgrade_required" | "not_found" | "internal_error" | "unauthenticated" | "not_a_member" | "not_team_member" | "prayer_request_archived" | "cannot_block" | "not_church_admin" | "already_a_member" | "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join" | "invite_already_pending" | "invite_limit_reached" | "invite_expired" | "invite_used" | "invite_cancelled" | "invite_superseded" | "invite_not_found" | "invite_for_another_account" | "account_exists_sign_in" | "terms_not_accepted" | "rate_limited";
+            code: "validation_failed" | "invalid_cursor" | "invalid_app_version" | "upgrade_required" | "not_found" | "internal_error" | "unauthenticated" | "not_a_member" | "not_team_member" | "prayer_request_archived" | "cannot_block" | "cannot_pray_own_request" | "not_church_admin" | "already_a_member" | "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join" | "invite_already_pending" | "invite_limit_reached" | "invite_expired" | "invite_used" | "invite_cancelled" | "invite_superseded" | "invite_not_found" | "invite_for_another_account" | "account_exists_sign_in" | "terms_not_accepted" | "rate_limited";
             detail?: string;
             errors?: {
                 path: string;

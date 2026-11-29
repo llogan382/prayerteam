@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ProblemCode, type ProblemStatus, problemStatuses, statusTitles } from "./problem-catalogue.ts";
+import { ProblemCode, type ProblemStatus, problemStatuses } from "./problem-catalogue.ts";
+import { statusTitles } from "./problem-titles.ts";
 
 // A Problem as the API sends it and the client reads it. The codes and
 // their statuses are in problem-catalogue.ts.

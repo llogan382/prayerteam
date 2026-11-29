@@ -1,0 +1,297 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3b7784d6-1cd1-48d5-ae08-b5f55d272c35",
+  "prevIds": [
+    "641961eb-ec87-4536-94e2-27cc9bb09a1f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "prayed_mark"
+      ],
+      "writes": [
+        "s|tbl|public.prayed_mark",
+        "n|tbl|public.prayed_mark",
+        "e|tbl|public.prayed_mark",
+        "n|rel|public.prayed_mark",
+        "n|type|public.prayed_mark",
+        "n|rel|public.prayed_mark_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prayed_mark",
+        "prayed_mark_one_per_member"
+      ],
+      "writes": [
+        "s|idx|public.prayed_mark_one_per_member",
+        "n|idx|public.prayed_mark_one_per_member",
+        "e|idx|public.prayed_mark_one_per_member",
+        "n|rel|public.prayed_mark_one_per_member"
+      ],
+      "reads": [
+        "n|tbl|public.prayed_mark",
+        "n|sch|public",
+        "n|col|public.prayed_mark.prayer_request_id",
+        "n|col|public.prayed_mark.member_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prayed_mark"
+      ],
+      "writes": [
+        "s|fk|public.prayed_mark.prayed_mark_prayer_request_id_prayer_request_id_fkey",
+        "n|fk|public.prayed_mark.prayed_mark_prayer_request_id_prayer_request_id_fkey",
+        "e|fk|public.prayed_mark.prayed_mark_prayer_request_id_prayer_request_id_fkey",
+        "n|con|public.prayed_mark.prayed_mark_prayer_request_id_prayer_request_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.prayed_mark",
+        "n|sch|public",
+        "n|tbl|public.prayer_request",
+        "n|sch|public",
+        "n|col|public.prayed_mark.prayer_request_id",
+        "n|col|public.prayer_request.id",
+        "e|uniqueness|public.prayer_request.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prayed_mark"
+      ],
+      "writes": [
+        "s|fk|public.prayed_mark.prayed_mark_member_id_member_id_fkey",
+        "n|fk|public.prayed_mark.prayed_mark_member_id_member_id_fkey",
+        "e|fk|public.prayed_mark.prayed_mark_member_id_member_id_fkey",
+        "n|con|public.prayed_mark.prayed_mark_member_id_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.prayed_mark",
+        "n|sch|public",
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.prayed_mark.member_id",
+        "n|col|public.member.id",
+        "e|uniqueness|public.member.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "prayed_mark",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "prayer_request_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "mark_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "last_marked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "prayed_mark_one_per_member",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "prayer_request_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "prayed_mark_prayer_request_id_prayer_request_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "prayer_request_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "prayer_request",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "prayed_mark_member_id_member_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "prayed_mark_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayed_mark",
+        "name": "prayed_mark_count_positive",
+        "value": "\"mark_count\" > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

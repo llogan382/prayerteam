@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { authorName, forLine, timeAgo } from "../prayer";
 import { Notice } from "../ui";
+import { Prayers } from "./prayers";
 import { type Action, backToFeed, useActions } from "./use-actions";
 
 const statusLine: Record<PrayerRequest["state"], string> = {
@@ -55,6 +56,7 @@ export function Detail({ request }: { request: PrayerRequest }) {
             {request.details}
           </Text>
         ) : null}
+        <Prayers request={request} />
         {problem ? (
           <Notice testID="prayer-request-action-error" tone="error">
             {problemMessage(problem)}

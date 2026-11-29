@@ -25,6 +25,7 @@ export {
   PrayerRequestCounts,
   PrayerRequestFeedQuery,
   PrayerRequestPage,
+  PrayerRequestPrayers,
   PrayerRequestState,
   PrayerRequestSubmitter,
   prayerRequestLimits,

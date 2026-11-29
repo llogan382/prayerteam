@@ -20,6 +20,7 @@ import { z } from "zod";
 //   such as a Church Admin's view of another Team.
 // - prayer_request_archived: a requester's change to their own Archived
 //   Prayer Request, which is read-only until un-archived.
+// - cannot_pray_own_request: a requester's Prayed Mark on their own request.
 // - cannot_block: a Block on yourself, or on anyone who isn't a Member of
 //   your Church (an unknown id included, so ids can't be probed).
 // - not_church_admin: a Church Admin's action (a Weekly Summary) by a Member.
@@ -49,6 +50,7 @@ export const problemStatuses = {
   not_team_member: [403],
   prayer_request_archived: [409],
   cannot_block: [422],
+  cannot_pray_own_request: [422],
   not_church_admin: [403],
   already_a_member: [409],
   already_in_another_church: [409],
@@ -77,24 +79,3 @@ export type ProblemStatus<Code extends ProblemCode> = (typeof problemStatuses)[C
 export function isProblemStatus<Code extends ProblemCode>(code: Code, status: number): status is ProblemStatus<Code> {
   return (problemStatuses[code] as readonly number[]).includes(status);
 }
-
-// The HTTP status phrase for every status in the catalogue, so the server
-// and the client title a problem the same way.
-export const statusTitles: Record<ProblemStatus<ProblemCode>, string> = {
-  400: "Bad Request",
-  401: "Unauthorized",
-  403: "Forbidden",
-  404: "Not Found",
-  409: "Conflict",
-  410: "Gone",
-  413: "Payload Too Large",
-  414: "URI Too Long",
-  415: "Unsupported Media Type",
-  422: "Unprocessable Content",
-  426: "Upgrade Required",
-  429: "Too Many Requests",
-  500: "Internal Server Error",
-  502: "Bad Gateway",
-  503: "Service Unavailable",
-  504: "Gateway Timeout",
-};
