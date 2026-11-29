@@ -2,7 +2,7 @@ import { productName } from "@prayerteam/domain";
 import { Stack, usePathname } from "expo-router";
 import { useState } from "react";
 import { api } from "../../api";
-import { signOut } from "../../auth";
+import { signOut } from "../../session";
 import { ConfirmProvider } from "../../confirm";
 import { Body, Button, Loading, Notice, Screen, TextLink, Title } from "../../ui";
 

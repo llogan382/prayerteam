@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ORIGIN_SECRET_HEADER } from "../src/app-stack.ts";
+import { ORIGIN_SECRET_HEADER } from "../src/app/web.ts";
 import { MIN_VERSION_PARAMETERS, SECURE_PARAMETERS, parameterName } from "../src/settings.ts";
 
 // The files in deploy/ repeat a few names from the stacks, because bash,

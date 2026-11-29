@@ -1,9 +1,9 @@
 import { type Href, Link } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 // The few building blocks the screens share, so they look alike until
-// there is a design system.
+// there is a design system. Text inputs are in fields.tsx.
 
 export function Screen({ testID, children }: { testID: string; children: ReactNode }) {
   return (
@@ -39,78 +39,6 @@ export function Notice({ testID, tone, children }: { testID: string; tone: "erro
     >
       {children}
     </Text>
-  );
-}
-
-interface FieldProps {
-  testID: string;
-  label: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  kind: "email" | "current-password" | "new-password";
-  onSubmitEditing?: () => void;
-}
-
-// Free text, one line or several, with its error underneath: from the
-// shared schema or the API's `errors`.
-export function TextField({
-  testID,
-  label,
-  value,
-  onChangeText,
-  multiline = false,
-  placeholder,
-  error,
-}: {
-  testID: string;
-  label: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  multiline?: boolean;
-  placeholder?: string;
-  error?: string | undefined;
-}) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput
-        testID={testID}
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        multiline={multiline}
-        style={[styles.input, multiline && styles.multiline]}
-      />
-      {error ? (
-        <Text testID={`${testID}-error`} accessibilityRole="alert" style={[styles.notice, styles.error]}>
-          {error}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-export function Field({ testID, label, value, onChangeText, kind, onSubmitEditing }: FieldProps) {
-  const email = kind === "email";
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput
-        testID={testID}
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChangeText}
-        onSubmitEditing={onSubmitEditing}
-        autoCapitalize="none"
-        autoCorrect={false}
-        secureTextEntry={!email}
-        keyboardType={email ? "email-address" : "default"}
-        autoComplete={email ? "email" : kind === "new-password" ? "new-password" : "current-password"}
-        textContentType={email ? "emailAddress" : kind === "new-password" ? "newPassword" : "password"}
-        style={styles.input}
-      />
-    </View>
   );
 }
 
@@ -165,10 +93,6 @@ const styles = StyleSheet.create({
   notice: { fontSize: 16 },
   error: { color: "#b3261e" },
   success: { color: "#1e6b34" },
-  field: { gap: 4 },
-  label: { fontSize: 14, fontWeight: "600" },
-  input: { fontSize: 16, borderWidth: 1, borderColor: "#8a8a8a", borderRadius: 8, padding: 12 },
-  multiline: { minHeight: 140, textAlignVertical: "top" },
   button: { alignItems: "center", paddingVertical: 12, borderRadius: 8, backgroundColor: "#2f5d8a" },
   buttonBusy: { opacity: 0.7 },
   buttonText: { color: "white", fontSize: 16, fontWeight: "600" },

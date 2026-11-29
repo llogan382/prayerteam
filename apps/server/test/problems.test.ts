@@ -1,22 +1,10 @@
-import { Writable } from "node:stream";
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { testApp } from "./app.ts";
+import { captureLogs } from "./logs.ts";
 import { expectProblem } from "./problem.ts";
-
-// The app's log lines, parsed, for checking what reached the server log.
-function captureLogs() {
-  const lines: Record<string, unknown>[] = [];
-  const stream = new Writable({
-    write(chunk, _encoding, done) {
-      lines.push(...String(chunk).trim().split("\n").map((line) => JSON.parse(line)));
-      done();
-    },
-  });
-  return { lines, logger: { level: "error", stream } };
-}
 
 describe("errors", () => {
   it("an unknown /api route is a 404 problem with code not_found", async () => {

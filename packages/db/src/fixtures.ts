@@ -5,18 +5,10 @@
 // viewer-scoped queries (ADR 0004).
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "./database.ts";
-import { church, member, prayerRequest, team, teamMembership } from "./schema/church.ts";
+import { addPrayerRequest, type PrayerRequestFixture } from "./prayer-request-fixture.ts";
+import { church, member, team, teamMembership } from "./schema/church.ts";
 
-export interface PrayerRequestFixture {
-  teamId: string;
-  // Null for a Former member's request (ADR 0006).
-  requesterMemberId: string | null;
-  title: string;
-  details?: string;
-  answeredAt?: Date;
-  archivedAt?: Date;
-  createdAt?: Date;
-}
+export type { PrayerRequestFixture } from "./prayer-request-fixture.ts";
 
 export function createFixtures(db: Database) {
   // Every Team id must belong to the Church: the same-Church invariant on
@@ -83,21 +75,7 @@ export function createFixtures(db: Database) {
       await db.update(member).set({ isChurchAdmin }).where(eq(member.id, memberId));
     },
 
-    async addPrayerRequest(input: PrayerRequestFixture) {
-      const [created] = await db
-        .insert(prayerRequest)
-        .values({
-          teamId: input.teamId,
-          requesterMemberId: input.requesterMemberId,
-          title: input.title,
-          details: input.details ?? null,
-          answeredAt: input.answeredAt ?? null,
-          archivedAt: input.archivedAt ?? null,
-          ...(input.createdAt && { createdAt: input.createdAt }),
-        })
-        .returning({ id: prayerRequest.id });
-      return { id: created!.id };
-    },
+    addPrayerRequest: (input: PrayerRequestFixture) => addPrayerRequest(db, input),
   };
 }
 

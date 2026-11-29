@@ -1,15 +1,12 @@
-import { type Database, listTeams } from "@prayerteam/db";
-import { HealthResponse, MeResponse, MetaResponse, productName } from "@prayerteam/domain";
+import type { Database } from "@prayerteam/db";
+import { productName } from "@prayerteam/domain";
 import swagger from "@fastify/swagger";
 import Fastify, { type FastifyPluginAsync, type FastifyServerOptions } from "fastify";
-import {
-  serializerCompiler,
-  validatorCompiler,
-  type ZodTypeProvider,
-} from "fastify-type-provider-zod";
+import { serializerCompiler, validatorCompiler, type ZodTypeProvider } from "fastify-type-provider-zod";
 import serverPackage from "../package.json" with { type: "json" };
 import { type Accounts, type AuthConfig, createAccounts } from "./auth/accounts.ts";
 import { blockRoutes } from "./blocks.ts";
+import { coreRoutes } from "./core-routes.ts";
 import { openApiComponents, transformRoute } from "./openapi.ts";
 import { placeholderRoutes } from "./placeholder.ts";
 import { prayerRequestRoutes } from "./prayer-requests.ts";
@@ -79,35 +76,7 @@ export async function buildApp(config: AppConfig) {
       accounts.mount(api);
       api.addHook("onRequest", viewerHook(config.database));
 
-      // Liveness only: no database, and no app version check
-      // (unversionedRoutes in version-check.ts).
-      api.get(
-        "/health",
-        { config: { public: true }, schema: { response: { 200: HealthResponse } } },
-        async () => ({ status: "ok" as const }),
-      );
-
-      api.get(
-        "/meta",
-        { config: { public: true }, schema: { response: { 200: MetaResponse } } },
-        async () => ({ name: productName, minimumVersions: await config.minimumVersions() }),
-      );
-
-      // The signed-in Account (#32) and its Member, if any (#33).
-      api.get("/me", { schema: { response: { 200: MeResponse } } }, async (request) => {
-        const { account, member } = request.viewer;
-        if (!member) return { ...account, member: null };
-        return {
-          ...account,
-          member: {
-            id: member.id,
-            church: { id: member.churchId, name: member.churchName },
-            isChurchAdmin: member.isChurchAdmin,
-            teams: await listTeams(config.database, { account, member }),
-          },
-        };
-      });
-
+      await api.register(coreRoutes(config.database, config.minimumVersions));
       await api.register(teamRoutes(config.database));
       await api.register(prayerRequestRoutes(config.database));
       await api.register(blockRoutes(config.database));

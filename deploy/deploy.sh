@@ -15,7 +15,7 @@
 # non-zero. Rollback is `deploy.sh <previous-sha>`; migrations are
 # expand-then-contract.
 #
-# Run by the deploy SSM document (infra/src/app-stack.ts), which sets:
+# Run by the deploy SSM document (infra/src/app/deploy-document.ts), which sets:
 #   AWS_REGION, IMAGE_REPOSITORY, ORIGIN_DOMAIN,
 #   ORIGIN_SECRET_PARAMETER  the SecureString Caddy checks against,
 #   SERVER_ENV_FILE          the server's environment, written by the document.

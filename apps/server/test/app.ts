@@ -88,6 +88,6 @@ export const testAuthConfig = (baseUrl: string) => ({
   trustedOrigins: [baseUrl],
   email: recordingEmailSender(),
   // Off, because these tests sign in many times from one address; on in
-  // test/rate-limits.test.ts.
+  // test/rate-limits.ts.
   rateLimit: false,
 });

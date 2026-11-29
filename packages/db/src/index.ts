@@ -8,14 +8,8 @@ export { createDatabase, localDatabaseUrl, type Database, type DatabaseOptions }
 export { migrateDatabase } from "./migrate.ts";
 export { loadViewer, type MemberViewer, type Viewer, type ViewerMember } from "./viewer.ts";
 export { listTeams } from "./queries/teams.ts";
-export {
-  changePrayerRequest,
-  type FeedPosition,
-  getPrayerRequest,
-  postPrayerRequest,
-  prayerRequestCounts,
-  type RequesterChange,
-  teamFeed,
-} from "./queries/prayer-requests.ts";
+export type { FeedPosition } from "./queries/prayer-request-rows.ts";
+export { getPrayerRequest, prayerRequestCounts, teamFeed } from "./queries/prayer-requests.ts";
+export { changePrayerRequest, postPrayerRequest, type RequesterChange } from "./queries/prayer-request-writes.ts";
 export type { Refused, Written } from "./queries/outcome.ts";
 export { blockMember, listBlocks, unblockMember } from "./queries/blocks.ts";

@@ -1,35 +1,8 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { App } from "../src/app.ts";
+import { describe, expect, it } from "vitest";
 import { origin, testAccount, testApp, testAuthConfig, testDatabaseUrl } from "./app.ts";
-
-afterEach(() => vi.useRealTimers());
-
-// Rate limiting is off in the other test files, which sign in many times
-// from one address; here it is on, as in production.
-const rateLimitedApp = () => testApp({ auth: { ...testAuthConfig(origin), rateLimit: true } });
-
-// Each test is its own client address, so their limits never meet.
-const clientAddress = () => `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
-
-function signInFrom(app: App, remoteAddress: string, email: string, password: string, headers: Record<string, string> = {}) {
-  return app.inject({ method: "POST", url: "/api/auth/sign-in/email", remoteAddress, headers: { origin, ...headers }, payload: { email, password } });
-}
-
-// Sends until refused with 429, at most 100 times; returns the attempt that
-// was refused. Every earlier answer must be `expected`.
-async function untilRefused(send: (attempt: number) => Promise<{ statusCode: number }>, expected: number): Promise<number> {
-  for (let attempt = 1; attempt <= 100; attempt++) {
-    const { statusCode } = await send(attempt);
-    if (statusCode === 429) return attempt;
-    expect(statusCode, `attempt ${attempt}`).toBe(expected);
-  }
-  throw new Error("Never rate limited");
-}
-
-const exhaustSignIn = (app: App, address: string, email: string) =>
-  untilRefused(() => signInFrom(app, address, email, "not the password"), 401);
+import { clientAddress, exhaustSignIn, rateLimitedApp, signInFrom, untilRefused } from "./rate-limits.ts";
 
 describe("sign-in rate limit", () => {
   it("allows 10 tries in 15 minutes, then refuses with 429, even the right password", async () => {
@@ -88,35 +61,5 @@ describe("sign-in rate limit", () => {
       account.password,
     ]);
     expect(stdout.trim()).toBe("429");
-  });
-});
-
-describe("password reset rate limits", () => {
-  it("allow 3 reset requests in 15 minutes, so nobody can flood an inbox", async () => {
-    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T09:00:00Z") });
-    const app = await rateLimitedApp();
-    const account = await testAccount(app);
-    const address = clientAddress();
-    const request = () =>
-      app.inject({ method: "POST", url: "/api/auth/request-password-reset", remoteAddress: address, headers: { origin }, payload: { email: account.email } });
-    expect(await untilRefused(request, 200)).toBe(4);
-    vi.setSystemTime(Date.now() + 14 * 60 * 1000);
-    expect((await request()).statusCode, "14 minutes later").toBe(429);
-    vi.setSystemTime(Date.now() + 2 * 60 * 1000);
-    expect((await request()).statusCode, "16 minutes later").toBe(200);
-  });
-
-  it("allow 10 reset submissions in 15 minutes, so tokens can't be guessed", async () => {
-    const app = await rateLimitedApp();
-    const address = clientAddress();
-    const submit = (attempt: number) =>
-      app.inject({
-        method: "POST",
-        url: "/api/auth/reset-password",
-        remoteAddress: address,
-        headers: { origin },
-        payload: { token: `guess-${attempt}`, newPassword: "a brand new passphrase" },
-      });
-    expect(await untilRefused(submit, 400)).toBe(11);
   });
 });

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { testApp } from "./app.ts";
 import { type Client, testChurch } from "./members.ts";
 import { expectProblem } from "./problem.ts";
+import { requesterWrites, send } from "./prayer-requests.ts";
 
 // A requester (ann), a teammate (bob) and a Church Admin of the Team (pat).
 async function setUp() {
@@ -18,17 +19,6 @@ async function setUp() {
   const counts = async (): Promise<PrayerRequestCounts> =>
     (await church.as.bob.get(`/api/teams/${team}/prayer-request-counts`)).json();
   return { church, request, url, state, counts };
-}
-
-const writes = [
-  ["PUT", "answered"],
-  ["DELETE", "answered"],
-  ["PUT", "archived"],
-  ["DELETE", "archived"],
-] as const;
-
-function send(client: Client, method: "PUT" | "DELETE", url: string) {
-  return method === "PUT" ? client.put(url) : client.delete(url);
 }
 
 describe("the requester's actions", () => {
@@ -75,12 +65,12 @@ describe("the requester's actions", () => {
 
   it.each(["bob", "pat"] as const)("are not_found for anyone but the requester (%s), Archived or not", async (who) => {
     const { church, request, url, state } = await setUp();
-    for (const [method, action] of writes) {
+    for (const [method, action] of requesterWrites) {
       const response = await send(church.as[who], method, url(action));
       expectProblem(response, "not_found");
     }
     await church.as.ann.put(url("archived"));
-    for (const [method, action] of writes) expectProblem(await send(church.as[who], method, url(action)), "not_found");
+    for (const [method, action] of requesterWrites) expectProblem(await send(church.as[who], method, url(action)), "not_found");
     expect(await state()).toBe("archived");
     const missing = await church.as.bob.put(`/api/prayer-requests/${randomUUID()}/answered`);
     expect((await church.as.bob.put(`/api/prayer-requests/${request.id}/answered`)).json()).toEqual(missing.json());
@@ -97,7 +87,7 @@ describe("writes from outside the Team", () => {
     const request: PrayerRequest = (await church.as.ben.post(`/api/teams/${church.teams.B}/prayer-requests`, { title: "In B" })).json();
     const missing = (await church.as.amy.put(`/api/prayer-requests/${randomUUID()}/answered`)).json();
     for (const who of ["amy", "pat"] as const) {
-      for (const [method, action] of writes) {
+      for (const [method, action] of requesterWrites) {
         const response = await send(church.as[who], method, `/api/prayer-requests/${request.id}/${action}`);
         expect(expectProblem(response, "not_found"), `${who} ${method} ${action}`).toEqual(missing);
       }

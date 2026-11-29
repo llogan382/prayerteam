@@ -3,7 +3,8 @@
 import type { Account } from "@prayerteam/domain";
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "./database.ts";
-import { block, church, member, team, teamMembership } from "./schema/church.ts";
+import { block } from "./schema/block.ts";
+import { church, member, team, teamMembership } from "./schema/church.ts";
 
 export interface ViewerMember {
   id: string;

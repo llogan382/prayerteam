@@ -1,7 +1,10 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { type AuthFailure, attempt, authClient, commonFailureMessage, newPasswordProblem, signOut } from "../auth";
-import { Body, Button, Field, Notice, Screen, TextLink, Title } from "../ui";
+import { type AuthFailure, attempt, commonFailureMessage, newPasswordProblem } from "../auth-failure";
+import { authClient } from "../auth";
+import { signOut } from "../session";
+import { Field } from "../fields";
+import { Body, Button, Notice, Screen, TextLink, Title } from "../ui";
 
 // Reached from the reset email's link, /reset-password?token=…, which the
 // API always points at the web app (#32). It's a route in the one Expo app,

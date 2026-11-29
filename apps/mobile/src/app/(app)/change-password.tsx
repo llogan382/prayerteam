@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { type AuthFailure, attempt, authClient, commonFailureMessage, newPasswordProblem } from "../../auth";
-import { Button, Field, Notice, Screen, TextLink, Title } from "../../ui";
+import { type AuthFailure, attempt, commonFailureMessage, newPasswordProblem } from "../../auth-failure";
+import { authClient } from "../../auth";
+import { Field } from "../../fields";
+import { Button, Notice, Screen, TextLink, Title } from "../../ui";
 
 function failureMessage(failure: AuthFailure): string {
   if (failure.code === "INVALID_PASSWORD") return "Your current password is incorrect.";

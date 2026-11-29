@@ -1,7 +1,8 @@
 import { createApiClient } from "@prayerteam/api-client";
 import { fetch as expoFetch } from "expo/fetch";
 import { apiBaseUrl } from "./api-url";
-import { endExpiredSession, sessionHeaders } from "./auth";
+import { sessionHeaders } from "./auth";
+import { endExpiredSession } from "./session";
 import { markUpgradeRequired } from "./upgrade";
 import { appPlatform, appVersion } from "./version";
 

@@ -1,6 +1,6 @@
 import type { LightMyRequestResponse } from "fastify";
 import type { App } from "../src/app.ts";
-import type { ChurchSpec } from "../src/fixtures.ts";
+import type { ChurchSpec } from "../src/fixture-church.ts";
 import { fixtures, signIn } from "./app.ts";
 
 // A signed-in client: one Member's (or Account's) session, making requests

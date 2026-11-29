@@ -1,8 +1,11 @@
 import { productName, productTagline } from "@prayerteam/domain";
 import { useState } from "react";
 import { api } from "../../api";
-import { type AuthFailure, attempt, authClient, commonFailureMessage, useSignedOutNotice } from "../../auth";
-import { Body, Button, Field, Notice, Screen, TextLink, Title } from "../../ui";
+import { type AuthFailure, attempt, commonFailureMessage } from "../../auth-failure";
+import { authClient } from "../../auth";
+import { useSignedOutNotice } from "../../session";
+import { Field } from "../../fields";
+import { Body, Button, Notice, Screen, TextLink, Title } from "../../ui";
 
 // One message for a wrong password and an unknown email, so the form can't
 // tell anyone who has an Account (#32).

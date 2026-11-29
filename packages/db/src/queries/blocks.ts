@@ -4,7 +4,8 @@ import type { BlockedMember } from "@prayerteam/domain";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { account } from "../schema/auth.ts";
-import { block, member } from "../schema/church.ts";
+import { block } from "../schema/block.ts";
+import { member } from "../schema/church.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { refused, type Written } from "./outcome.ts";
 

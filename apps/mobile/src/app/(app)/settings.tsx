@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { api } from "../../api";
-import { signOut } from "../../auth";
+import { signOut } from "../../session";
 import { refreshAll } from "../../prayer";
 import { Body, Button, Notice, Screen, TextLink, Title } from "../../ui";
 

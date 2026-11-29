@@ -1,6 +1,7 @@
 // Forgotten and changed passwords on the web, against the real API,
 // Postgres and Mailpit (#32).
-import { expect, otherDevice, resetLinkSentTo, signIn, test } from "./support/fixtures.ts";
+import { expect, otherDevice, signIn, test } from "./support/fixtures.ts";
+import { resetLinkSentTo } from "./support/mailpit.ts";
 
 const newPassword = "a brand new passphrase";
 

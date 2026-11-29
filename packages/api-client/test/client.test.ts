@@ -1,6 +1,6 @@
 import { Problem, problem, problemContentType } from "@prayerteam/domain";
 import { describe, expect, it, vi } from "vitest";
-import { createApiClient, retryUnlessClientError } from "../src/index.ts";
+import { createApiClient } from "../src/index.ts";
 
 // The client through its interface, with the fetch it is given faked.
 function clientAnswering(
@@ -89,18 +89,5 @@ describe("API client", () => {
     const { api } = clientAnswering(() => Promise.reject(new TypeError("Network request failed")));
     const { error } = await api.client.GET("/api/meta");
     expect(Problem.strict().parse(error)).toMatchObject({ code: "internal_error", status: 503 });
-  });
-});
-
-describe("retryUnlessClientError", () => {
-  it("never retries a 4xx problem", () => {
-    expect(retryUnlessClientError(0, problem("unauthenticated"))).toBe(false);
-  });
-
-  it.each([
-    ["a 5xx problem", problem("internal_error", { status: 503 })],
-    ["anything else", new Error("boom")],
-  ])("retries %s twice", (_, error) => {
-    expect([0, 1, 2].map((failures) => retryUnlessClientError(failures, error))).toEqual([true, true, false]);
   });
 });

@@ -5,28 +5,9 @@ import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
-import { type Email, type EmailSender, noEmailSender } from "../email.ts";
-
-export interface AuthConfig {
-  // Signs and encrypts session cookies and tokens. An SSM SecureString in
-  // production (#34).
-  secret: string;
-  // The origin the app reaches the API on: the web app's own domain behind
-  // CloudFront, so the cookie stays same-origin (ADR 0003, ADR 0005).
-  baseUrl: string;
-  // Origins allowed to make cookie-authenticated requests: the web
-  // origin(s). The app's own scheme is always added (appOrigin).
-  trustedOrigins: string[];
-  // Sends the password reset email.
-  email: EmailSender;
-  // On in production. Tests that sign in many times from one address turn
-  // it off; test/rate-limits.test.ts turns it on.
-  rateLimit: boolean;
-}
-
-// What the native app sends as its origin: its URL scheme (app.json), set
-// by Better Auth's Expo client as the expo-origin header.
-export const appOrigin = "prayerteam://";
+import { appOrigin, type AuthConfig } from "./config.ts";
+import { rateLimits } from "./rate-limits.ts";
+import { passwordResetEmail, resetPasswordLink } from "./reset-email.ts";
 
 // In seconds, as Better Auth counts.
 const minute = 60;
@@ -92,24 +73,7 @@ export function createAuth(db: Database, config: AuthConfig, runInBackground?: (
       // Only /api reads the session; nothing else on the domain gets it.
       defaultCookieAttributes: { path: "/api" },
     },
-    // Per client address (accounts.ts passes Fastify's request.ip) and
-    // endpoint, counted in Postgres so limits hold across restarts and both
-    // servers of a blue/green deploy (ADR 0005). Each rule allows `max`
-    // requests in `window` seconds; other endpoints get 100 in 10 seconds.
-    rateLimit: {
-      enabled: config.rateLimit,
-      storage: "database",
-      window: 10,
-      max: 100,
-      customRules: {
-        // Slows password guessing to 10 tries in 15 minutes per address.
-        "/sign-in/email": { window: 15 * minute, max: 10 },
-        // Keeps anyone from flooding an inbox with reset emails.
-        "/request-password-reset": { window: 15 * minute, max: 3 },
-        // Slows guessing reset tokens.
-        "/reset-password": { window: 15 * minute, max: 10 },
-      },
-    },
+    rateLimit: rateLimits(config.rateLimit),
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const body = ctx.body as { email?: unknown } | undefined;
@@ -128,37 +92,3 @@ export function createAuth(db: Database, config: AuthConfig, runInBackground?: (
 }
 
 export type Auth = ReturnType<typeof createAuth>;
-
-// The web app's reset page (apps/mobile), carrying Better Auth's token. The
-// link always opens on the web, whichever device the email is read on.
-function resetPasswordLink(baseUrl: string, token: string): string {
-  const link = new URL("/reset-password", baseUrl);
-  link.searchParams.set("token", token);
-  return link.href;
-}
-
-// Plain wording with one link, and nothing about the Church or its Prayer
-// Requests (#32).
-function passwordResetEmail(to: string, link: string): Email {
-  const lines = [
-    "Someone asked to reset the password for your Prayer Team Account.",
-    "To choose a new password, open this link within the next hour. It works once:",
-  ];
-  const ignore = "If you didn't ask for this, you can ignore this email. Your password won't change.";
-  return {
-    to,
-    subject: "Reset your Prayer Team password",
-    text: [...lines, link, ignore].join("\n\n"),
-    html: [...lines.map((line) => `<p>${line}</p>`), `<p><a href="${link}">${link}</a></p>`, `<p>${ignore}</p>`].join("\n"),
-  };
-}
-
-// For tools that build an Auth without serving requests: the schema
-// generator, the OpenAPI generator and the seed. Nothing is signed with it.
-export const offlineAuthConfig: AuthConfig = {
-  secret: "offline-only-not-used-to-sign-anything",
-  baseUrl: "http://localhost",
-  trustedOrigins: [],
-  email: noEmailSender,
-  rateLimit: false,
-};
