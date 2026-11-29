@@ -27,7 +27,9 @@
         "test-results/**"
       ],
       "passThroughEnv": [
-        "CI"
+        "CI",
+        "DATABASE_ADMIN_URL",
+        "MAILPIT_URL"
       ]
     },
     "generate": {

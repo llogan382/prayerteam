@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { e2eDatabase, e2eDatabaseUrl } from "./e2e/support/database.ts";
 
 const port = 4173;
 const apiPort = 4174;
@@ -17,12 +18,14 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: [
-    // The real API, started from source like production (no build step).
-    // Both native minimums are far above any app version, which the web
-    // must ignore (e2e/app-version.spec.ts).
+    // The real API, started from source like production (no build step),
+    // on a freshly migrated database of its own. Both native minimums are
+    // far above any app version, which the web must ignore
+    // (e2e/app-version.spec.ts).
     {
-      command: "node ../server/src/main.ts",
+      command: `node e2e/support/prepare-database.mts ${e2eDatabase} && node ../server/src/main.ts`,
       env: {
+        DATABASE_URL: e2eDatabaseUrl,
         PORT: String(apiPort),
         HOST: "127.0.0.1",
         LOG_LEVEL: "warn",
@@ -30,6 +33,10 @@ export default defineConfig({
         MIN_VERSION_ANDROID: "99.0.0",
         // The web origin the app is served on, which Better Auth trusts.
         AUTH_BASE_URL: `http://localhost:${port}`,
+        // The static server stands in for CloudFront, so the X-Forwarded-For
+        // a test sends is its client address, as rate limits see it
+        // (e2e/support/fixtures.ts). Email goes to Mailpit, the default.
+        TRUST_PROXY_HOPS: "1",
       },
       url: `http://127.0.0.1:${apiPort}/api/health`,
       reuseExistingServer: !process.env.CI,

@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
+    "@prayerteam/db": "workspace:*",
     "@prayerteam/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
