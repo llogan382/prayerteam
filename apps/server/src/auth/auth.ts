@@ -1,6 +1,6 @@
 import type { Database } from "@prayerteam/db";
 import { authSchema } from "@prayerteam/db";
-import { minPasswordLength } from "@prayerteam/domain";
+import { minPasswordLength, normaliseEmail } from "@prayerteam/domain";
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -12,12 +12,6 @@ import { passwordResetEmail, resetPasswordLink } from "./reset-email.ts";
 // In seconds, as Better Auth counts.
 const minute = 60;
 const day = 24 * 60 * minute;
-
-// Every path that takes an email treats " Ann@Example.org " as
-// "ann@example.org" (#32).
-export function normaliseEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
 
 // Better Auth (ADR 0003), configured as #32 decides. Its `user` is our
 // Account (GLOSSARY.md), stored in the `account` table; its own `account`

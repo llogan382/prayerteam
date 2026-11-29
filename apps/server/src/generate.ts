@@ -6,6 +6,7 @@ import { buildApp } from "./app.ts";
 import { offlineAuthConfig } from "./auth/accounts.ts";
 import { formatOpenApiDocument, openApiDocument } from "./openapi.ts";
 import { noMinimumVersions } from "./version-check.ts";
+import { systemClock } from "pg-boss";
 
 // Nothing here reaches the database or the minimums, so any values do; the
 // pool never connects.
@@ -15,6 +16,7 @@ const app = await buildApp({
   trustProxy: 0,
   minimumVersions: noMinimumVersions,
   database: database.db,
+  clock: systemClock,
   auth: offlineAuthConfig,
 });
 await writeFile(new URL("../openapi.json", import.meta.url), formatOpenApiDocument(openApiDocument(app)));

@@ -1,6 +1,9 @@
-// Create Account (#32), through Better Auth's own context (ADR 0003).
-import type { Account } from "@prayerteam/domain";
-import { type Auth, normaliseEmail } from "./auth.ts";
+// Create Account (#32), with Better Auth's own password rules and hasher
+// (ADR 0003).
+import { authSchema, type Database, type Transaction } from "@prayerteam/db";
+import { type Account, normaliseEmail } from "@prayerteam/domain";
+import { eq } from "drizzle-orm";
+import type { Auth } from "./auth.ts";
 
 export class AccountEmailTakenError extends Error {
   override name = "AccountEmailTakenError";
@@ -24,51 +27,61 @@ export function toAccount(user: { id: string; email: string; name: string }): Ac
   return { id: user.id, email: user.email, displayName: user.name };
 }
 
+export interface CreateAccountOptions {
+  // Write inside the caller's transaction, such as accepting an invite.
+  tx?: Transaction;
+  // The address is proven, as when an Email Invite's link was followed, so
+  // password resets can trust it (ADR 0003, #43).
+  emailProven?: boolean;
+  // The terms of use agreed to at creation (#43).
+  terms?: { version: string; acceptedAt: Date };
+}
+
 const uniqueViolation = "23505";
 
 // #32 says to call Better Auth's server API, but its sign-up endpoint
-// refuses while disableSignUp is on, so this makes the same two records
-// through Better Auth's own context and password hasher: the Account, then
-// its password credential. Re-check it against Better Auth's sign-up when
-// upgrading.
+// refuses while disableSignUp is on, so this writes the same two records
+// its sign-up does, in one transaction: the Account, then its password
+// credential, hashed by Better Auth. Re-check it against Better Auth's
+// sign-up when upgrading.
 export async function createAccount(
   auth: Auth,
+  db: Database,
   input: { email: string; password: string; displayName: string },
+  options: CreateAccountOptions = {},
 ): Promise<Account> {
   const context = await auth.$context;
   const { minPasswordLength, maxPasswordLength } = context.password.config;
   if (input.password.length < minPasswordLength || input.password.length > maxPasswordLength) {
     throw new InvalidPasswordLengthError(minPasswordLength, maxPasswordLength);
   }
-  // The internal adapter skips the hook that normalises emails on Better
-  // Auth's endpoints (auth.ts), so normalise here too.
   const email = normaliseEmail(input.email);
-  if (await context.internalAdapter.findUserByEmail(email)) throw new AccountEmailTakenError();
-
-  let user;
+  const password = await context.password.hash(input.password);
+  const write = async (tx: Transaction) => {
+    const [taken] = await tx.select({ id: authSchema.account.id }).from(authSchema.account).where(eq(authSchema.account.email, email));
+    if (taken) throw new AccountEmailTakenError();
+    const [user] = await tx
+      .insert(authSchema.account)
+      .values({
+        email,
+        name: input.displayName,
+        emailVerified: options.emailProven ?? false,
+        termsVersion: options.terms?.version ?? null,
+        termsAcceptedAt: options.terms?.acceptedAt ?? null,
+      })
+      .returning();
+    await tx.insert(authSchema.credential).values({ userId: user!.id, providerId: "credential", accountId: user!.id, password });
+    return toAccount(user!);
+  };
   try {
-    user = await context.internalAdapter.createUser(
-      { email, name: input.displayName, emailVerified: false },
-      { method: "email-password" },
-    );
+    // A savepoint inside the caller's transaction, so a taken email can be
+    // reported without aborting it.
+    return options.tx ? await options.tx.transaction(write) : await db.transaction(write);
   } catch (error) {
     // Another create for the same email won the race.
     if (hasCode(error, uniqueViolation)) throw new AccountEmailTakenError();
     throw error;
   }
-  try {
-    await context.internalAdapter.linkAccount({
-      userId: user.id,
-      providerId: "credential",
-      accountId: user.id,
-      password: await context.password.hash(input.password),
-    });
-  } catch (error) {
-    // No Account without a way to sign in; a retry can then succeed.
-    await context.internalAdapter.deleteUser(user.id);
-    throw error;
-  }
-  return toAccount(user);
 }
 
 function hasCode(error: unknown, code: string): boolean {

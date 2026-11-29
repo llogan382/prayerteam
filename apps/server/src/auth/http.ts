@@ -68,3 +68,15 @@ export function requireSession(auth: Auth) {
     request.account = toAccount(session.user);
   };
 }
+
+// Signs in through Better Auth's server API and puts its session cookie on
+// the reply, so a just-created Account is signed in like any other.
+export async function signInOnReply(
+  auth: Auth,
+  request: FastifyRequest,
+  reply: FastifyReply,
+  body: { email: string; password: string },
+): Promise<void> {
+  const { headers } = await auth.api.signInEmail({ body, headers: headersOf(request), returnHeaders: true });
+  forwardCookies(reply, headers);
+}

@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts",
-    "./fixtures": "./src/fixtures.ts"
+    "./fixtures": "./src/fixtures.ts",
+    "./system": "./src/system.ts",
+    "./public": "./src/public.ts"
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
@@ -18,7 +20,8 @@
   "dependencies": {
     "@prayerteam/domain": "workspace:*",
     "drizzle-orm": "catalog:",
-    "pg": "catalog:"
+    "pg": "catalog:",
+    "pg-boss": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

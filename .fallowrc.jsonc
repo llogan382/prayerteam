@@ -43,7 +43,7 @@
   "boundaries": {
     "zones": [
       { "name": "domain", "root": "packages/domain", "patterns": ["**"], "publicFiles": ["src/index.ts"] },
-      { "name": "db", "root": "packages/db", "patterns": ["**"], "publicFiles": ["src/index.ts", "src/testing.ts", "src/fixtures.ts"] },
+      { "name": "db", "root": "packages/db", "patterns": ["**"], "publicFiles": ["src/index.ts", "src/testing.ts", "src/fixtures.ts", "src/system.ts", "src/public.ts"] },
       { "name": "api-client", "root": "packages/api-client", "patterns": ["**"], "publicFiles": ["src/index.ts"] },
       { "name": "server", "root": "apps/server", "patterns": ["**"] },
       // The Playwright harness, not the app: it prepares the e2e database

@@ -5,10 +5,12 @@
 // viewer-scoped queries (ADR 0004).
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "./database.ts";
+import { addEmailInvite, type EmailInviteFixture } from "./email-invite-fixture.ts";
 import { addPrayerRequest, type PrayerRequestFixture } from "./prayer-request-fixture.ts";
 import { church, member, team, teamMembership } from "./schema/church.ts";
 
 export type { PrayerRequestFixture } from "./prayer-request-fixture.ts";
+export type { EmailInviteFixture } from "./email-invite-fixture.ts";
 
 export function createFixtures(db: Database) {
   // Every Team id must belong to the Church: the same-Church invariant on
@@ -76,6 +78,14 @@ export function createFixtures(db: Database) {
     },
 
     addPrayerRequest: (input: PrayerRequestFixture) => addPrayerRequest(db, input),
+
+    addEmailInvite: (input: EmailInviteFixture) => addEmailInvite(db, input),
+
+    // Takes the Member out of their Church, Teams and Blocks with it. #23's
+    // exits do more; this only frees the Account to join elsewhere.
+    async removeMember(memberId: string) {
+      await db.delete(member).where(eq(member.id, memberId));
+    },
   };
 }
 

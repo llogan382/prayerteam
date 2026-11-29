@@ -53,6 +53,9 @@ try {
   }
   console.log(`Created Demo Church. Sign in as any of these (password: ${demoPassword}):`);
   for (const { email, displayName } of Object.values(church.members)) console.log(`  ${email} (${displayName})`);
+  // One pending Email Invite (#43), to walk the joining flow locally.
+  const token = await builder.emailInvite(church, { email: "invited@prayerteam.example", senderMemberId: church.members.sam!.id });
+  console.log(`Email Invite for invited@prayerteam.example: http://localhost:8081/invite/${token}`);
 } catch (error) {
   if (!(error instanceof AccountEmailTakenError)) throw error;
   console.log("Demo Church already exists");

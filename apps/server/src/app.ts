@@ -1,44 +1,31 @@
-import type { Database } from "@prayerteam/db";
 import { productName } from "@prayerteam/domain";
 import swagger from "@fastify/swagger";
-import Fastify, { type FastifyPluginAsync, type FastifyServerOptions } from "fastify";
+import Fastify from "fastify";
 import { serializerCompiler, validatorCompiler, type ZodTypeProvider } from "fastify-type-provider-zod";
 import serverPackage from "../package.json" with { type: "json" };
-import { type Accounts, type AuthConfig, createAccounts } from "./auth/accounts.ts";
+import { type Accounts, createAccounts } from "./auth/accounts.ts";
+import type { AppConfig } from "./config.ts";
+import { type JobRunner, startJobRunner, stoppedJobRunner } from "./jobs/runner.ts";
 import { blockRoutes } from "./blocks.ts";
+import { emailInvites } from "./email-invites/index.ts";
+import { redactingLogger } from "./logging.ts";
 import { coreRoutes } from "./core-routes.ts";
 import { openApiComponents, transformRoute } from "./openapi.ts";
 import { placeholderRoutes } from "./placeholder.ts";
 import { prayerRequestRoutes } from "./prayer-requests.ts";
 import { handleProblems } from "./problems.ts";
 import { teamRoutes } from "./teams.ts";
-import { appVersionCheck, type MinimumVersionsProvider } from "./version-check.ts";
+import { appVersionCheck } from "./version-check.ts";
 import { viewerHook } from "./viewer.ts";
 
-// Everything the app needs from outside, passed in so tests can build an
-// instance with their own config. Only main.ts reads the environment.
-export interface AppConfig {
-  logger: FastifyServerOptions["logger"];
-  // How many proxies in front of the server to trust in X-Forwarded-For,
-  // so request.ip, which rate limits count by, is the client's address:
-  // 2 in production (CloudFront, then Caddy: deploy/README.md), 0 when
-  // clients connect directly.
-  trustProxy: number;
-  // The iOS and Android minimum app versions, read on every checked request.
-  minimumVersions: MinimumVersionsProvider;
-  // The app's Postgres (packages/db). Better Auth's tables live there too.
-  database: Database;
-  auth: AuthConfig;
-  // Extra routes under /api for tests only, such as a handler that throws
-  // or returns undeclared fields. Protected like every route unless they set
-  // `config: { public: true }`. Production never sets it.
-  testRoutes?: FastifyPluginAsync;
-}
+export type { AppConfig } from "./config.ts";
 
 declare module "fastify" {
   interface FastifyInstance {
     // Server-side Account operations, such as creating an Account.
     accounts: Accounts;
+    // Enqueues background jobs (#34).
+    jobs: JobRunner;
   }
 }
 
@@ -46,13 +33,26 @@ declare module "fastify" {
 // inject(); main.ts is the only caller that listens.
 export async function buildApp(config: AppConfig) {
   const app = Fastify({
-    logger: config.logger,
+    logger: redactingLogger(config.logger),
     // Hop 0 is the socket's peer; each trusted hop lets Fastify read one
     // more address back from the end of X-Forwarded-For.
     trustProxy: (_address, hop) => hop < config.trustProxy,
   }).withTypeProvider<ZodTypeProvider>();
   const accounts = createAccounts(config.database, config.auth);
   app.decorate("accounts", accounts);
+  const invites = emailInvites(config);
+  const jobs = config.jobRunner
+    ? await startJobRunner(config.jobRunner, {
+        jobs: [...invites.jobs, ...(config.testJobs ?? [])],
+        clock: config.clock,
+        log: app.log,
+        db: config.database,
+      })
+    : stoppedJobRunner;
+  app.decorate("jobs", jobs);
+  app.decorate("inviteChurchAdmin", invites.inviteChurchAdmin(jobs));
+  // In-flight jobs finish, within the grace period, before the pools close.
+  app.addHook("onClose", () => jobs.stop());
   // Requests are validated and responses serialized through their Zod
   // schemas from `domain`, so the app and the API share one contract.
   app.setValidatorCompiler(validatorCompiler);
@@ -80,6 +80,7 @@ export async function buildApp(config: AppConfig) {
       await api.register(teamRoutes(config.database));
       await api.register(prayerRequestRoutes(config.database));
       await api.register(blockRoutes(config.database));
+      await api.register(invites.routes);
 
       await api.register(placeholderRoutes);
 

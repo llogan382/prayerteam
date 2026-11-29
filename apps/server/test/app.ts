@@ -1,14 +1,20 @@
 import { createTestDatabase } from "@prayerteam/db/testing";
 import type { LightMyRequestResponse } from "fastify";
+import { TestClock } from "pg-boss";
 import { afterAll, afterEach } from "vitest";
 import { buildApp, type App, type AppConfig } from "../src/app.ts";
 import { createFixtureBuilder } from "../src/fixtures.ts";
-import type { Email, EmailSender } from "../src/email.ts";
+import type { AnyJob } from "../src/jobs/define.ts";
 import { noMinimumVersions } from "../src/version-check.ts";
+import { recordingEmailSender, rememberSender } from "./outbox.ts";
+
+export { sentEmails } from "./outbox.ts";
+export { drainJobs } from "./jobs.ts";
 
 // Each test file gets its own copy of the migrated database (#14).
 const database = await createTestDatabase();
 afterAll(() => database.close());
+export const testDatabase = database;
 export const testDatabaseUrl = database.connectionString;
 
 export const origin = "http://localhost:8081";
@@ -19,34 +25,25 @@ afterEach(async () => {
   await Promise.all(open.splice(0).map((app) => app.close()));
 });
 
-export async function testApp(config: Partial<AppConfig> = {}): Promise<App> {
-  const auth = config.auth ?? testAuthConfig(origin);
-  const app = await buildApp({ logger: false, trustProxy: 0, minimumVersions: noMinimumVersions, database: database.db, ...config, auth });
+// `jobs` turns the job runner on, without polling: drainJobs runs them.
+// Pass test-only jobs, or `true` for the app's own only.
+export async function testApp(config: Partial<AppConfig> & { jobs?: readonly AnyJob[] | true } = {}): Promise<App> {
+  const { jobs, ...rest } = config;
+  const auth = rest.auth ?? testAuthConfig(origin);
+  const app = await buildApp({
+    logger: false,
+    trustProxy: 0,
+    minimumVersions: noMinimumVersions,
+    database: database.db,
+    clock: new TestClock(),
+    ...(jobs && { jobRunner: { connectionString: database.connectionString, maxConnections: 2, poll: false } }),
+    ...(Array.isArray(jobs) && { testJobs: jobs }),
+    ...rest,
+    auth,
+  });
   open.push(app);
-  senders.set(app, auth.email);
+  rememberSender(app, auth.email);
   return app;
-}
-
-// The recording email sender (#32): keeps every email an app sent, so a
-// test can read what reached the inbox.
-type RecordingEmailSender = EmailSender & { outbox: Email[] };
-const senders = new WeakMap<App, EmailSender>();
-
-function recordingEmailSender(): RecordingEmailSender {
-  const outbox: Email[] = [];
-  return {
-    outbox,
-    async send(email) {
-      outbox.push(email);
-    },
-  };
-}
-
-// Every email the app has sent so far, oldest first.
-export function sentEmails(app: App): Email[] {
-  const sender = senders.get(app);
-  if (!sender || !("outbox" in sender)) throw new Error("This app was not built with a recording email sender");
-  return (sender as RecordingEmailSender).outbox;
 }
 
 // The fixture builder over this file's database (#33): each test builds its

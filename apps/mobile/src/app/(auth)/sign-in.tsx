@@ -1,8 +1,8 @@
 import { productName, productTagline } from "@prayerteam/domain";
 import { useState } from "react";
 import { api } from "../../api";
-import { type AuthFailure, attempt, commonFailureMessage } from "../../auth-failure";
-import { authClient } from "../../auth";
+import { type AuthFailure, commonFailureMessage } from "../../auth-failure";
+import { usePasswordSignIn } from "../../use-password-sign-in";
 import { useSignedOutNotice } from "../../session";
 import { Field } from "../../fields";
 import { Body, Button, Notice, Screen, TextLink, Title } from "../../ui";
@@ -21,15 +21,9 @@ export default function SignIn() {
   const signedOut = useSignedOutNotice();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [failure, setFailure] = useState<AuthFailure>();
-  const [busy, setBusy] = useState(false);
-
-  async function signIn() {
-    setBusy(true);
-    // On success the session changes and the root layout shows Home.
-    setFailure(await attempt(() => authClient.signIn.email({ email, password })));
-    setBusy(false);
-  }
+  // On success the session changes and the root layout shows Home.
+  const { failure, busy, signIn: signInWith } = usePasswordSignIn();
+  const signIn = () => signInWith(email, password);
 
   return (
     <Screen testID="sign-in">

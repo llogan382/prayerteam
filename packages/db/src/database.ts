@@ -24,3 +24,7 @@ export type Database = ReturnType<typeof createDatabase>["db"];
 export function localDatabaseUrl(database: string): string {
   return `postgres://prayerteam:prayerteam@127.0.0.1:54320/${database}`;
 }
+
+// A Drizzle transaction on a Database, for queries that must run inside the
+// caller's transaction (an enqueue or another write commits with them).
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];

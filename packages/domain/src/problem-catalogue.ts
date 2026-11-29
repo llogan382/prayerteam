@@ -23,6 +23,20 @@ import { z } from "zod";
 //   Prayer Request, which is read-only until un-archived.
 // - cannot_block: a Block on yourself, or on anyone who isn't a Member of
 //   your Church (an unknown id included, so ids can't be probed).
+// Joining a Church (#43); the accept page branches on these:
+// - already_a_member: an Email Invite to a Member of the same Church.
+// - already_in_another_church: one Church per Member; the invite stays
+//   pending.
+// - rejoin_barred: the address was removed and barred (#23).
+// - platform_admin_cannot_join: the Platform Admin is in no Church (#36).
+// - invite_already_pending: offer resend instead.
+// - invite_limit_reached: a sender's daily sends and resends.
+// - invite_expired, invite_used, invite_cancelled, invite_superseded (a
+//   newer email was sent), invite_not_found: the link no longer works.
+// - invite_for_another_account: signed in as someone else.
+// - account_exists_sign_in: sign in to accept instead.
+// - terms_not_accepted: agree to the terms of use first.
+// - rate_limited: too many requests from this address; try later.
 export const problemStatuses = {
   validation_failed: [400, 413, 414, 415],
   invalid_cursor: [400],
@@ -35,6 +49,21 @@ export const problemStatuses = {
   not_team_member: [403],
   prayer_request_archived: [409],
   cannot_block: [422],
+  already_a_member: [409],
+  already_in_another_church: [409],
+  rejoin_barred: [403],
+  platform_admin_cannot_join: [403],
+  invite_already_pending: [409],
+  invite_limit_reached: [429],
+  invite_expired: [410],
+  invite_used: [410],
+  invite_cancelled: [410],
+  invite_superseded: [410],
+  invite_not_found: [404],
+  invite_for_another_account: [403],
+  account_exists_sign_in: [409],
+  terms_not_accepted: [422],
+  rate_limited: [429],
 } as const;
 
 export type ProblemCode = keyof typeof problemStatuses;
@@ -56,11 +85,13 @@ export const statusTitles: Record<ProblemStatus<ProblemCode>, string> = {
   403: "Forbidden",
   404: "Not Found",
   409: "Conflict",
+  410: "Gone",
   413: "Payload Too Large",
   414: "URI Too Long",
   415: "Unsupported Media Type",
   422: "Unprocessable Content",
   426: "Upgrade Required",
+  429: "Too Many Requests",
   500: "Internal Server Error",
   502: "Bad Gateway",
   503: "Service Unavailable",

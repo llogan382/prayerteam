@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { api } from "../../api";
 import { Cards } from "../../feed/cards";
 import { FeedError } from "../../feed/feed-error";
+import { JoinedNote } from "../../feed/joined-note";
 import { TeamHeader } from "../../feed/team-header";
 import { Loading } from "../../ui";
 
@@ -23,6 +24,7 @@ export default function Feed() {
   return (
     <View testID="feed" style={styles.screen}>
       <TeamHeader churchName={me.data?.member?.church.name} teams={items} team={team} tab={tab} />
+      <JoinedNote />
       {team ? (
         <Cards teamId={team.id} tab={tab} />
       ) : (
