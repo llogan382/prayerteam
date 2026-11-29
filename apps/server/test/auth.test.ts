@@ -13,7 +13,7 @@ describe("sign-in", () => {
     expect(response.statusCode).toBe(200);
     const result = await me(app, cookie);
     expect(result.statusCode).toBe(200);
-    expect(result.json()).toEqual({ id: account.id, email: account.email, displayName: "Ann Example" });
+    expect(result.json()).toEqual({ id: account.id, email: account.email, displayName: "Ann Example", member: null });
   });
 
   it("sets an httpOnly, SameSite=Lax cookie scoped to /api, Secure only over https", async () => {

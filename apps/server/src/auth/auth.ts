@@ -1,5 +1,5 @@
 import type { Database } from "@prayerteam/db";
-import { schema } from "@prayerteam/db";
+import { authSchema } from "@prayerteam/db";
 import { minPasswordLength } from "@prayerteam/domain";
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
@@ -46,7 +46,7 @@ export function normaliseEmail(email: string): string {
 // the reset email; Better Auth catches and logs its errors.
 export function createAuth(db: Database, config: AuthConfig, runInBackground?: (work: Promise<unknown>) => void) {
   return betterAuth({
-    database: drizzleAdapter(db, { provider: "pg", schema }),
+    database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
     secret: config.secret,
     baseURL: config.baseUrl,
     basePath: "/api/auth",

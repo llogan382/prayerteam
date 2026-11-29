@@ -7,7 +7,20 @@ describe("OpenAPI document", () => {
   it("contains every route, all under /api", async () => {
     const document = openApiDocument(await testApp());
     expect(document.openapi).toMatch(/^3\./);
-    expect(Object.keys(document.paths ?? {}).sort()).toEqual(["/api/health", "/api/me", "/api/meta", "/api/placeholder-items"]);
+    expect(Object.keys(document.paths ?? {}).sort()).toEqual([
+      "/api/blocks",
+      "/api/blocks/{memberId}",
+      "/api/health",
+      "/api/me",
+      "/api/meta",
+      "/api/placeholder-items",
+      "/api/prayer-requests/{id}",
+      "/api/prayer-requests/{id}/answered",
+      "/api/prayer-requests/{id}/archived",
+      "/api/teams",
+      "/api/teams/{teamId}/prayer-request-counts",
+      "/api/teams/{teamId}/prayer-requests",
+    ]);
   });
 
   it("describes responses from their Zod schemas", async () => {
@@ -57,9 +70,12 @@ describe("OpenAPI document", () => {
       { $ref: "#/components/parameters/AppPlatform" },
     ];
     for (const [path, item] of Object.entries(document.paths ?? {})) {
-      const parameters = item?.get?.parameters ?? [];
-      if (path === "/api/health") expect(parameters, path).not.toEqual(expect.arrayContaining([refs[0]]));
-      else expect(parameters, path).toEqual(expect.arrayContaining(refs));
+      for (const method of ["get", "put", "post", "delete", "patch"] as const) {
+        if (!item?.[method]) continue;
+        const parameters = item[method].parameters ?? [];
+        if (path === "/api/health") expect(parameters, path).not.toEqual(expect.arrayContaining([refs[0]]));
+        else expect(parameters, `${method} ${path}`).toEqual(expect.arrayContaining(refs));
+      }
     }
   });
 });

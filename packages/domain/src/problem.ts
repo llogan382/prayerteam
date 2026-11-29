@@ -14,6 +14,15 @@ import { z } from "zod";
 // - internal_error: the catch-all. 500 from the API; the client also makes
 //   one when something other than the API answered (502, or the 5xx it got)
 //   or nothing answered at all (503).
+// - not_found: missing, or not visible to the viewer; the two are never
+//   told apart (ADR 0004).
+// - not_a_member: a route for Members, from an Account with no Church.
+// - not_team_member: posting to a Team the viewer can see but isn't in,
+//   such as a Church Admin's view of another Team.
+// - prayer_request_archived: a requester's change to their own Archived
+//   Prayer Request, which is read-only until un-archived.
+// - cannot_block: a Block on yourself, or on anyone who isn't a Member of
+//   your Church (an unknown id included, so ids can't be probed).
 const problemStatuses = {
   validation_failed: [400, 413, 414, 415],
   invalid_cursor: [400],
@@ -22,6 +31,10 @@ const problemStatuses = {
   not_found: [404],
   internal_error: [500, 502, 503, 504],
   unauthenticated: [401],
+  not_a_member: [403],
+  not_team_member: [403],
+  prayer_request_archived: [409],
+  cannot_block: [422],
 } as const;
 
 export type ProblemCode = keyof typeof problemStatuses;
@@ -59,10 +72,13 @@ export const problemContentType = "application/problem+json";
 const statusTitles: Record<ProblemStatus<ProblemCode>, string> = {
   400: "Bad Request",
   401: "Unauthorized",
+  403: "Forbidden",
   404: "Not Found",
+  409: "Conflict",
   413: "Payload Too Large",
   414: "URI Too Long",
   415: "Unsupported Media Type",
+  422: "Unprocessable Content",
   426: "Upgrade Required",
   500: "Internal Server Error",
   502: "Bad Gateway",

@@ -1,5 +1,21 @@
-import * as schema from "./schema/index.ts";
+// The package's public face (ADR 0004): the viewer and the viewer-scoped
+// queries. Team data's tables are not exported, so the server can reach it
+// only through these. Better Auth gets its own tables, and nothing else.
+import { account, credential, rateLimit, session, verification } from "./schema/auth.ts";
 
-export { schema };
+export const authSchema = { account, credential, rateLimit, session, verification };
 export { createDatabase, localDatabaseUrl, type Database, type DatabaseOptions } from "./database.ts";
 export { migrateDatabase } from "./migrate.ts";
+export { loadViewer, type MemberViewer, type Viewer, type ViewerMember } from "./viewer.ts";
+export { listTeams } from "./queries/teams.ts";
+export {
+  changePrayerRequest,
+  type FeedPosition,
+  getPrayerRequest,
+  postPrayerRequest,
+  prayerRequestCounts,
+  type RequesterChange,
+  teamFeed,
+} from "./queries/prayer-requests.ts";
+export type { Refused, Written } from "./queries/outcome.ts";
+export { blockMember, listBlocks, unblockMember } from "./queries/blocks.ts";

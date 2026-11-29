@@ -1,5 +1,5 @@
 import type { Database } from "@prayerteam/db";
-import type { MeResponse } from "@prayerteam/domain";
+import type { Account } from "@prayerteam/domain";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { ProblemError } from "../problems.ts";
 import { type Auth, type AuthConfig, createAuth, normaliseEmail } from "./auth.ts";
@@ -11,10 +11,6 @@ import { type Auth, type AuthConfig, createAuth, normaliseEmail } from "./auth.t
 // test/sessions.test.ts, nowhere else.
 export { type AuthConfig, appOrigin, offlineAuthConfig } from "./auth.ts";
 
-// An Account as our code and API shapes see it (GLOSSARY.md): what
-// GET /api/me returns. Better Auth calls it a user, and its `name` is our
-// display name.
-export type Account = MeResponse;
 
 declare module "fastify" {
   interface FastifyContextConfig {
@@ -23,8 +19,8 @@ declare module "fastify" {
     public?: boolean;
   }
   interface FastifyRequest {
-    // The signed-in Account, on every non-public route. The viewer (Member,
-    // Church, Teams) is added on top of it by a later spec (ADR 0004).
+    // The signed-in Account, on every non-public route. request.viewer
+    // (src/viewer.ts) adds its Member, Church, Teams and Blocks (ADR 0004).
     account: Account;
   }
 }
@@ -87,6 +83,8 @@ export function createAccounts(db: Database, config: AuthConfig): Accounts {
   };
 }
 
+// An Account as our code and API shapes see it (GLOSSARY.md). Better Auth
+// calls it a user, and its `name` is our display name.
 function toAccount(user: { id: string; email: string; name: string }): Account {
   return { id: user.id, email: user.email, displayName: user.name };
 }

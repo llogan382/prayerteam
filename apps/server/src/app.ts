@@ -1,4 +1,4 @@
-import type { Database } from "@prayerteam/db";
+import { type Database, listTeams } from "@prayerteam/db";
 import { HealthResponse, MeResponse, MetaResponse, productName } from "@prayerteam/domain";
 import swagger from "@fastify/swagger";
 import Fastify, { type FastifyPluginAsync, type FastifyServerOptions } from "fastify";
@@ -9,10 +9,14 @@ import {
 } from "fastify-type-provider-zod";
 import serverPackage from "../package.json" with { type: "json" };
 import { type Accounts, type AuthConfig, createAccounts } from "./auth/accounts.ts";
+import { blockRoutes } from "./blocks.ts";
 import { openApiComponents, transformRoute } from "./openapi.ts";
 import { placeholderRoutes } from "./placeholder.ts";
+import { prayerRequestRoutes } from "./prayer-requests.ts";
 import { handleProblems } from "./problems.ts";
+import { teamRoutes } from "./teams.ts";
 import { appVersionCheck, type MinimumVersionsProvider } from "./version-check.ts";
+import { viewerHook } from "./viewer.ts";
 
 // Everything the app needs from outside, passed in so tests can build an
 // instance with their own config. Only main.ts reads the environment.
@@ -73,6 +77,7 @@ export async function buildApp(config: AppConfig) {
     async (api) => {
       api.addHook("onRequest", appVersionCheck(config.minimumVersions));
       accounts.mount(api);
+      api.addHook("onRequest", viewerHook(config.database));
 
       // Liveness only: no database, and no app version check
       // (unversionedRoutes in version-check.ts).
@@ -88,8 +93,24 @@ export async function buildApp(config: AppConfig) {
         async () => ({ name: productName, minimumVersions: await config.minimumVersions() }),
       );
 
-      // The signed-in Account (#32).
-      api.get("/me", { schema: { response: { 200: MeResponse } } }, async (request) => request.account);
+      // The signed-in Account (#32) and its Member, if any (#33).
+      api.get("/me", { schema: { response: { 200: MeResponse } } }, async (request) => {
+        const { account, member } = request.viewer;
+        if (!member) return { ...account, member: null };
+        return {
+          ...account,
+          member: {
+            id: member.id,
+            church: { id: member.churchId, name: member.churchName },
+            isChurchAdmin: member.isChurchAdmin,
+            teams: await listTeams(config.database, { account, member }),
+          },
+        };
+      });
+
+      await api.register(teamRoutes(config.database));
+      await api.register(prayerRequestRoutes(config.database));
+      await api.register(blockRoutes(config.database));
 
       await api.register(placeholderRoutes);
 

@@ -10,17 +10,8 @@
 // because Better Auth stores epoch milliseconds there, not a timestamp.
 // When Better Auth's schema changes, regenerate, re-apply these three
 // adaptations, then `db:generate` a migration.
-import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-
-const id = () => uuid("id").primaryKey().default(sql`uuidv7()`);
-const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
-const createdAt = () => timestamptz("created_at").defaultNow().notNull();
-const updatedAt = () =>
-  timestamptz("updated_at")
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull();
+import { bigint, boolean, index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { createdAt, id, timestamptz, updatedAt } from "./columns.ts";
 
 // Better Auth's "user": an Account (GLOSSARY.md). `name` is the display name.
 export const account = pgTable("account", {
