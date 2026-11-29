@@ -1,6 +1,6 @@
 import type { PrayerRequest, PrayerRequestState } from "@prayerteam/domain";
 import { router } from "expo-router";
-import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text } from "react-native";
+import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { authorName, forLine, timeAgo } from "../prayer";
 import { Loading } from "../ui";
 import { FeedError } from "./feed-error";
@@ -59,9 +59,14 @@ function Card({ request }: { request: PrayerRequest }) {
           {request.details}
         </Text>
       ) : null}
-      <Text testID="prayer-request-card-prayers" accessibilityLabel={`${request.prayers.people} prayed`} style={styles.counts}>
-        🙏 {request.prayers.people}
-      </Text>
+      <View style={styles.countRow}>
+        <Text testID="prayer-request-card-prayers" accessibilityLabel={`${request.prayers.people} prayed`} style={styles.counts}>
+          🙏 {request.prayers.people}
+        </Text>
+        <Text testID="prayer-request-card-comments" accessibilityLabel={`${request.commentCount} Comments`} style={styles.counts}>
+          💬 {request.commentCount}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -72,7 +77,8 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: "#a8a29e" },
   title: { marginTop: 4, fontSize: 16, fontWeight: "600", color: "#1c1917" },
   details: { marginTop: 4, color: "#57534e" },
-  counts: { marginTop: 8, fontSize: 12, color: "#78716c" },
+  countRow: { marginTop: 8, flexDirection: "row", gap: 16 },
+  counts: { fontSize: 12, color: "#78716c" },
   empty: { padding: 32, textAlign: "center", color: "#a8a29e" },
   refresh: { alignItems: "center", paddingVertical: 8 },
   refreshText: { fontSize: 12, color: "#a8a29e" },

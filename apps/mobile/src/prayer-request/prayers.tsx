@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { api } from "../api";
 import { refreshAll } from "../prayer";
 import { Notice } from "../ui";
+import { useCanWrite } from "./can-write";
 
 // "Prayed by you, Ann and 3 more", counting people (#57). Blocked and
 // Former members count but aren't named.
@@ -20,11 +21,10 @@ function prayedByLine({ people, prayedBy, viewerHasPrayed }: PrayerRequestPrayer
 // The "I prayed" button, for Members of the Team who aren't the requester,
 // while the request isn't Archived; and who prayed, for everyone.
 export function Prayers({ request }: { request: PrayerRequest }) {
-  const me = api.query.useQuery("get", "/api/me");
+  const canWrite = useCanWrite(request);
   const pray = api.query.useMutation("post", "/api/prayer-requests/{id}/prayed-marks");
   const [failed, setFailed] = useState(false);
-  const inTeam = me.data?.member?.teams.some((team) => team.id === request.teamId && team.isMember) === true;
-  const canPray = inTeam && !request.isRequester && request.state !== "archived";
+  const canPray = canWrite && !request.isRequester;
   function onPray() {
     setFailed(false);
     pray

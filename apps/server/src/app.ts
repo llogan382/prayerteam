@@ -9,6 +9,7 @@ import { type JobRunner, startJobRunner, stoppedJobRunner } from "./jobs/runner.
 import { blockRoutes } from "./blocks.ts";
 import { emailInvites } from "./email-invites/index.ts";
 import { redactingLogger } from "./logging.ts";
+import { commentRoutes } from "./comments.ts";
 import { coreRoutes } from "./core-routes.ts";
 import { openApiComponents, transformRoute } from "./openapi.ts";
 import { placeholderRoutes } from "./placeholder.ts";
@@ -79,10 +80,8 @@ export async function buildApp(config: AppConfig) {
       api.addHook("onRequest", viewerHook(config.database));
 
       await api.register(coreRoutes(config.database, config.minimumVersions));
-      await api.register(teamRoutes(config.database));
-      await api.register(prayerRequestRoutes(config.database));
-      await api.register(prayedMarkRoutes(config.database));
-      await api.register(blockRoutes(config.database));
+      // The Team data routes, which need only the database.
+      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, blockRoutes]) await api.register(routes(config.database));
       await api.register(weeklySummaryRoutes(config.database, config.clock));
       await api.register(invites.routes);
 

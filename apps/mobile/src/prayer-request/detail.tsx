@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { authorName, forLine, timeAgo } from "../prayer";
 import { Notice } from "../ui";
 import { Prayers } from "./prayers";
+import { Thread } from "./thread";
 import { type Action, backToFeed, useActions } from "./use-actions";
 
 const statusLine: Record<PrayerRequest["state"], string> = {
@@ -62,7 +63,7 @@ export function Detail({ request }: { request: PrayerRequest }) {
             {problemMessage(problem)}
           </Notice>
         ) : null}
-        {request.state === "archived" ? <Text style={styles.readOnly}>Archived Prayer Requests are read-only.</Text> : null}
+        <Thread request={request} />
       </ScrollView>
     </View>
   );
@@ -95,5 +96,4 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: "#a8a29e" },
   title: { fontSize: 24, fontWeight: "700", color: "#1c1917" },
   details: { fontSize: 16, lineHeight: 24, color: "#44403c" },
-  readOnly: { marginTop: 16, fontSize: 14, color: "#a8a29e" },
 });

@@ -1,7 +1,8 @@
 // The visibility rules every viewer-scoped query builds on (ADR 0004).
 import { and, eq, inArray, isNull, notInArray, or, type SQL, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { team } from "../schema/church.ts";
+import { team, teamMembership } from "../schema/church.ts";
+import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
 
 // The Teams the viewer can see: their own, or every Team in their Church
@@ -17,4 +18,18 @@ export function teamVisibleTo(viewer: MemberViewer): SQL {
 export function notBlockedBy(viewer: MemberViewer, author: AnyPgColumn): SQL {
   const blocked = viewer.member.blockedMemberIds;
   return blocked.length === 0 ? sql`true` : or(isNull(author), notInArray(author, [...blocked]))!;
+}
+
+// A Prayer Request a Member of its Team may write on (#57): one the viewer
+// can see, in a Team they belong to (not a Church Admin looking in), and not
+// Archived. Membership is checked in the statement itself. Needs `team`
+// joined, for teamVisibleTo.
+export function writableByTeamMember(viewer: MemberViewer, prayerRequestId: string): SQL {
+  return and(
+    eq(prayerRequest.id, prayerRequestId),
+    teamVisibleTo(viewer),
+    notBlockedBy(viewer, prayerRequest.requesterMemberId),
+    isNull(prayerRequest.archivedAt),
+    sql`exists (select 1 from ${teamMembership} where ${teamMembership.teamId} = ${prayerRequest.teamId} and ${teamMembership.memberId} = ${viewer.member.id}::uuid)`,
+  )!;
 }

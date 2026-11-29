@@ -1,15 +1,15 @@
 // Leave a Prayed Mark (#57) through the viewer (ADR 0004): the insert runs
 // only if every rule holds, checked in the same statement.
 import type { PrayerRequestPrayers } from "@prayerteam/domain";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "../database.ts";
-import { team, teamMembership } from "../schema/church.ts";
+import { team } from "../schema/church.ts";
 import { prayedMark } from "../schema/prayed-mark.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { refused, type Written } from "./outcome.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
-import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
+import { writableByTeamMember } from "./visibility.ts";
 
 type PrayRefusal = "not_team_member" | "prayer_request_archived" | "cannot_pray_own_request";
 
@@ -24,16 +24,7 @@ export async function leavePrayedMark(db: Database, viewer: MemberViewer, id: st
         .select({ prayerRequestId: prayerRequest.id, memberId: sql`${viewer.member.id}::uuid`.as("member_id") })
         .from(prayerRequest)
         .innerJoin(team, eq(team.id, prayerRequest.teamId))
-        .innerJoin(teamMembership, and(eq(teamMembership.teamId, team.id), eq(teamMembership.memberId, viewer.member.id)))
-        .where(
-          and(
-            eq(prayerRequest.id, id),
-            teamVisibleTo(viewer),
-            notBlockedBy(viewer, prayerRequest.requesterMemberId),
-            isNull(prayerRequest.archivedAt),
-            sql`${prayerRequest.requesterMemberId} is distinct from ${viewer.member.id}::uuid`,
-          ),
-        ),
+        .where(and(writableByTeamMember(viewer, id), sql`${prayerRequest.requesterMemberId} is distinct from ${viewer.member.id}::uuid`)),
     )
     .onConflictDoUpdate({
       target: [prayedMark.prayerRequestId, prayedMark.memberId],
