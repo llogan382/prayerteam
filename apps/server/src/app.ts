@@ -17,6 +17,7 @@ import { handleProblems } from "./problems.ts";
 import { teamRoutes } from "./teams.ts";
 import { appVersionCheck } from "./version-check.ts";
 import { viewerHook } from "./viewer.ts";
+import { weeklySummaryRoutes } from "./weekly-summary/routes.ts";
 
 export type { AppConfig } from "./config.ts";
 
@@ -80,6 +81,7 @@ export async function buildApp(config: AppConfig) {
       await api.register(teamRoutes(config.database));
       await api.register(prayerRequestRoutes(config.database));
       await api.register(blockRoutes(config.database));
+      await api.register(weeklySummaryRoutes(config.database, config.clock));
       await api.register(invites.routes);
 
       await api.register(placeholderRoutes);

@@ -16,6 +16,7 @@
     "@tanstack/react-query": "catalog:",
     "better-auth": "catalog:",
     "expo": "catalog:",
+    "expo-clipboard": "catalog:",
     "expo-constants": "catalog:",
     "expo-linking": "catalog:",
     "expo-router": "catalog:",

@@ -23,6 +23,8 @@ import { z } from "zod";
 //   Prayer Request, which is read-only until un-archived.
 // - cannot_block: a Block on yourself, or on anyone who isn't a Member of
 //   your Church (an unknown id included, so ids can't be probed).
+// - not_church_admin: a Church Admin's action, such as a Team's Weekly
+//   Summary, from a Member who can see the Team but isn't one.
 // Joining a Church (#43); the accept page branches on these:
 // - already_a_member: an Email Invite to a Member of the same Church.
 // - already_in_another_church: one Church per Member; the invite stays
@@ -49,6 +51,7 @@ export const problemStatuses = {
   not_team_member: [403],
   prayer_request_archived: [409],
   cannot_block: [422],
+  not_church_admin: [403],
   already_a_member: [409],
   already_in_another_church: [409],
   rejoin_barred: [403],
