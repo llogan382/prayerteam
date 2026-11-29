@@ -1,5 +1,5 @@
 // Recreates and migrates the e2e database before the API starts
-// (playwright.config.ts). On the Compose Postgres locally, the service
+// (playwright.config.mts). On the Compose Postgres locally, the service
 // container in CI (DATABASE_ADMIN_URL).
 //
 //   node e2e/support/prepare-database.mts <database>

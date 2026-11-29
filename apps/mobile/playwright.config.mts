@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { e2eDatabase, e2eDatabaseUrl } from "./e2e/support/database.ts";
+import { e2eDatabaseName, e2eDatabaseUrl } from "./e2e/support/database.ts";
 
 const port = 4173;
 const apiPort = 4174;
@@ -23,7 +23,7 @@ export default defineConfig({
     // far above any app version, which the web must ignore
     // (e2e/app-version.spec.ts).
     {
-      command: `node e2e/support/prepare-database.mts ${e2eDatabase} && node ../server/src/main.ts`,
+      command: `node e2e/support/prepare-database.mts ${e2eDatabaseName} && node ../server/src/main.ts`,
       env: {
         DATABASE_URL: e2eDatabaseUrl,
         PORT: String(apiPort),
@@ -39,7 +39,9 @@ export default defineConfig({
         TRUST_PROXY_HOPS: "1",
       },
       url: `http://127.0.0.1:${apiPort}/api/health`,
-      reuseExistingServer: !process.env.CI,
+      // Never reused: an API left running would skip preparing the database,
+      // and could be reading a different one from the fixtures.
+      reuseExistingServer: false,
     },
     // Serves the static export the way CloudFront will: every path falls
     // back to index.html, and /api/* goes to the API (ADR 0005).

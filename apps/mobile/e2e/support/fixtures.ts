@@ -16,8 +16,8 @@ export interface TestAccount {
   displayName: string;
 }
 
-// Rate limits count per client address (src/auth/auth.ts). The e2e API
-// trusts one proxy hop (playwright.config.ts), so like CloudFront in
+// Rate limits count per client address (apps/server/src/auth/auth.ts). The e2e API
+// trusts one proxy hop (playwright.config.mts), so like CloudFront in
 // production, the X-Forwarded-For a browser sends is its address.
 function clientAddressHeaders(): Record<string, string> {
   const octet = () => Math.floor(Math.random() * 256);
