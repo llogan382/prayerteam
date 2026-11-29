@@ -1,4 +1,4 @@
-import type { Problem } from "@prayerteam/domain";
+import type { EmailInviteView, Problem } from "@prayerteam/domain";
 import { useLocalSearchParams } from "expo-router";
 import { api } from "../../api";
 import { authClient } from "../../auth";
@@ -17,22 +17,8 @@ export default function Invite() {
   const view = api.query.useQuery("get", "/api/email-invites/by-token/{token}", { params: { path: { token } } }, { retry: false });
 
   if (view.isPending || (session.isPending && !session.data)) return <Loading testID="invite-loading" />;
-  if (view.isError) {
-    const code = (view.error as Problem).code;
-    return (
-      <Screen testID="invite-refused">
-        <Title>Prayer Team invite</Title>
-        <Notice testID={`invite-refused-${finalRefusals.includes(code) ? code : "other"}`} tone="error">
-          {inviteMessage(code)}
-        </Notice>
-        <TextLink testID="invite-home" href="/">
-          Go to Prayer Team
-        </TextLink>
-      </Screen>
-    );
-  }
+  if (view.isError) return <Refused code={(view.error as Problem).code} />;
   const invite = view.data;
-  const signedInAs = session.data?.user.email;
   return (
     <Screen testID="invite">
       <Title testID="invite-church">Join {invite.church.name}</Title>
@@ -40,15 +26,30 @@ export default function Invite() {
         {invite.inviterName} invited you to join {invite.church.name} on Prayer Team
         {invite.carriesChurchAdmin ? " as a Church Admin" : ""}.
       </Body>
-      {signedInAs === invite.email ? (
-        <JoinAsSignedIn token={token} invite={invite} />
-      ) : signedInAs ? (
-        <OtherAccount invite={invite} />
-      ) : invite.accountExists ? (
-        <SignInToAccept invite={invite} />
-      ) : (
-        <NewPerson token={token} invite={invite} onAccountExists={() => void view.refetch()} />
-      )}
+      <NextStep token={token} invite={invite} signedInAs={session.data?.user.email} onAccountExists={() => void view.refetch()} />
+    </Screen>
+  );
+}
+
+function NextStep(props: { token: string; invite: EmailInviteView; signedInAs: string | undefined; onAccountExists: () => void }) {
+  const { token, invite, signedInAs } = props;
+  if (signedInAs === invite.email) return <JoinAsSignedIn token={token} invite={invite} />;
+  if (signedInAs) return <OtherAccount invite={invite} />;
+  if (invite.accountExists) return <SignInToAccept invite={invite} />;
+  return <NewPerson token={token} invite={invite} onAccountExists={props.onAccountExists} />;
+}
+
+// The link no longer works, or can't be used here.
+function Refused({ code }: { code: string }) {
+  return (
+    <Screen testID="invite-refused">
+      <Title>Prayer Team invite</Title>
+      <Notice testID={`invite-refused-${finalRefusals.includes(code) ? code : "other"}`} tone="error">
+        {inviteMessage(code)}
+      </Notice>
+      <TextLink testID="invite-home" href="/">
+        Go to Prayer Team
+      </TextLink>
     </Screen>
   );
 }

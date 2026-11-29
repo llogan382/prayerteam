@@ -1,7 +1,9 @@
+import type { EmailInvitePage } from "@prayerteam/domain";
+import { TestClock } from "pg-boss";
 import { describe, expect, test } from "vitest";
 import { drainJobs, fixtures, sentEmails, testApp } from "./app.ts";
-import { inviteLink, sendInvite } from "./invites.ts";
-import { testChurch } from "./members.ts";
+import { inviteLink, newestToken, sendInvite } from "./invites.ts";
+import { signedIn, testChurch } from "./members.ts";
 import { expectProblem } from "./problem.ts";
 
 async function setUp() {
@@ -69,5 +71,30 @@ describe("sending an Email Invite", () => {
 
     expect(elsewhere.statusCode).toBe(201);
     expect(Object.keys(elsewhere.json())).toEqual(Object.keys(fresh.json()));
+  });
+
+  test("a send whose email job can't be queued rolls back, so nothing is half-sent", async () => {
+    const { church } = await setUp();
+    // The same database, with the runner off: enqueueing after the insert throws.
+    const noJobs = await testApp();
+    const pat = await signedIn(noJobs, church.members.pat);
+
+    expectProblem(await pat.post("/api/church/email-invites", { email: "new@example.org" }), "internal_error");
+
+    expect((await church.as.pat.post("/api/church/email-invites", { email: "new@example.org" })).statusCode).toBe(201);
+  });
+
+  test("a resend restarts the 14 days from the new email", async () => {
+    const clock = new TestClock("2027-01-10T12:00:00Z");
+    const app = await testApp({ jobs: true, clock });
+    const church = await testChurch(app, { members: { pat: { churchAdmin: true } } });
+    await sendInvite(app, church.as.pat, "new@example.org");
+    const pending = async () => ((await church.as.pat.get("/api/church/email-invites")).json() as EmailInvitePage).items[0]!;
+
+    await clock.setTime("2027-01-15T12:00:00Z");
+    await church.as.pat.post(`/api/church/email-invites/${(await pending()).id}/resend`);
+    await newestToken(app, "new@example.org");
+
+    expect(await pending()).toMatchObject({ sentAt: "2027-01-15T12:00:00.000Z", expiresAt: "2027-01-29T12:00:00.000Z" });
   });
 });

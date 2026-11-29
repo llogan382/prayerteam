@@ -1,6 +1,6 @@
 // The job runner (#34, ADR 0005): pg-boss inside the API process, queued in
 // the app's Postgres. The rest of the server sees only this interface.
-import type { Database } from "@prayerteam/db";
+import type { Database, Transaction } from "@prayerteam/db";
 import { sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 import { fromDrizzle, PgBoss } from "pg-boss";
@@ -18,8 +18,6 @@ export interface JobRunnerConfig {
   gracePeriodMs?: number;
 }
 
-// A Drizzle transaction to enqueue inside.
-type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 export interface JobRunner {
   // Validates the payload, then queues the job, inside `tx` when given: it

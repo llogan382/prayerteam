@@ -1,25 +1,13 @@
-// What the by-token routes share (#43): the token's invite, its refusal
-// codes, and the per-address limits that stop anyone scanning for tokens.
-import { countRequest, type Database, type EmailInviteLookup, findEmailInvite, type Transaction } from "@prayerteam/db";
-import type { ProblemCode } from "@prayerteam/domain";
+// What the by-token routes share (#43): the token's invite, and the
+// per-address limits that stop anyone scanning for tokens.
+import type { Database } from "@prayerteam/db";
+import { countRequest, findEmailInvite } from "@prayerteam/db/public";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { ProblemError } from "../problems.ts";
 import { hashToken } from "./tokens.ts";
 
-const refusals: Record<Exclude<EmailInviteLookup["status"], "pending">, ProblemCode> = {
-  expired: "invite_expired",
-  accepted: "invite_used",
-  cancelled: "invite_cancelled",
-  superseded: "invite_superseded",
-  not_found: "invite_not_found",
-};
-
-export function refusalFor(lookup: Exclude<EmailInviteLookup, { status: "pending" }>): ProblemError {
-  return new ProblemError(refusals[lookup.status]);
-}
-
-export function lookUpToken(db: Database | Transaction, token: string, now: Date, lock = false) {
-  return findEmailInvite(db, hashToken(token), now, { lock });
+export function findInviteByToken(db: Database, token: string, now: Date) {
+  return findEmailInvite(db, hashToken(token), now);
 }
 
 const window = 15 * 60 * 1000;

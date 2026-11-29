@@ -7,7 +7,7 @@ import { member } from "../schema/church.ts";
 import { emailInvite, emailInviteSend } from "../schema/email-invite.ts";
 import type { MemberViewer } from "../viewer.ts";
 
-export const day = 24 * 60 * 60 * 1000;
+const day = 24 * 60 * 60 * 1000;
 
 // The viewer's own Member row, only while they are a Church Admin.
 export function asChurchAdmin(viewer: MemberViewer) {

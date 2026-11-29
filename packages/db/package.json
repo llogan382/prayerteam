@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts",
     "./fixtures": "./src/fixtures.ts",
-    "./system": "./src/system.ts"
+    "./system": "./src/system.ts",
+    "./public": "./src/public.ts"
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",

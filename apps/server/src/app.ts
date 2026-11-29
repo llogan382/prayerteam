@@ -50,6 +50,7 @@ export async function buildApp(config: AppConfig) {
       })
     : stoppedJobRunner;
   app.decorate("jobs", jobs);
+  app.decorate("inviteChurchAdmin", invites.inviteChurchAdmin(jobs));
   // In-flight jobs finish, within the grace period, before the pools close.
   app.addHook("onClose", () => jobs.stop());
   // Requests are validated and responses serialized through their Zod

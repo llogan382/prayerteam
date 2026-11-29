@@ -3,7 +3,12 @@ import { Page } from "./pagination.ts";
 import { minPasswordLength } from "./password.ts";
 
 // Email Invites (#43). An invite works for 14 days from its newest email.
-export const emailInviteLifetimeDays = 14;
+const emailInviteLifetimeDays = 14;
+
+// When an invite whose newest email went out at `sentAt` stops working.
+export function emailInviteExpiry(sentAt: Date): Date {
+  return new Date(sentAt.getTime() + emailInviteLifetimeDays * 24 * 60 * 60 * 1000);
+}
 
 // The terms of use version a new Account agrees to. Bump it when the terms
 // change; the Account records the version and when (#43).

@@ -17,6 +17,3 @@ export { sendEmailInvite, type SendRefusal } from "./queries/email-invites.ts";
 export { resendEmailInvite } from "./queries/email-invite-resend.ts";
 export type { SendLimits } from "./queries/email-invite-rows.ts";
 export { cancelEmailInvite, listEmailInvites, type InvitePosition } from "./queries/email-invite-list.ts";
-export { findEmailInvite, markEmailInviteAccepted, type EmailInviteLookup, type UsableEmailInvite } from "./queries/email-invite-tokens.ts";
-export { joinChurch, type Joined, type JoinRefusal } from "./queries/join.ts";
-export { countRequest } from "./queries/rate-limit.ts";

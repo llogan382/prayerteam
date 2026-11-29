@@ -3,21 +3,21 @@
 // each conditioned in its WHERE clause on the viewer being a Church Admin
 // of the invite's Church. Each runs in the caller's transaction, which
 // also enqueues the email job.
-import { emailInviteLifetimeDays } from "@prayerteam/domain";
+import { emailInviteExpiry } from "@prayerteam/domain";
 import { and, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../database.ts";
 import { account } from "../schema/auth.ts";
 import { member } from "../schema/church.ts";
 import { emailInvite, emailInviteSend } from "../schema/email-invite.ts";
 import type { MemberViewer } from "../viewer.ts";
-import { asChurchAdmin, day, overDailyLimit, type SendLimits } from "./email-invite-rows.ts";
+import { asChurchAdmin, overDailyLimit, type SendLimits } from "./email-invite-rows.ts";
 import { refused, type Written } from "./outcome.ts";
 
 export type SendRefusal = "already_a_member" | "invite_already_pending" | "invite_limit_reached";
 
 // Send: refused only for a Member of this Church, an address already
 // invited, or the daily limit, so the answer says nothing about Accounts or
-// other Churches. Rejoin-barred addresses are refused here too (#23).
+// other Churches. #23 adds the rejoin-bar refusal here.
 export async function sendEmailInvite(
   tx: Transaction,
   viewer: MemberViewer,
@@ -34,7 +34,7 @@ export async function sendEmailInvite(
   if (existing) return refused("already_a_member");
   if (await overDailyLimit(tx, viewer, limits)) return refused("invite_limit_reached");
 
-  const expiresAt = new Date(now.getTime() + emailInviteLifetimeDays * day);
+  const expiresAt = emailInviteExpiry(now);
   const inserted = await tx
     .insert(emailInvite)
     .select(
@@ -63,4 +63,22 @@ export async function sendEmailInvite(
   const id = inserted[0]!.id;
   await tx.insert(emailInviteSend).values({ inviteId: id, senderMemberId: viewer.member.id, requestedAt: now });
   return { ok: true, value: { id } };
+}
+
+// A role-carrying invite from the Platform Admin (#36), who appoints a
+// Church's Church Admin: #36 calls it after its own Platform Admin check.
+// It has no sending Member, so the email signs as Prayer Team. Accepting
+// promotes a Member already there, so only a pending invite refuses it.
+export async function sendChurchAdminInvite(
+  tx: Transaction,
+  churchId: string,
+  email: string,
+  now: Date,
+): Promise<Written<{ id: string }, "invite_already_pending">> {
+  const inserted = await tx
+    .insert(emailInvite)
+    .values({ churchId, email, carriesChurchAdmin: true, sentAt: now, expiresAt: emailInviteExpiry(now) })
+    .onConflictDoNothing()
+    .returning({ id: emailInvite.id });
+  return inserted.length > 0 ? { ok: true, value: { id: inserted[0]!.id } } : refused("invite_already_pending");
 }

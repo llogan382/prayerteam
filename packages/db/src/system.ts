@@ -1,11 +1,11 @@
 // The system entry (#34, ADR 0004): Church-wide work outside viewer scope,
 // for background jobs only. Request handlers use the viewer-scoped queries
 // in ./index.ts and never import this.
-import { emailInviteLifetimeDays } from "@prayerteam/domain";
+import { emailInviteExpiry } from "@prayerteam/domain";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "./database.ts";
 import { church } from "./schema/church.ts";
-import { day, inviterName } from "./queries/email-invite-rows.ts";
+import { inviterName } from "./queries/email-invite-rows.ts";
 import { emailInvite, emailInviteSupersededToken } from "./schema/email-invite.ts";
 
 export interface EmailInviteToSend {
@@ -39,7 +39,7 @@ export async function issueEmailInviteToken(db: Database, inviteId: string, toke
       .for("update", { of: emailInvite });
     if (!invite) return null;
     if (invite.tokenHash) await tx.insert(emailInviteSupersededToken).values({ tokenHash: invite.tokenHash, inviteId });
-    const expiresAt = new Date(now.getTime() + emailInviteLifetimeDays * day);
+    const expiresAt = emailInviteExpiry(now);
     await tx.update(emailInvite).set({ tokenHash, sentAt: now, expiresAt }).where(eq(emailInvite.id, inviteId));
     const { tokenHash: _previous, ...rest } = invite;
     return { ...rest, expiresAt };

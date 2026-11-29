@@ -8,12 +8,12 @@ import { expectProblem } from "./problem.ts";
 
 const newPerson = { displayName: "Nia New", password: "correct horse battery", agreeToTerms: true };
 
-async function setUp(invite: { carriesChurchAdmin?: boolean } = {}) {
+async function setUp() {
   const app = await testApp();
   const church = await testChurch(app, { name: "Grace Fellowship", teams: ["Youth"], members: { pat: { churchAdmin: true, displayName: "Pat" } } });
   // Unique, because the file's tests share one database.
   const email = `nia-${randomUUID()}@example.org`;
-  const token = await fixtures(app).emailInvite(church, { email: email.toUpperCase(), senderMemberId: church.members.pat.id, ...invite });
+  const token = await fixtures(app).emailInvite(church, { email: email.toUpperCase(), senderMemberId: church.members.pat.id });
   const accept = (body: object = newPerson) =>
     app.inject({ method: "POST", url: `/api/email-invites/by-token/${token}/accept-new`, headers: { origin }, payload: body });
   return { app, church, token, email, accept };
@@ -65,14 +65,6 @@ describe("accepting as someone new", () => {
     await app.close();
 
     expect(sentEmails(app).map((sent) => sent.to)).toEqual([email]);
-  });
-
-  test("a role-carrying invite makes the new Member a Church Admin", async () => {
-    const { app, accept } = await setUp({ carriesChurchAdmin: true });
-
-    const { cookie } = sessionCookie(await accept());
-
-    expect(((await me(app, cookie)).json() as MeResponse).member!.isChurchAdmin).toBe(true);
   });
 
   test("is refused without agreeing to the terms, with a short password, or for a taken address", async () => {

@@ -36,7 +36,7 @@ export {
   EmailInvitePage,
   EmailInviteSummary,
   EmailInviteView,
-  emailInviteLifetimeDays,
+  emailInviteExpiry,
   NewEmailInvite,
   termsVersion,
 } from "./email-invite.ts";

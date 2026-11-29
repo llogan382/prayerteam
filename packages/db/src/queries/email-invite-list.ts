@@ -7,6 +7,7 @@ import { account } from "../schema/auth.ts";
 import { member } from "../schema/church.ts";
 import { emailInvite } from "../schema/email-invite.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { asChurchAdmin } from "./email-invite-rows.ts";
 import { refused, type Written } from "./outcome.ts";
 
 // Where a page of invites starts: after this one, newest first.
@@ -21,21 +22,21 @@ const senderAccount = alias(account, "sender_account");
 // Pending invites in the viewer's Church, only while they are its Church
 // Admin.
 function pendingInViewersChurch(db: Database, viewer: MemberViewer) {
-  const isAdmin = db
-    .select({ id: member.id })
-    .from(member)
-    .where(and(eq(member.id, viewer.member.id), eq(member.churchId, viewer.member.churchId), eq(member.isChurchAdmin, true)));
+  const isAdmin = db.select({ id: member.id }).from(member).where(asChurchAdmin(viewer));
   return and(eq(emailInvite.churchId, viewer.member.churchId), eq(emailInvite.status, "pending"), exists(isAdmin))!;
 }
 
 // Every Church Admin's pending invites, so two don't invite one person.
+// Null, as not_found, for a viewer who isn't a Church Admin.
 export async function listEmailInvites(
   db: Database,
   viewer: MemberViewer,
   now: Date,
   after: InvitePosition | undefined,
   limit: number,
-): Promise<(EmailInviteSummary & { position: InvitePosition })[]> {
+): Promise<(EmailInviteSummary & { position: InvitePosition })[] | null> {
+  const [admin] = await db.select({ id: member.id }).from(member).where(asChurchAdmin(viewer));
+  if (!admin) return null;
   const position = sql<string>`${emailInvite.createdAt}::text`;
   const afterPosition = after
     ? or(

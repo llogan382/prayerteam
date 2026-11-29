@@ -1,6 +1,6 @@
 // A pending Email Invite written directly, for the fixtures (fixtures.ts):
 // tests and the seed skip the email job and keep the raw token.
-import { emailInviteLifetimeDays } from "@prayerteam/domain";
+import { emailInviteExpiry } from "@prayerteam/domain";
 import type { Database } from "./database.ts";
 import { emailInvite } from "./schema/email-invite.ts";
 
@@ -25,7 +25,7 @@ export async function addEmailInvite(db: Database, input: EmailInviteFixture) {
       senderMemberId: input.senderMemberId ?? null,
       carriesChurchAdmin: input.carriesChurchAdmin ?? false,
       sentAt,
-      expiresAt: new Date(sentAt.getTime() + emailInviteLifetimeDays * 24 * 60 * 60 * 1000),
+      expiresAt: emailInviteExpiry(sentAt),
     })
     .returning({ id: emailInvite.id });
   return { id: created!.id };

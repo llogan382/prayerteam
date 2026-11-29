@@ -15,9 +15,8 @@ import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Clock, Job } from "../jobs/define.ts";
-import { written } from "../outcome.ts";
+import { found, written } from "../outcome.ts";
 import { keysetPagination } from "../pagination.ts";
-import { ProblemError } from "../problems.ts";
 import { memberViewer } from "../viewer.ts";
 
 export interface EmailInviteDeps {
@@ -41,7 +40,7 @@ export function emailInviteAdminRoutes({ db, clock, dailyLimit, sendJob }: Email
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const now = () => new Date(clock.now());
     // A send or resend, and its email job, in one transaction.
-    const thenEmail = <Code extends ProblemCode>(write: (tx: Transaction) => Promise<Written<{ id: string }, Code>>) =>
+    const writeThenEmail = <Code extends ProblemCode>(write: (tx: Transaction) => Promise<Written<{ id: string }, Code>>) =>
       db.transaction(async (tx) => {
         const outcome = await write(tx);
         if (outcome.ok) await api.jobs.enqueue(sendJob, { inviteId: outcome.value.id }, { tx });
@@ -54,15 +53,14 @@ export function emailInviteAdminRoutes({ db, clock, dailyLimit, sendJob }: Email
       async (request, reply) => {
         const viewer = memberViewer(request);
         const email = normaliseEmail(request.body.email);
-        const sent = await thenEmail((tx) => sendEmailInvite(tx, viewer, email, { now: now(), dailyLimit }));
+        const sent = await writeThenEmail((tx) => sendEmailInvite(tx, viewer, email, { now: now(), dailyLimit }));
         return reply.code(201).send(sent);
       },
     );
 
     api.get("/church/email-invites", { config, schema: { querystring: ListQuery, response: { 200: EmailInvitePage } } }, async (request) => {
       const viewer = memberViewer(request);
-      if (!viewer.member.isChurchAdmin) throw new ProblemError("not_found");
-      const page = await pages.page(request.query, (after, limit) => listEmailInvites(db, viewer, now(), after, limit));
+      const page = await pages.page(request.query, async (after, limit) => found(await listEmailInvites(db, viewer, now(), after, limit)));
       return { ...page, items: page.items.map(({ position: _position, ...item }) => item) };
     });
 
@@ -71,7 +69,7 @@ export function emailInviteAdminRoutes({ db, clock, dailyLimit, sendJob }: Email
       { config, schema: { params: InviteParams, response: { 202: SentInvite } } },
       async (request, reply) => {
         const viewer = memberViewer(request);
-        const resent = await thenEmail((tx) => resendEmailInvite(tx, viewer, request.params.inviteId, { now: now(), dailyLimit }));
+        const resent = await writeThenEmail((tx) => resendEmailInvite(tx, viewer, request.params.inviteId, { now: now(), dailyLimit }));
         return reply.code(202).send(resent);
       },
     );

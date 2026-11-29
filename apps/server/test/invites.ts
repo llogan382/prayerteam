@@ -1,3 +1,4 @@
+import { normaliseEmail } from "@prayerteam/domain";
 import type { Email } from "../src/email.ts";
 import type { App } from "../src/app.ts";
 import { drainJobs, sentEmails } from "./app.ts";
@@ -23,7 +24,7 @@ export async function sendInvite(app: App, admin: Client, email: string): Promis
 // Runs queued jobs and returns the token in the newest email to `email`.
 export async function newestToken(app: App, email: string): Promise<string> {
   await drainJobs(app);
-  const to = sentEmails(app).filter((sent) => sent.to === email.trim().toLowerCase());
+  const to = sentEmails(app).filter((sent) => sent.to === normaliseEmail(email));
   if (to.length === 0) throw new Error(`No email to ${email}`);
   return inviteLink(to.at(-1)!).token;
 }

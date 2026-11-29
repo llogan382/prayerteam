@@ -21,6 +21,15 @@ async function defaultTeamOf(tx: Transaction, churchId: string): Promise<string>
   return row.id;
 }
 
+// The Account's Member in this Church, if it has one.
+export async function membershipIn(tx: Transaction, accountId: string, churchId: string): Promise<Joined | null> {
+  const [row] = await tx
+    .select({ memberId: member.id })
+    .from(member)
+    .where(and(eq(member.accountId, accountId), eq(member.churchId, churchId)));
+  return row ? { memberId: row.memberId, defaultTeamId: await defaultTeamOf(tx, churchId) } : null;
+}
+
 // Join: the Account becomes a Member of the Church in its default Team, or,
 // already a Member there, stays one, promoted when `asChurchAdmin`, with
 // its Teams unchanged. The eligibility checks run first:

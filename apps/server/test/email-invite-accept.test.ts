@@ -67,15 +67,16 @@ describe("accepting with an existing Account", () => {
     expect(member!.teams.filter((team) => team.isMember).map((team) => team.name)).toEqual(["Youth"]);
   });
 
-  test("a role-carrying invite promotes a Member of that Church and keeps their Teams", async () => {
-    const { church, invite } = await setUp();
-    const token = await invite(church.members.ann.email, true);
+  test("a used invite can't make a new Member after its Account has left", async () => {
+    const { app, invite } = await setUp();
+    const { account, client } = await accountClient(app);
+    const token = await invite(account.email);
+    await accept(client, token);
 
-    await accept(church.as.ann, token);
+    await fixtures(app).removeMember((await memberOf(client))!.id);
 
-    const member = await memberOf(church.as.ann);
-    expect(member!.isChurchAdmin).toBe(true);
-    expect(member!.teams.filter((team) => team.isMember).map((team) => team.name)).toEqual(["Youth"]);
+    expectProblem(await accept(client, token), "invite_used");
+    expect(await memberOf(client)).toBeNull();
   });
 
   test("two accepts at once make one Member", async () => {

@@ -1,7 +1,7 @@
 import type { EmailInviteView } from "@prayerteam/domain";
 import { useState } from "react";
-import { type AuthFailure, attempt, commonFailureMessage } from "../auth-failure";
-import { authClient } from "../auth";
+import { commonFailureMessage } from "../auth-failure";
+import { usePasswordSignIn } from "../use-password-sign-in";
 import { Field } from "../fields";
 import { Body, Button, Notice, TextLink } from "../ui";
 
@@ -9,14 +9,8 @@ import { Body, Button, Notice, TextLink } from "../ui";
 // and the page then offers to join (#43).
 export function SignInToAccept({ invite }: { invite: EmailInviteView }) {
   const [password, setPassword] = useState("");
-  const [failure, setFailure] = useState<AuthFailure>();
-  const [busy, setBusy] = useState(false);
-
-  async function signIn() {
-    setBusy(true);
-    setFailure(await attempt(() => authClient.signIn.email({ email: invite.email, password })));
-    setBusy(false);
-  }
+  const { failure, busy, signIn: signInWith } = usePasswordSignIn();
+  const signIn = () => signInWith(invite.email, password);
 
   const message = failure && (failure.status === 400 || failure.status === 401 ? "The password is incorrect." : commonFailureMessage(failure));
   return (
