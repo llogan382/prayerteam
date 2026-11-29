@@ -24,6 +24,17 @@ export const PrayerRequestSubmitter = z.discriminatedUnion("kind", [
 ]);
 export type PrayerRequestSubmitter = z.infer<typeof PrayerRequestSubmitter>;
 
+// Who prayed (#57), counting people, not marks: one Member may pray many
+// times. `prayedBy` names up to two other Members, most recent first, never
+// the viewer, a Former member or anyone the viewer has Blocked, so the app
+// can say "Prayed by you, Ann and 3 more".
+export const PrayerRequestPrayers = z.object({
+  people: z.int(),
+  prayedBy: z.array(z.string()),
+  viewerHasPrayed: z.boolean(),
+});
+export type PrayerRequestPrayers = z.infer<typeof PrayerRequestPrayers>;
+
 export const PrayerRequest = z.object({
   id: z.uuid(),
   teamId: z.uuid(),
@@ -35,6 +46,7 @@ export const PrayerRequest = z.object({
   title: z.string(),
   details: z.string().nullable(),
   state: PrayerRequestState,
+  prayers: PrayerRequestPrayers,
   createdAt: z.iso.datetime({ offset: true }),
 });
 export type PrayerRequest = z.infer<typeof PrayerRequest>;

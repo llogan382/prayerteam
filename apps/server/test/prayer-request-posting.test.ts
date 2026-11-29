@@ -21,6 +21,7 @@ describe("posting a Prayer Request", () => {
       title: "Pray for our move",
       details: "We move on Friday.",
       state: "active",
+      prayers: { people: 0, prayedBy: [], viewerHasPrayed: false },
       createdAt: expect.any(String),
     });
     const bobsFeed = await church.as.bob.get(feedUrl(team));

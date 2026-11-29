@@ -7,6 +7,7 @@ import { account } from "../schema/auth.ts";
 import { member, team } from "../schema/church.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { prayerColumns, toPrayers } from "./prayer-columns.ts";
 import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
 
 // Where a feed page starts: just after this request in the keyset order.
@@ -17,7 +18,7 @@ export interface FeedPosition {
   id: string;
 }
 
-const columns = {
+const columns = (viewer: MemberViewer) => ({
   id: prayerRequest.id,
   teamId: prayerRequest.teamId,
   requesterMemberId: prayerRequest.requesterMemberId,
@@ -31,7 +32,8 @@ const columns = {
   archivedAt: prayerRequest.archivedAt,
   createdAt: prayerRequest.createdAt,
   position: sql<string>`${prayerRequest.createdAt}::text`,
-};
+  ...prayerColumns(viewer),
+});
 
 function stateOf(row: { answeredAt: Date | null; archivedAt: Date | null }): PrayerRequestState {
   if (row.archivedAt) return "archived";
@@ -61,6 +63,7 @@ export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {
     title: row.title,
     details: row.details,
     state: stateOf(row),
+    prayers: toPrayers(row),
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -75,7 +78,7 @@ export const inTab: Record<PrayerRequestState, SQL> = {
 // posted by someone they've Blocked.
 export function visibleRequests(db: Database, viewer: MemberViewer, where: SQL | undefined) {
   return db
-    .select(columns)
+    .select(columns(viewer))
     .from(prayerRequest)
     .innerJoin(team, eq(team.id, prayerRequest.teamId))
     .leftJoin(member, eq(member.id, prayerRequest.requesterMemberId))
