@@ -16,6 +16,10 @@ function flakyJob(failures: number) {
     name: "test-flaky",
     payload: z.object({ secret: z.string() }),
     retryLimit: 2,
+    // Immediate retries: these tests count attempts (job-options.test.ts
+    // covers the default backoff).
+    retryDelaySeconds: 0,
+    retryBackoff: false,
     async run(_payload, { clock }) {
       seen.push(clock.now());
       if (seen.length <= failures) throw new Error("not this time");

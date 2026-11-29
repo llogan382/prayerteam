@@ -27,10 +27,17 @@ export interface Job<Payload = unknown> {
   payload: z.ZodType<Payload>;
   run(payload: Payload, context: JobContext): Promise<void>;
   // Retries after the first failure before the job is marked failed.
+  // Default 3.
   retryLimit?: number;
-  // Seconds before the first retry; doubled each time with backoff.
+  // Seconds before the first retry, default 5, doubled each time while
+  // retryBackoff is on, which it is by default (#34).
   retryDelaySeconds?: number;
   retryBackoff?: boolean;
+  // Seconds an attempt may run before it counts as failed. Default 15 min.
+  expireInSeconds?: number;
+  // A singleton per key: while a job with this payload's key is queued,
+  // enqueueing another with the same key adds nothing.
+  singletonKey?: (payload: Payload) => string;
 }
 
 // A job of any payload, for lists of definitions; each checks its own.

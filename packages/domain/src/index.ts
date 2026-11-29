@@ -38,5 +38,6 @@ export {
   EmailInviteView,
   emailInviteExpiry,
   NewEmailInvite,
+  SendEmailInviteJobPayload,
   termsVersion,
 } from "./email-invite.ts";

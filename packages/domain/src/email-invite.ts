@@ -14,6 +14,10 @@ export function emailInviteExpiry(sentAt: Date): Date {
 // change; the Account records the version and when (#43).
 export const termsVersion = "2026-11-29";
 
+// The send-email-invite job's payload (#34): the invite's id, never its
+// token, which the job mints.
+export const SendEmailInviteJobPayload = z.object({ inviteId: z.uuid() });
+
 // POST /api/church/email-invites. The server trims and lowercases it.
 export const NewEmailInvite = z.object({ email: z.email().max(254) });
 export type NewEmailInvite = z.infer<typeof NewEmailInvite>;

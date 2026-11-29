@@ -7,6 +7,7 @@ import { fromDrizzle, PgBoss } from "pg-boss";
 import type { AnyJob, Clock, Job } from "./define.ts";
 import { runAttempt, type JobRun } from "./attempt.ts";
 import { drainJobs } from "./drain.ts";
+import { registerQueue } from "./queues.ts";
 
 export interface JobRunnerConfig {
   // pg-boss's own pool, next to the app's (#34).
@@ -53,9 +54,7 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
   });
   const byName = new Map(deps.jobs.map((job) => [job.name, job]));
   for (const job of deps.jobs) {
-    const options = { retryLimit: job.retryLimit ?? 3, retryDelay: job.retryDelaySeconds ?? 0, retryBackoff: job.retryBackoff ?? false };
-    if (await boss.getQueue(job.name)) await boss.updateQueue(job.name, options);
-    else await boss.createQueue(job.name, options);
+    await registerQueue(boss, job);
     if (config.poll ?? true) {
       await boss.work(job.name, async ([fetched]) => {
         const outcome = await runAttempt(job, fetched!, deps);
@@ -71,7 +70,11 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
       // Due from the app's clock, not the database's: a send inside the
       // caller's transaction doesn't see a test clock's time otherwise.
       const startAfter = new Date(deps.clock.now());
-      await boss.send(job.name, data, { startAfter, ...(options.tx && { db: fromDrizzle(options.tx, sql) }) });
+      await boss.send(job.name, data, {
+        startAfter,
+        ...(job.singletonKey && { singletonKey: job.singletonKey(payload) }),
+        ...(options.tx && { db: fromDrizzle(options.tx, sql) }),
+      });
     },
     drain: () => drainJobs(boss, deps),
     stop: () => boss.stop({ graceful: true, timeout: config.gracePeriodMs ?? 20_000 }),
