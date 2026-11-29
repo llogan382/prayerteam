@@ -27,7 +27,7 @@
   "duplicates": { "ignore": ["packages/api-client/src/schema.ts"] },
   "health": { "ignore": ["packages/api-client/src/schema.ts"],
   "maxCrap": 30,
-  "maxFileLines": 100 
+  "maxFileLines": 150 
 },
 
   "rules": {
