@@ -25,6 +25,7 @@ function entry(overrides: Partial<WeeklySummaryEntry> = {}): WeeklySummaryEntry 
     details: null,
     createdAt: new Date("2026-11-26T15:00:00Z"),
     answeredAt: null,
+    updates: [],
     ...overrides,
   };
 }
@@ -34,7 +35,7 @@ describe("formatWeeklySummary", () => {
     // 03:00 UTC on the 23rd is still the 22nd in Chicago.
     const text = formatWeeklySummary(summary([], { from: new Date("2026-11-23T03:00:00Z") }));
     expect(text).toBe(
-      "Weekly Summary: Everyone, Grace Fellowship\nNovember 22, 2026 to November 29, 2026\n\nNo Prayer Requests were posted or answered this week.\n",
+      "Weekly Summary: Everyone, Grace Fellowship\nNovember 22, 2026 to November 29, 2026\n\nNo Prayer Requests were posted, updated or answered this week.\n",
     );
   });
 
@@ -58,6 +59,17 @@ describe("formatWeeklySummary", () => {
     ["a Former member", { requester: { kind: "former_member" } }, "Posted by Former member on"],
   ] as const)("names who posted it and who it's for, with %s", (_, overrides, line) => {
     expect(formatWeeklySummary(summary([entry(overrides)]))).toContain(`Job interview\n${line} November 26.`);
+  });
+
+  it("lists its Updates after the details, oldest first, dated in the Church's time zone", () => {
+    const updates = [
+      // 03:00 UTC on the 28th is still the 27th in Chicago.
+      { body: "Surgery went well.", createdAt: new Date("2026-11-28T03:00:00Z") },
+      { body: "Home now.\nThank you all.", createdAt: new Date("2026-11-29T15:00:00Z") },
+    ];
+    expect(formatWeeklySummary(summary([entry({ details: "Mum's surgery.", updates })]))).toContain(
+      "Job interview\nPosted by Ann on November 26.\n\nMum's surgery.\n\nUpdate on November 27:\nSurgery went well.\n\nUpdate on November 29:\nHome now.\nThank you all.\n",
+    );
   });
 
   it("counts one Prayer Request in the singular", () => {

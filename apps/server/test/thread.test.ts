@@ -30,6 +30,30 @@ describe("the thread", () => {
     expect(walked).toEqual(all);
   });
 
+  it("interleaves Updates and Comments by time, with tied timestamps, across pages", async () => {
+    const { app, church, request } = await churchWithRequest();
+    const builder = fixtures(app);
+    const same = new Date("2026-03-01T12:00:00.123456Z");
+    const by = { prayerRequestId: request.id };
+    for (let i = 0; i < 8; i++) {
+      const createdAt = i < 4 ? same : new Date(Date.UTC(2026, 2, 2 + i));
+      if (i % 2 === 0) await builder.update({ ...by, authorMemberId: church.members.ann.id, body: `Entry ${i}`, createdAt });
+      else await builder.comment({ ...by, authorMemberId: church.members.bob.id, body: `Entry ${i}`, createdAt });
+    }
+    const all: ThreadPage = (await church.as.cat.get(threadUrl(request.id, "?limit=100"))).json();
+    expect(all.items.slice(4).map((entry) => entry.body)).toEqual(["Entry 4", "Entry 5", "Entry 6", "Entry 7"]);
+    expect(all.items.slice(4).map((entry) => entry.kind)).toEqual(["update", "comment", "update", "comment"]);
+
+    const walked: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: ThreadPage = (await church.as.cat.get(threadUrl(request.id, `?limit=3${cursor ? `&cursor=${cursor}` : ""}`))).json();
+      walked.push(...page.items.map((entry) => entry.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+    expect(walked).toEqual(all.items.map((entry) => entry.id));
+  });
+
   it("hides a Blocked Member's Comments from the thread and the count", async () => {
     const { church, request } = await churchWithRequest();
     await comment(church.as.bob, request.id, "From Bob");

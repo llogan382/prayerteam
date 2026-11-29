@@ -17,6 +17,7 @@ import { prayedMarkRoutes } from "./prayed-marks.ts";
 import { prayerRequestRoutes } from "./prayer-requests.ts";
 import { handleProblems } from "./problems.ts";
 import { teamRoutes } from "./teams.ts";
+import { updateRoutes } from "./updates.ts";
 import { appVersionCheck } from "./version-check.ts";
 import { viewerHook } from "./viewer.ts";
 import { weeklySummaryRoutes } from "./weekly-summary/routes.ts";
@@ -81,7 +82,7 @@ export async function buildApp(config: AppConfig) {
 
       await api.register(coreRoutes(config.database, config.minimumVersions));
       // The Team data routes, which need only the database.
-      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, blockRoutes]) await api.register(routes(config.database));
+      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, updateRoutes, blockRoutes]) await api.register(routes(config.database));
       await api.register(weeklySummaryRoutes(config.database, config.clock));
       await api.register(invites.routes);
 

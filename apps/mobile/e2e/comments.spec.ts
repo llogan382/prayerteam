@@ -10,12 +10,12 @@ test("a Member Comments, the requester reads it, and its author deletes it", asy
 
   await page.getByTestId(`prayer-request-${id}`).click();
   await expect(page.getByTestId("prayer-request-thread-empty")).toBeVisible();
-  await page.getByTestId("comment-post").click();
-  await expect(page.getByTestId("comment-body-error")).toHaveText("Write your Comment.");
-  await page.getByTestId("comment-body").fill("Praying for you, Ann!");
-  await page.getByTestId("comment-post").click();
+  await page.getByTestId("composer-post").click();
+  await expect(page.getByTestId("composer-body-error")).toHaveText("Write your Comment.");
+  await page.getByTestId("composer-body").fill("Praying for you, Ann!");
+  await page.getByTestId("composer-post").click();
   await expect(page.getByTestId("thread-entry-body")).toHaveText(["Praying for you, Ann!"]);
-  await expect(page.getByTestId("comment-body")).toHaveValue("");
+  await expect(page.getByTestId("composer-body")).toHaveValue("");
   await page.getByTestId("prayer-request-back").click();
   await expect(page.getByTestId(`prayer-request-${id}`).getByTestId("prayer-request-card-comments")).toHaveText("💬 1");
 
@@ -25,8 +25,8 @@ test("a Member Comments, the requester reads it, and its author deletes it", asy
   await expect(ann.getByTestId("thread-entry-body")).toHaveText(["Praying for you, Ann!"]);
   await expect(ann.getByTestId("thread-entry-author")).toContainText("Bob");
   await expect(ann.getByTestId("thread-entry-delete")).toHaveCount(0);
-  await ann.getByTestId("comment-body").fill("Thank you!");
-  await ann.getByTestId("comment-post").click();
+  await ann.getByTestId("composer-body").fill("Thank you!");
+  await ann.getByTestId("composer-post").click();
   await expect(ann.getByTestId("thread-entry-body")).toHaveText(["Praying for you, Ann!", "Thank you!"]);
 
   await page.getByTestId(`prayer-request-${id}`).click();
@@ -48,5 +48,5 @@ test("an Archived request shows its Comments but takes no more", async ({ page, 
   await page.goto(`/prayer-requests/${id}`);
   await expect(page.getByTestId("prayer-request-read-only")).toBeVisible();
   await expect(page.getByTestId("prayer-request-thread-empty")).toBeVisible();
-  await expect(page.getByTestId("comment-body")).toHaveCount(0);
+  await expect(page.getByTestId("composer-body")).toHaveCount(0);
 });

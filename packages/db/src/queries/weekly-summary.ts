@@ -1,14 +1,16 @@
 // A Team's Weekly Summary (ADR 0009, #52): what leaves the app for people
 // who don't use it. Only a Church Admin may produce one. It ignores the
 // Admin's own Blocks, since it isn't their personal view, and never carries
-// Comments, Prayed Marks or a Submitter's email.
+// Comments, Prayed Marks or a Submitter's email. Updates are the news it
+// carries out (#57).
 import type { PrayerRequestAuthor, PrayerRequestSubmitter } from "@prayerteam/domain";
-import { and, desc, eq, gte, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Database } from "../database.ts";
 import { account } from "../schema/auth.ts";
 import { church, member, team } from "../schema/church.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
+import { prayerRequestUpdate } from "../schema/prayer-request-update.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { refused, type Written } from "./outcome.ts";
 import { teamVisibleTo } from "./visibility.ts";
@@ -22,6 +24,8 @@ export interface WeeklySummaryEntry {
   details: string | null;
   createdAt: Date;
   answeredAt: Date | null;
+  // Every Update it has had, oldest first, not only this week's.
+  updates: { body: string; createdAt: Date }[];
 }
 
 export interface WeeklySummary {
@@ -36,8 +40,8 @@ export interface WeeklySummary {
 }
 
 // The rolling window is the seven days up to `now`, by server time. A
-// request qualifies if it was posted or marked Answered in it, and isn't
-// Archived now. Updates join the rule when they are built.
+// request qualifies if it was posted, given an Update or marked Answered in
+// it, and isn't Archived now.
 export async function weeklySummary(
   db: Database,
   viewer: MemberViewer,
@@ -56,6 +60,7 @@ export async function weeklySummary(
   const inWindow = (column: AnyPgColumn) => and(gte(column, from), lte(column, now));
   const rows = await db
     .select({
+      id: prayerRequest.id,
       requesterMemberId: prayerRequest.requesterMemberId,
       requesterName: account.name,
       forSubmitter: prayerRequest.forSubmitter,
@@ -72,10 +77,25 @@ export async function weeklySummary(
       and(
         eq(prayerRequest.teamId, teamId),
         isNull(prayerRequest.archivedAt),
-        or(inWindow(prayerRequest.createdAt), inWindow(prayerRequest.answeredAt)),
+        or(
+          inWindow(prayerRequest.createdAt),
+          inWindow(prayerRequest.answeredAt),
+          exists(
+            db
+              .select({ id: prayerRequestUpdate.id })
+              .from(prayerRequestUpdate)
+              .where(and(eq(prayerRequestUpdate.prayerRequestId, prayerRequest.id), inWindow(prayerRequestUpdate.createdAt))),
+          ),
+        ),
       ),
     )
     .orderBy(sql`${prayerRequest.answeredAt} is null`, desc(prayerRequest.createdAt), desc(prayerRequest.id));
+
+  const updates = rows.length === 0 ? [] : await db
+    .select({ prayerRequestId: prayerRequestUpdate.prayerRequestId, body: prayerRequestUpdate.body, createdAt: prayerRequestUpdate.createdAt })
+    .from(prayerRequestUpdate)
+    .where(and(inArray(prayerRequestUpdate.prayerRequestId, rows.map((row) => row.id)), lte(prayerRequestUpdate.createdAt, now)))
+    .orderBy(asc(prayerRequestUpdate.createdAt), asc(prayerRequestUpdate.id));
 
   const entries = rows.map((row): WeeklySummaryEntry => ({
     requester:
@@ -87,6 +107,7 @@ export async function weeklySummary(
     details: row.details,
     createdAt: row.createdAt,
     answeredAt: row.answeredAt,
+    updates: updates.filter((update) => update.prayerRequestId === row.id).map(({ body, createdAt }) => ({ body, createdAt })),
   }));
   return { ok: true, value: { ...header, from, to: now, entries } };
 }

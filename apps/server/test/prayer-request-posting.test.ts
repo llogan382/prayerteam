@@ -23,6 +23,7 @@ describe("posting a Prayer Request", () => {
       state: "active",
       prayers: { people: 0, prayedBy: [], viewerHasPrayed: false },
       commentCount: 0,
+      latestUpdate: null,
       createdAt: expect.any(String),
     });
     const bobsFeed = await church.as.bob.get(feedUrl(team));

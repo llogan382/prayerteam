@@ -27,10 +27,12 @@ describe("OpenAPI document", () => {
       "/api/prayer-requests/{id}/comments",
       "/api/prayer-requests/{id}/prayed-marks",
       "/api/prayer-requests/{id}/thread",
+      "/api/prayer-requests/{id}/updates",
       "/api/teams",
       "/api/teams/{teamId}/prayer-request-counts",
       "/api/teams/{teamId}/prayer-requests",
       "/api/teams/{teamId}/weekly-summary",
+      "/api/updates/{id}",
     ]);
   });
 

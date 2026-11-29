@@ -35,6 +35,10 @@ export const PrayerRequestPrayers = z.object({
 });
 export type PrayerRequestPrayers = z.infer<typeof PrayerRequestPrayers>;
 
+// The requester's newest Update (#57), for the feed card.
+export const PrayerRequestLatestUpdate = z.object({ body: z.string(), createdAt: z.iso.datetime({ offset: true }) });
+export type PrayerRequestLatestUpdate = z.infer<typeof PrayerRequestLatestUpdate>;
+
 export const PrayerRequest = z.object({
   id: z.uuid(),
   teamId: z.uuid(),
@@ -49,6 +53,7 @@ export const PrayerRequest = z.object({
   prayers: PrayerRequestPrayers,
   // Comments the viewer can see: a Blocked Member's aren't counted (#20).
   commentCount: z.int(),
+  latestUpdate: PrayerRequestLatestUpdate.nullable(),
   createdAt: z.iso.datetime({ offset: true }),
 });
 export type PrayerRequest = z.infer<typeof PrayerRequest>;

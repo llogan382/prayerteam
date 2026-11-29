@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { api } from "../api";
 import { Loading, Notice } from "../ui";
 import { useCanWrite } from "./can-write";
-import { Composer } from "./comment-composer";
+import { Composer } from "./composer";
 import { Entry } from "./thread-entry";
 
 // The request's thread, oldest first, a page at a time. TanStack's own
@@ -25,15 +25,21 @@ function useThreadPages(id: string) {
   });
 }
 
-// Comments (#57): the thread, then a composer for Members of the Team, or a
-// note while the request is Archived.
+// Updates and Comments (#57): the thread, then a composer for Members of
+// the Team and the requester, or a note while the request is Archived. The
+// requester's Updates are open to them even outside the Team, as their
+// other actions are (#33).
 export function Thread({ request }: { request: PrayerRequest }) {
   const canWrite = useCanWrite(request);
+  const kinds = [
+    ...(request.isRequester && request.state !== "archived" ? (["update"] as const) : []),
+    ...(canWrite ? (["comment"] as const) : []),
+  ];
   return (
     <View testID="prayer-request-thread" style={styles.thread}>
-      <Text style={styles.heading}>Comments</Text>
-      <Entries requestId={request.id} />
-      {canWrite ? <Composer requestId={request.id} /> : null}
+      <Text style={styles.heading}>Updates and Comments</Text>
+      <Entries requestId={request.id} readOnly={request.state === "archived"} />
+      {kinds.length > 0 ? <Composer requestId={request.id} kinds={kinds} /> : null}
       {request.state === "archived" ? (
         <Text testID="prayer-request-read-only" style={styles.empty}>
           Archived Prayer Requests are read-only.
@@ -43,13 +49,15 @@ export function Thread({ request }: { request: PrayerRequest }) {
   );
 }
 
-function Entries({ requestId }: { requestId: string }) {
+// Archived entries stay, but their authors can't delete them until it's
+// un-archived.
+function Entries({ requestId, readOnly }: { requestId: string; readOnly: boolean }) {
   const thread = useThreadPages(requestId);
   if (thread.isPending) return <Loading testID="prayer-request-thread-loading" />;
   if (thread.isError) {
     return (
       <Notice testID="prayer-request-thread-error" tone="error">
-        Couldn't load the Comments. Check your connection and try again.
+        Couldn't load the Updates and Comments. Check your connection and try again.
       </Notice>
     );
   }
@@ -57,14 +65,14 @@ function Entries({ requestId }: { requestId: string }) {
   if (entries.length === 0) {
     return (
       <Text testID="prayer-request-thread-empty" style={styles.empty}>
-        No Comments yet.
+        No Updates or Comments yet.
       </Text>
     );
   }
   return (
     <>
       {entries.map((entry) => (
-        <Entry key={entry.id} entry={entry} />
+        <Entry key={entry.id} entry={entry} canDelete={entry.isAuthor && !readOnly} />
       ))}
       {thread.hasNextPage ? (
         <Pressable testID="prayer-request-thread-more" accessibilityRole="button" disabled={thread.isFetchingNextPage} onPress={() => void thread.fetchNextPage()}>

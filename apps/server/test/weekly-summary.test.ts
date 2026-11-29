@@ -26,7 +26,7 @@ async function churchWithAdmin() {
       createdAt: hours(1),
       ...rest,
     });
-  return { church, add };
+  return { church, add, builder };
 }
 
 describe("the Weekly Summary", () => {
@@ -46,6 +46,25 @@ describe("the Weekly Summary", () => {
     expect(response.body).not.toContain("answered long ago");
     // Answered first.
     expect(response.body.indexOf("Old but answered")).toBeLessThan(response.body.indexOf("Just inside"));
+  });
+
+  it("takes in an old request given an Update this week, and lists all its Updates, oldest first", async () => {
+    const { church, add, builder } = await churchWithAdmin();
+    const ann = church.members.ann.id;
+    const updated = await add("Updated just inside", { createdAt: hours(30 * 24) });
+    await builder.update({ prayerRequestId: updated.id, authorMemberId: ann, body: "Surgery is booked.", createdAt: hours(20 * 24) });
+    await builder.update({ prayerRequestId: updated.id, authorMemberId: ann, body: "Home again.", createdAt: hours(6 * 24 + 23) });
+    const stale = await add("Updated just outside", { createdAt: hours(30 * 24) });
+    await builder.update({ prayerRequestId: stale.id, authorMemberId: ann, body: "Old news.", createdAt: hours(7 * 24 + 1) });
+    const archived = await add("Updated but Archived", { createdAt: hours(30 * 24), archivedAt: hours(1) });
+    await builder.update({ prayerRequestId: archived.id, authorMemberId: ann, body: "Hidden news.", createdAt: hours(2) });
+
+    const body = (await church.as.pat.get(summaryUrl(church.teams.Everyone!))).body;
+    expect(body).toContain("Updated just inside");
+    expect(body).toMatch(/Surgery is booked\.[\s\S]*Home again\./);
+    expect(body).not.toContain("Updated just outside");
+    expect(body).not.toContain("Old news.");
+    expect(body).not.toContain("Hidden news.");
   });
 
   it("leaves out Archived requests and other Teams'", async () => {

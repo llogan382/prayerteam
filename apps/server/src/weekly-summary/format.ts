@@ -19,11 +19,12 @@ function entryText(entry: WeeklySummaryEntry, day: (date: Date) => string): stri
     `Posted by ${requester}${forWhom} on ${day(entry.createdAt)}.${answered}`,
   ];
   if (entry.details) lines.push("", entry.details);
+  for (const update of entry.updates) lines.push("", `Update on ${day(update.createdAt)}:`, update.body);
   return lines.join("\n");
 }
 
 function countLine(entries: readonly WeeklySummaryEntry[]): string {
-  if (entries.length === 0) return "No Prayer Requests were posted or answered this week.";
+  if (entries.length === 0) return "No Prayer Requests were posted, updated or answered this week.";
   const answered = entries.filter((entry) => entry.answeredAt).length;
   const requests = entries.length === 1 ? "1 Prayer Request" : `${entries.length} Prayer Requests`;
   return `${requests} this week, ${answered} answered.`;
