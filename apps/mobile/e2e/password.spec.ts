@@ -13,7 +13,7 @@ test("forgot password: the emailed link sets a new password once, and every devi
   // Already signed in elsewhere, as whoever knew the old password might be.
   const elsewhere = await otherDevice(browser, baseURL);
   await signIn(elsewhere, account.email, account.password);
-  await expect(elsewhere.getByTestId("home")).toBeVisible();
+  await expect(elsewhere.getByTestId("no-church")).toBeVisible();
 
   await page.goto("/sign-in");
   await page.getByTestId("sign-in-forgot-password").click();
@@ -44,7 +44,7 @@ test("forgot password: the emailed link sets a new password once, and every devi
   await signIn(page, account.email, account.password);
   await expect(page.getByTestId("sign-in-error")).toHaveText("The email or password is incorrect.");
   await signIn(page, account.email, newPassword);
-  await expect(page.getByTestId("home-display-name")).toHaveText(account.displayName);
+  await expect(page.getByTestId("no-church-display-name")).toContainText(account.displayName);
 });
 
 test("change password: this device stays signed in, the other is told it was signed out, and only the new password works", async ({
@@ -55,10 +55,10 @@ test("change password: this device stays signed in, the other is told it was sig
 }) => {
   const elsewhere = await otherDevice(browser, baseURL);
   await signIn(elsewhere, account.email, account.password);
-  await expect(elsewhere.getByTestId("home")).toBeVisible();
+  await expect(elsewhere.getByTestId("no-church")).toBeVisible();
 
   await signIn(page, account.email, account.password);
-  await page.getByTestId("home-settings").click();
+  await page.getByTestId("no-church-settings").click();
   await page.getByTestId("settings-change-password").click();
 
   await page.getByTestId("change-password-current").fill("not the password");
@@ -73,7 +73,7 @@ test("change password: this device stays signed in, the other is told it was sig
 
   // Still signed in here, even after a reload.
   await page.goto("/");
-  await expect(page.getByTestId("home-display-name")).toHaveText(account.displayName);
+  await expect(page.getByTestId("no-church-display-name")).toContainText(account.displayName);
 
   // The other device, still showing Home, learns on its next API request:
   // coming back to the tab refetches GET /api/me, which gets 401.
@@ -86,5 +86,5 @@ test("change password: this device stays signed in, the other is told it was sig
   await signIn(page, account.email, account.password);
   await expect(page.getByTestId("sign-in-error")).toHaveText("The email or password is incorrect.");
   await signIn(page, account.email, newPassword);
-  await expect(page.getByTestId("home-display-name")).toHaveText(account.displayName);
+  await expect(page.getByTestId("no-church-display-name")).toContainText(account.displayName);
 });

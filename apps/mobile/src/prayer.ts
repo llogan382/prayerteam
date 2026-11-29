@@ -1,0 +1,32 @@
+import type { PrayerRequestAuthor, PrayerRequestState } from "@prayerteam/domain";
+import { queryClient } from "./query-client";
+
+// Shared by the Team feed, detail and compose screens (#33).
+
+export const tabLabels: Record<PrayerRequestState, string> = {
+  active: "Active",
+  answered: "Answered",
+  archived: "Archived",
+};
+
+export function authorName(author: PrayerRequestAuthor): string {
+  return author.kind === "member" ? author.displayName : "Former member";
+}
+
+// "just now", "5m", "3h", "2d", then the date.
+export function timeAgo(iso: string, now = Date.now()): string {
+  const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d`;
+  return new Date(iso).toLocaleDateString();
+}
+
+// After any change to Prayer Requests or Blocks: feeds, counts and details
+// all refetch, so every screen shows what the API now says.
+export function refreshAll(): Promise<void> {
+  return queryClient.invalidateQueries();
+}

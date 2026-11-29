@@ -51,6 +51,46 @@ interface FieldProps {
   onSubmitEditing?: () => void;
 }
 
+// Free text, one line or several, with its error underneath: from the
+// shared schema or the API's `errors`.
+export function TextField({
+  testID,
+  label,
+  value,
+  onChangeText,
+  multiline = false,
+  placeholder,
+  error,
+}: {
+  testID: string;
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  multiline?: boolean;
+  placeholder?: string;
+  error?: string | undefined;
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput
+        testID={testID}
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        multiline={multiline}
+        style={[styles.input, multiline && styles.multiline]}
+      />
+      {error ? (
+        <Text testID={`${testID}-error`} accessibilityRole="alert" style={[styles.notice, styles.error]}>
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 export function Field({ testID, label, value, onChangeText, kind, onSubmitEditing }: FieldProps) {
   const email = kind === "email";
   return (
@@ -99,9 +139,11 @@ export function Button({
   );
 }
 
-export function TextLink({ testID, href, children }: { testID: string; href: Href; children: ReactNode }) {
+// `back`: return to `href` if it is already on the stack, as "Back to"
+// links do, rather than push another copy of it.
+export function TextLink({ testID, href, back = false, children }: { testID: string; href: Href; back?: boolean; children: ReactNode }) {
   return (
-    <Link testID={testID} href={href} style={styles.link}>
+    <Link testID={testID} href={href} dismissTo={back} style={styles.link}>
       {children}
     </Link>
   );
@@ -126,6 +168,7 @@ const styles = StyleSheet.create({
   field: { gap: 4 },
   label: { fontSize: 14, fontWeight: "600" },
   input: { fontSize: 16, borderWidth: 1, borderColor: "#8a8a8a", borderRadius: 8, padding: 12 },
+  multiline: { minHeight: 140, textAlignVertical: "top" },
   button: { alignItems: "center", paddingVertical: 12, borderRadius: 8, backgroundColor: "#2f5d8a" },
   buttonBusy: { opacity: 0.7 },
   buttonText: { color: "white", fontSize: 16, fontWeight: "600" },

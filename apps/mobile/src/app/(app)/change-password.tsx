@@ -62,7 +62,7 @@ export default function ChangePassword() {
         </Notice>
       ) : null}
       <Button testID="change-password-submit" label="Change password" busy={busy} onPress={() => void change()} />
-      <TextLink testID="change-password-settings" href="/settings">
+      <TextLink testID="change-password-settings" back href="/settings">
         Back to Settings
       </TextLink>
     </Screen>

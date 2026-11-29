@@ -1,10 +1,12 @@
-// Fixtures for the signed-in flows (#32). Each test gets its own Account, made
-// through Create Account (the Accounts module), as the seed and the joining
-// flows make them. Each test also gets its own client address, so Better
+// Fixtures for the signed-in flows (#32, #33). Each test gets its own Account,
+// made through Create Account (the Accounts module), as the seed and the
+// joining flows make them, or builds its own Church with the server's
+// fixture builder, as the server's own tests do. Each test also gets its own client address, so Better
 // Auth's sign-in rate limits never trip across tests.
 import { type Browser, type Page, expect, test as base } from "@playwright/test";
 import { createDatabase } from "@prayerteam/db";
 import { type Accounts, createAccounts, offlineAuthConfig } from "@prayerteam/server/src/auth/accounts.ts";
+import { createFixtureBuilder } from "@prayerteam/server/src/fixtures.ts";
 import { e2eDatabaseUrl } from "./database.ts";
 
 // Mailpit's HTTP API, where the API's SMTP email lands (compose.yaml, CI).
@@ -24,11 +26,22 @@ function clientAddressHeaders(): Record<string, string> {
   return { "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` };
 }
 
-export const test = base.extend<{ account: TestAccount }, { accounts: Accounts }>({
+type FixtureBuilder = ReturnType<typeof createFixtureBuilder>;
+
+export const test = base.extend<{ account: TestAccount }, { accounts: Accounts; fixtures: FixtureBuilder }>({
   accounts: [
     async ({}, use) => {
       const database = createDatabase({ connectionString: e2eDatabaseUrl, maxConnections: 2 });
       await use(createAccounts(database.db, offlineAuthConfig));
+      await database.close();
+    },
+    { scope: "worker" },
+  ],
+  // Churches, Teams, Members and Prayer Requests on the e2e API's database.
+  fixtures: [
+    async ({}, use) => {
+      const database = createDatabase({ connectionString: e2eDatabaseUrl, maxConnections: 2 });
+      await use(createFixtureBuilder(database.db, createAccounts(database.db, offlineAuthConfig)));
       await database.close();
     },
     { scope: "worker" },
@@ -49,6 +62,12 @@ export const test = base.extend<{ account: TestAccount }, { accounts: Accounts }
 });
 
 export { expect };
+
+// Signs in and waits for the Team feed.
+export async function signInToFeed(page: Page, who: { email: string; password: string }): Promise<void> {
+  await signIn(page, who.email, who.password);
+  await expect(page.getByTestId("feed")).toBeVisible();
+}
 
 export async function signIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/sign-in");
