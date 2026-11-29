@@ -9,10 +9,12 @@ import { addComment, type CommentFixture } from "./comment-fixture.ts";
 import { addEmailInvite, type EmailInviteFixture } from "./email-invite-fixture.ts";
 import { addPrayerRequest, type PrayerRequestFixture } from "./prayer-request-fixture.ts";
 import { church, member, team, teamMembership } from "./schema/church.ts";
+import { addUpdate, type UpdateFixture } from "./update-fixture.ts";
 
 export type { PrayerRequestFixture } from "./prayer-request-fixture.ts";
 export type { EmailInviteFixture } from "./email-invite-fixture.ts";
 export type { CommentFixture } from "./comment-fixture.ts";
+export type { UpdateFixture } from "./update-fixture.ts";
 
 export function createFixtures(db: Database) {
   // Every Team id must belong to the Church: the same-Church invariant on
@@ -82,6 +84,8 @@ export function createFixtures(db: Database) {
     addPrayerRequest: (input: PrayerRequestFixture) => addPrayerRequest(db, input),
 
     addComment: (input: CommentFixture) => addComment(db, input),
+
+    addUpdate: (input: UpdateFixture) => addUpdate(db, input),
 
     addEmailInvite: (input: EmailInviteFixture) => addEmailInvite(db, input),
 

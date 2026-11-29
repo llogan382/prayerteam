@@ -1,0 +1,279 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "804607fe-8755-438e-9d16-286925eaaa6a",
+  "prevIds": [
+    "642fa283-0d1f-4cfc-9051-e8713eff5f88"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "prayer_request_update"
+      ],
+      "writes": [
+        "s|tbl|public.prayer_request_update",
+        "n|tbl|public.prayer_request_update",
+        "e|tbl|public.prayer_request_update",
+        "n|rel|public.prayer_request_update",
+        "n|type|public.prayer_request_update",
+        "n|rel|public.prayer_request_update_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prayer_request_update",
+        "prayer_request_update_thread_idx"
+      ],
+      "writes": [
+        "s|idx|public.prayer_request_update_thread_idx",
+        "n|idx|public.prayer_request_update_thread_idx",
+        "e|idx|public.prayer_request_update_thread_idx",
+        "n|rel|public.prayer_request_update_thread_idx"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request_update",
+        "n|sch|public",
+        "n|col|public.prayer_request_update.prayer_request_id",
+        "n|col|public.prayer_request_update.created_at",
+        "n|col|public.prayer_request_update.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prayer_request_update"
+      ],
+      "writes": [
+        "s|fk|public.prayer_request_update.prayer_request_update_prayer_request_id_prayer_request_id_fkey",
+        "n|fk|public.prayer_request_update.prayer_request_update_prayer_request_id_prayer_request_id_fkey",
+        "e|fk|public.prayer_request_update.prayer_request_update_prayer_request_id_prayer_request_id_fkey",
+        "n|con|public.prayer_request_update.prayer_request_update_prayer_request_id_prayer_request_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request_update",
+        "n|sch|public",
+        "n|tbl|public.prayer_request",
+        "n|sch|public",
+        "n|col|public.prayer_request_update.prayer_request_id",
+        "n|col|public.prayer_request.id",
+        "e|uniqueness|public.prayer_request.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "prayer_request_update"
+      ],
+      "writes": [
+        "s|fk|public.prayer_request_update.prayer_request_update_author_member_id_member_id_fkey",
+        "n|fk|public.prayer_request_update.prayer_request_update_author_member_id_member_id_fkey",
+        "e|fk|public.prayer_request_update.prayer_request_update_author_member_id_member_id_fkey",
+        "n|con|public.prayer_request_update.prayer_request_update_author_member_id_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request_update",
+        "n|sch|public",
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.prayer_request_update.author_member_id",
+        "n|col|public.member.id",
+        "e|uniqueness|public.member.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "prayer_request_update",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "prayer_request_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "author_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "prayer_request_update_thread_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "prayer_request_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "prayer_request_update_prayer_request_id_prayer_request_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "prayer_request_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "prayer_request",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "prayer_request_update_author_member_id_member_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "author_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request_update",
+        "name": "prayer_request_update_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

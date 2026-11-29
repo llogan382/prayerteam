@@ -306,6 +306,11 @@ export interface paths {
                                     viewerHasPrayed: boolean;
                                 };
                                 commentCount: number;
+                                latestUpdate: {
+                                    body: string;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                } | null;
                                 /** Format: date-time */
                                 createdAt: string;
                             }[];
@@ -398,6 +403,11 @@ export interface paths {
                                 viewerHasPrayed: boolean;
                             };
                             commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -539,6 +549,11 @@ export interface paths {
                                 viewerHasPrayed: boolean;
                             };
                             commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -628,6 +643,11 @@ export interface paths {
                                 viewerHasPrayed: boolean;
                             };
                             commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -702,6 +722,11 @@ export interface paths {
                                 viewerHasPrayed: boolean;
                             };
                             commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -788,6 +813,11 @@ export interface paths {
                                 viewerHasPrayed: boolean;
                             };
                             commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -862,6 +892,11 @@ export interface paths {
                                 viewerHasPrayed: boolean;
                             };
                             commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -975,7 +1010,7 @@ export interface paths {
                         "application/json": {
                             items: {
                                 /** @enum {string} */
-                                kind: "comment";
+                                kind: "update" | "comment";
                                 /** Format: uuid */
                                 id: string;
                                 author: {
@@ -1055,7 +1090,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            kind: "comment";
+                            kind: "update" | "comment";
                             /** Format: uuid */
                             id: string;
                             author: {
@@ -1093,6 +1128,131 @@ export interface paths {
         trace?: never;
     };
     "/api/comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prayer-requests/{id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            kind: "update" | "comment";
+                            /** Format: uuid */
+                            id: string;
+                            author: {
+                                /** @enum {string} */
+                                kind: "member";
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "former_member";
+                            };
+                            body: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            isAuthor: boolean;
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/updates/{id}": {
         parameters: {
             query?: never;
             header?: never;

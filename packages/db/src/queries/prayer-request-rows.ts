@@ -7,8 +7,8 @@ import { account } from "../schema/auth.ts";
 import { member, team } from "../schema/church.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
-import { commentCountColumn } from "./comment-count.ts";
 import { prayerColumns, toPrayers } from "./prayer-columns.ts";
+import { threadColumns, toThread } from "./thread-columns.ts";
 import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
 
 // Where a feed page starts: just after this request in the keyset order.
@@ -34,7 +34,7 @@ const columns = (viewer: MemberViewer) => ({
   createdAt: prayerRequest.createdAt,
   position: sql<string>`${prayerRequest.createdAt}::text`,
   ...prayerColumns(viewer),
-  commentCount: commentCountColumn(viewer),
+  ...threadColumns(viewer),
 });
 
 function stateOf(row: { answeredAt: Date | null; archivedAt: Date | null }): PrayerRequestState {
@@ -66,7 +66,7 @@ export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {
     details: row.details,
     state: stateOf(row),
     prayers: toPrayers(row),
-    commentCount: row.commentCount,
+    ...toThread(row),
     createdAt: row.createdAt.toISOString(),
   };
 }

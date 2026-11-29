@@ -24,6 +24,7 @@ export {
   PrayerRequestAuthor,
   PrayerRequestCounts,
   PrayerRequestFeedQuery,
+  PrayerRequestLatestUpdate,
   PrayerRequestPage,
   PrayerRequestPrayers,
   PrayerRequestState,
@@ -31,7 +32,7 @@ export {
   prayerRequestLimits,
   prayerRequestStates,
 } from "./prayer-request.ts";
-export { commentLimits, NewComment, ThreadEntry, ThreadPage } from "./thread.ts";
+export { commentLimits, NewComment, NewUpdate, ThreadEntry, ThreadPage, updateLimits } from "./thread.ts";
 export {
   AcceptedEmailInvite,
   AcceptNewEmailInvite,

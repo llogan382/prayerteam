@@ -59,6 +59,14 @@ function Card({ request }: { request: PrayerRequest }) {
           {request.details}
         </Text>
       ) : null}
+      {request.latestUpdate ? (
+        <View testID="prayer-request-card-update" style={styles.update}>
+          <Text style={styles.updateLabel}>UPDATE · {timeAgo(request.latestUpdate.createdAt)}</Text>
+          <Text numberOfLines={2} style={styles.updateBody}>
+            {request.latestUpdate.body}
+          </Text>
+        </View>
+      ) : null}
       <View style={styles.countRow}>
         <Text testID="prayer-request-card-prayers" accessibilityLabel={`${request.prayers.people} prayed`} style={styles.counts}>
           🙏 {request.prayers.people}
@@ -77,6 +85,10 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: "#a8a29e" },
   title: { marginTop: 4, fontSize: 16, fontWeight: "600", color: "#1c1917" },
   details: { marginTop: 4, color: "#57534e" },
+  // The latest Update, highlighted as in the thread (#57).
+  update: { marginTop: 8, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: "#f59e0b", backgroundColor: "#fffbeb", padding: 8 },
+  updateLabel: { fontSize: 11, fontWeight: "600", color: "#b45309" },
+  updateBody: { marginTop: 2, color: "#44403c" },
   countRow: { marginTop: 8, flexDirection: "row", gap: 16 },
   counts: { fontSize: 12, color: "#78716c" },
   empty: { padding: 32, textAlign: "center", color: "#a8a29e" },
