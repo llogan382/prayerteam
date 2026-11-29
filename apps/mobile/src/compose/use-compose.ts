@@ -1,26 +1,9 @@
-import { NewPrayerRequest, type Problem, type Team } from "@prayerteam/domain";
+import type { Problem, Team } from "@prayerteam/domain";
 import { router } from "expo-router";
 import { useState } from "react";
 import { api } from "../api";
 import { refreshAll } from "../prayer";
-
-export type FieldErrors = Partial<Record<keyof NewPrayerRequest, string>>;
-
-// The first message for each field the form shows.
-function fieldErrors(issues: { path: string; message: string }[]): FieldErrors {
-  const errors: FieldErrors = {};
-  for (const { path, message } of issues) {
-    if ((path === "title" || path === "details") && !errors[path]) errors[path] = message;
-  }
-  return errors;
-}
-
-// The shared schema, so the app and the API apply the same rules.
-function validate(title: string, details: string) {
-  const parsed = NewPrayerRequest.safeParse({ title, ...(details.trim() && { details }) });
-  if (parsed.success) return { body: parsed.data };
-  return { errors: fieldErrors(parsed.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }))) };
-}
+import { type FieldErrors, type ForWhom, fieldErrors, validate } from "./draft";
 
 // The compose form: its fields, their errors, and posting to `team`, then
 // back to that Team's Active tab.
@@ -28,11 +11,14 @@ export function useCompose() {
   const post = api.query.useMutation("post", "/api/teams/{teamId}/prayer-requests");
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
+  const [forWhom, setForWhom] = useState<ForWhom>("me");
+  const [submitterName, setSubmitterName] = useState("");
+  const [submitterEmail, setSubmitterEmail] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failed, setFailed] = useState(false);
 
   async function submit(team: Team) {
-    const { body, errors: invalid } = validate(title, details);
+    const { body, errors: invalid } = validate({ title, details, forWhom, submitterName, submitterEmail });
     setErrors(invalid ?? {});
     if (!body) return;
     setFailed(false);
@@ -47,5 +33,20 @@ export function useCompose() {
     }
   }
 
-  return { title, setTitle, details, setDetails, errors, failed, posting: post.isPending, submit };
+  return {
+    title,
+    setTitle,
+    details,
+    setDetails,
+    forWhom,
+    setForWhom,
+    submitterName,
+    setSubmitterName,
+    submitterEmail,
+    setSubmitterEmail,
+    errors,
+    failed,
+    posting: post.isPending,
+    submit,
+  };
 }

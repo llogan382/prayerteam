@@ -20,6 +20,7 @@ export async function postPrayerRequest(
   teamId: string,
   input: NewPrayerRequest,
 ): Promise<Written<PrayerRequest, "not_team_member">> {
+  const submitter = input.submitter?.kind === "named" ? input.submitter : undefined;
   const inserted = await db
     .insert(prayerRequest)
     .select(
@@ -27,6 +28,9 @@ export async function postPrayerRequest(
         .select({
           teamId: team.id,
           requesterMemberId: sql`${viewer.member.id}::uuid`.as("requester_member_id"),
+          forSubmitter: sql`${input.submitter !== undefined}::boolean`.as("for_submitter"),
+          submitterName: sql`${submitter?.name ?? null}::text`.as("submitter_name"),
+          submitterEmail: sql`${submitter?.email || null}::text`.as("submitter_email"),
           title: sql`${input.title}`.as("title"),
           details: sql`${input.details || null}::text`.as("details"),
         })

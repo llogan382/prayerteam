@@ -16,6 +16,7 @@ describe("posting a Prayer Request", () => {
       id: expect.any(String),
       teamId: team,
       requester: { kind: "member", id: church.members.ann.id, displayName: "Ann" },
+      submitter: null,
       isRequester: true,
       title: "Pray for our move",
       details: "We move on Friday.",

@@ -78,3 +78,4 @@ test("an Account with no Church sees the invitation screen", async ({ page, acco
   await page.goto(`/prayer-requests/${crypto.randomUUID()}`);
   await expect(page.getByTestId("no-church")).toBeVisible();
 });
+

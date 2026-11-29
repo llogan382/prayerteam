@@ -1,6 +1,6 @@
 // What the Prayer Request queries share: the visible rows, their mapping
 // to the API's PrayerRequest, the tab filters and the Team visibility check.
-import type { PrayerRequest, PrayerRequestState } from "@prayerteam/domain";
+import type { PrayerRequest, PrayerRequestState, PrayerRequestSubmitter } from "@prayerteam/domain";
 import { and, eq, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { account } from "../schema/auth.ts";
@@ -22,6 +22,9 @@ const columns = {
   teamId: prayerRequest.teamId,
   requesterMemberId: prayerRequest.requesterMemberId,
   requesterName: account.name,
+  forSubmitter: prayerRequest.forSubmitter,
+  submitterName: prayerRequest.submitterName,
+  submitterEmail: prayerRequest.submitterEmail,
   title: prayerRequest.title,
   details: prayerRequest.details,
   answeredAt: prayerRequest.answeredAt,
@@ -37,7 +40,15 @@ function stateOf(row: { answeredAt: Date | null; archivedAt: Date | null }): Pra
 
 type Row = Awaited<ReturnType<typeof visibleRequests>>[number];
 
+// A Submitter's email is for the Requester and Church Admins only (#51).
+function submitterOf(row: Row, seesEmail: boolean): PrayerRequestSubmitter | null {
+  if (!row.forSubmitter) return null;
+  if (row.submitterName === null) return { kind: "anonymous" };
+  return { kind: "named", name: row.submitterName, ...(seesEmail && row.submitterEmail !== null && { email: row.submitterEmail }) };
+}
+
 export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {
+  const isRequester = row.requesterMemberId === viewer.member.id;
   return {
     id: row.id,
     teamId: row.teamId,
@@ -45,7 +56,8 @@ export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {
       row.requesterMemberId && row.requesterName !== null
         ? { kind: "member", id: row.requesterMemberId, displayName: row.requesterName }
         : { kind: "former_member" },
-    isRequester: row.requesterMemberId === viewer.member.id,
+    submitter: submitterOf(row, isRequester || viewer.member.isChurchAdmin),
+    isRequester,
     title: row.title,
     details: row.details,
     state: stateOf(row),

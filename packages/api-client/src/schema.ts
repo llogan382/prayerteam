@@ -286,6 +286,15 @@ export interface paths {
                                     /** @enum {string} */
                                     kind: "former_member";
                                 };
+                                submitter: ({
+                                    /** @enum {string} */
+                                    kind: "named";
+                                    name: string;
+                                    email?: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "anonymous";
+                                }) | null;
                                 isRequester: boolean;
                                 title: string;
                                 details: string | null;
@@ -329,6 +338,15 @@ export interface paths {
                     "application/json": {
                         title: string;
                         details?: string;
+                        submitter?: {
+                            /** @enum {string} */
+                            kind: "named";
+                            name: string;
+                            email?: string;
+                        } | {
+                            /** @enum {string} */
+                            kind: "anonymous";
+                        };
                     };
                 };
             };
@@ -354,6 +372,15 @@ export interface paths {
                                 /** @enum {string} */
                                 kind: "former_member";
                             };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
                             isRequester: boolean;
                             title: string;
                             details: string | null;
@@ -480,6 +507,15 @@ export interface paths {
                                 /** @enum {string} */
                                 kind: "former_member";
                             };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
                             isRequester: boolean;
                             title: string;
                             details: string | null;
@@ -554,6 +590,15 @@ export interface paths {
                                 /** @enum {string} */
                                 kind: "former_member";
                             };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
                             isRequester: boolean;
                             title: string;
                             details: string | null;
@@ -613,6 +658,15 @@ export interface paths {
                                 /** @enum {string} */
                                 kind: "former_member";
                             };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
                             isRequester: boolean;
                             title: string;
                             details: string | null;
@@ -684,6 +738,15 @@ export interface paths {
                                 /** @enum {string} */
                                 kind: "former_member";
                             };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
                             isRequester: boolean;
                             title: string;
                             details: string | null;
@@ -743,6 +806,15 @@ export interface paths {
                                 /** @enum {string} */
                                 kind: "former_member";
                             };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
                             isRequester: boolean;
                             title: string;
                             details: string | null;

@@ -1,4 +1,4 @@
-import type { PrayerRequestAuthor, PrayerRequestState } from "@prayerteam/domain";
+import type { PrayerRequestAuthor, PrayerRequestState, PrayerRequestSubmitter } from "@prayerteam/domain";
 import { queryClient } from "./query-client";
 
 // Shared by the Team feed, detail and compose screens (#33).
@@ -11,6 +11,12 @@ export const tabLabels: Record<PrayerRequestState, string> = {
 
 export function authorName(author: PrayerRequestAuthor): string {
   return author.kind === "member" ? author.displayName : "Former member";
+}
+
+// Who the Requester posted it for, when not themselves (#51).
+export function forLine(submitter: PrayerRequestSubmitter | null): string {
+  if (!submitter) return "";
+  return ` · for ${submitter.kind === "named" ? submitter.name : "Anonymous"}`;
 }
 
 // "just now", "5m", "3h", "2d", then the date.

@@ -1,6 +1,6 @@
 # Prayer Team
 
-A place where members of a **Church** share **Prayer Requests** with their **Team** and pray for one another.
+A place where members of a **Church** gather **Prayer Requests**, including those people send in by email, and pray for them together with their **Team**.
 
 ## Language
 
@@ -17,7 +17,7 @@ A person who belongs to exactly one **Church** and to one or more of its **Teams
 _Avoid_: User, congregant
 
 **Church Admin**:
-A **Member** who manages their **Church**: creates **Teams**, assigns and removes **Members**, and removes **Prayer Requests** and **Comments**. Can see the **Prayer Requests** of every **Team** in the **Church**.
+A **Member** who manages their **Church**: creates **Teams**, assigns and removes **Members**, removes **Prayer Requests** and **Comments**, and shares each **Team**'s **Weekly Summary**. Can see the **Prayer Requests** of every **Team** in the **Church**.
 _Avoid_: Administrator, owner, leader
 
 **Platform Admin**:
@@ -37,8 +37,20 @@ A group within a **Church** whose members can see and pray for each other's **Pr
 _Avoid_: Group, circle
 
 **Prayer Request**:
-Something a **Member** asks their **Team** to pray for. Only **Members** of the **Team** it was posted in can see it. It can be marked **Answered** and later becomes **Archived**.
+Something a **Team** is asked to pray for, posted by its **Requester** either for themselves or for a **Submitter**. In the app, only **Members** of the **Team** it was posted in can see it, but it also goes out in that **Team**'s **Weekly Summary**. It can be marked **Answered** and later becomes **Archived**.
 _Avoid_: Prayer, post, request
+
+**Requester**:
+The **Member** who posted a **Prayer Request** and manages it: adds its **Updates**, marks it **Answered**, and archives it. This holds even when they posted it for a **Submitter**. If they leave, the **Church Admins** take over managing the **Prayer Requests** they posted for **Submitters**.
+_Avoid_: Author, poster, owner
+
+**Submitter**:
+A person who sends a prayer to the **Church** by email, which a **Member** then posts as a **Prayer Request** for them. A Submitter is not a **Member**. They may give a name and email address, or no name, which makes them anonymous.
+_Avoid_: Requester, sender, guest
+
+**Weekly Summary**:
+A **Team**'s **Prayer Requests** that were posted, given an **Update**, or marked **Answered** in the last seven days, each listed with its **Requester** and, when there is one, its **Submitter**. A **Church Admin** shares it with people who don't use the app. It leaves out **Comments**.
+_Avoid_: Digest, newsletter, report
 
 **Answered**:
 The state of a **Prayer Request** whose requester has marked it as answered.

@@ -1,7 +1,7 @@
 import type { PrayerRequest, PrayerRequestState } from "@prayerteam/domain";
 import { router } from "expo-router";
 import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text } from "react-native";
-import { authorName, timeAgo } from "../prayer";
+import { authorName, forLine, timeAgo } from "../prayer";
 import { Loading } from "../ui";
 import { FeedError } from "./feed-error";
 import { useFeedPages } from "./use-feed-pages";
@@ -48,7 +48,8 @@ function Card({ request }: { request: PrayerRequest }) {
       style={styles.card}
     >
       <Text style={styles.meta}>
-        {authorName(request.requester)} · {timeAgo(request.createdAt)}
+        {authorName(request.requester)}
+        {forLine(request.submitter)} · {timeAgo(request.createdAt)}
       </Text>
       <Text testID="prayer-request-card-title" style={styles.title}>
         {request.title}

@@ -12,6 +12,7 @@ export function TextField({
   value,
   onChangeText,
   multiline = false,
+  keyboard,
   placeholder,
   error,
 }: {
@@ -20,6 +21,9 @@ export function TextField({
   value: string;
   onChangeText: (value: string) => void;
   multiline?: boolean;
+  // Someone else's email address: the email keyboard, without autofill
+  // offering the viewer's own.
+  keyboard?: "email";
   placeholder?: string;
   error?: string | undefined;
 }) {
@@ -33,6 +37,7 @@ export function TextField({
         onChangeText={onChangeText}
         placeholder={placeholder}
         multiline={multiline}
+        {...(keyboard === "email" && { keyboardType: "email-address", autoCapitalize: "none", autoCorrect: false, autoComplete: "off" })}
         style={[styles.input, multiline && styles.multiline]}
       />
       {error ? (
