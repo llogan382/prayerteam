@@ -3,8 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { createApiClient, retryUnlessClientError } from "../src/index.ts";
 
 // The client through its interface, with the fetch it is given faked.
-function clientAnswering(answer: () => Response | Promise<Response>) {
+function clientAnswering(
+  answer: () => Response | Promise<Response>,
+  session?: { headers: () => Promise<Record<string, string>> },
+) {
   const onUpgradeRequired = vi.fn();
+  const onUnauthenticated = vi.fn();
   const requests: Request[] = [];
   const api = createApiClient({
     baseUrl: "http://api.test",
@@ -14,8 +18,10 @@ function clientAnswering(answer: () => Response | Promise<Response>) {
     },
     app: { version: "1.2.3", platform: "ios" },
     onUpgradeRequired,
+    onUnauthenticated,
+    ...(session && { sessionHeaders: session.headers }),
   });
-  return { api, onUpgradeRequired, requests };
+  return { api, onUpgradeRequired, onUnauthenticated, requests };
 }
 
 const problemJson = (body: Problem) =>
@@ -43,6 +49,28 @@ describe("API client", () => {
     const other = clientAnswering(() => problemJson(problem("unauthenticated")));
     await other.api.client.GET("/api/meta");
     expect(other.onUpgradeRequired).not.toHaveBeenCalled();
+  });
+
+  it("tells the app on unauthenticated, and only then", async () => {
+    const signedOut = clientAnswering(() => problemJson(problem("unauthenticated")));
+    await signedOut.api.client.GET("/api/me");
+    expect(signedOut.onUnauthenticated).toHaveBeenCalledOnce();
+
+    const other = clientAnswering(() => problemJson(problem("not_found")));
+    await other.api.client.GET("/api/me");
+    expect(other.onUnauthenticated).not.toHaveBeenCalled();
+  });
+
+  it("sends the session headers it is given, read afresh for each request", async () => {
+    let cookie = "better-auth.session_token=first";
+    const { api, requests } = clientAnswering(() => Response.json({}), { headers: async () => ({ cookie }) });
+    await api.client.GET("/api/me");
+    cookie = "better-auth.session_token=second";
+    await api.client.GET("/api/me");
+    expect(requests.map((request) => request.headers.get("cookie"))).toEqual([
+      "better-auth.session_token=first",
+      "better-auth.session_token=second",
+    ]);
   });
 
   it.each([

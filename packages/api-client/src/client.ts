@@ -22,6 +22,13 @@ export interface ApiClientOptions {
   app: { version: string; platform: AppPlatform };
   // Called on any 426 upgrade_required.
   onUpgradeRequired: () => void;
+  // Called on any 401 unauthenticated: the session has expired or was
+  // revoked, so the app signs out locally (#32).
+  onUnauthenticated: () => void;
+  // Headers that carry the session, read before every request. Native apps
+  // pass the stored session cookie (Better Auth's Expo plugin); the web
+  // leaves it out, since the browser sends its own cookie.
+  sessionHeaders?: () => Promise<Record<string, string>>;
 }
 
 // The response's Problem, or undefined if its body isn't one.
@@ -47,6 +54,21 @@ function appVersionCheck({ app, onUpgradeRequired }: ApiClientOptions): Middlewa
       if ((await problemIn(response))?.code === "upgrade_required") {
         onUpgradeRequired();
       }
+      return undefined;
+    },
+  };
+}
+
+// The one place the session is attached and a 401 unauthenticated is
+// noticed, whichever call got it.
+function session({ sessionHeaders, onUnauthenticated }: ApiClientOptions): Middleware {
+  return {
+    async onRequest({ request }) {
+      for (const [name, value] of Object.entries((await sessionHeaders?.()) ?? {})) request.headers.set(name, value);
+      return request;
+    },
+    async onResponse({ response }) {
+      if ((await problemIn(response))?.code === "unauthenticated") onUnauthenticated();
       return undefined;
     },
   };
@@ -87,7 +109,7 @@ const errorsAsProblems: Middleware = {
 // from the server's committed openapi.json.
 export function createApiClient(options: ApiClientOptions) {
   const client = createFetchClient<paths>({ baseUrl: options.baseUrl, fetch: options.fetch });
-  client.use(appVersionCheck(options), errorsAsProblems);
+  client.use(appVersionCheck(options), session(options), errorsAsProblems);
   return { client, query: createQueryHooks(client) };
 }
 

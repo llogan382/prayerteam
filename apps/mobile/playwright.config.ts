@@ -28,6 +28,8 @@ export default defineConfig({
         LOG_LEVEL: "warn",
         MIN_VERSION_IOS: "99.0.0",
         MIN_VERSION_ANDROID: "99.0.0",
+        // The web origin the app is served on, which Better Auth trusts.
+        AUTH_BASE_URL: `http://localhost:${port}`,
       },
       url: `http://127.0.0.1:${apiPort}/api/health`,
       reuseExistingServer: !process.env.CI,
