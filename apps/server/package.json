@@ -23,6 +23,7 @@
     "fastify": "catalog:",
     "fastify-type-provider-zod": "catalog:",
     "nodemailer": "catalog:",
+    "pg-boss": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

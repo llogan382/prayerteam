@@ -58,6 +58,8 @@ catalog:
   drizzle-orm: 1.0.0-rc.6
   drizzle-kit: 1.0.0-rc.6
   pg: 8.23.1
+  # Background jobs in the API process, queued in the same Postgres (ADR 0005, #34)
+  pg-boss: 12.38.2
   "@types/pg": 8.23.1
   # Infrastructure (infra workspace, ADR 0005)
   aws-cdk-lib: 2.278.0

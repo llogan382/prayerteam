@@ -2,6 +2,7 @@
 // app and listens. Nothing else listens; tests use buildApp directly.
 import { createDatabase, localDatabaseUrl } from "@prayerteam/db";
 import { MinimumVersions } from "@prayerteam/domain";
+import { systemClock } from "pg-boss";
 import { buildApp } from "./app.ts";
 import { type EmailSender, sesEmailSender, smtpEmailSender } from "./email.ts";
 
@@ -29,7 +30,8 @@ function setting(name: string, developmentDefault: string): string {
   return developmentDefault;
 }
 
-const database = createDatabase({ connectionString: setting("DATABASE_URL", localDatabaseUrl("prayerteam")) });
+const databaseUrl = setting("DATABASE_URL", localDatabaseUrl("prayerteam"));
+const database = createDatabase({ connectionString: databaseUrl });
 const baseUrl = setting("AUTH_BASE_URL", "http://localhost:8081");
 
 // The proxies in front of the server: 2 in production (deploy/README.md).
@@ -56,6 +58,9 @@ const app = await buildApp({
   trustProxy: proxyHops(),
   minimumVersions: () => minimumVersions,
   database: database.db,
+  clock: systemClock,
+  // Jobs run in this process, locally too (ADR 0005).
+  jobRunner: { connectionString: databaseUrl },
   auth: {
     secret: setting("AUTH_SECRET", "development-only-secret-not-for-production"),
     baseUrl,
