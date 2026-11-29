@@ -18,7 +18,7 @@ Run from the repository root.
 | `pnpm typecheck` | Type-check every package that has a `typecheck` script. |
 | `pnpm test` | Unit and integration tests: the API through `inject()` and `packages/db`, both against real Postgres (start it with `docker compose up -d`), and the CDK assertions. |
 | `pnpm export:web` | Build the static web app into `apps/mobile/dist`. |
-| `pnpm test:e2e` | Build the web app, start the API and a CloudFront-like static server, and run Playwright in Chromium and WebKit. |
+| `pnpm test:e2e` | Build the web app, start the API on a freshly migrated `prayerteam_e2e` database and a CloudFront-like static server, and run Playwright in Chromium and WebKit. Needs the Compose Postgres and Mailpit running; the password reset tests read their email from Mailpit. |
 | `pnpm run ci` | Everything CI runs: `typecheck`, `test`, `db:check` (`drizzle-kit check`), `synth:check` (CDK synth with no AWS access) and `test:e2e`. |
 
 `lint`, `format` and `format:check` arrive with #29.

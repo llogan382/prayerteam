@@ -76,7 +76,7 @@ Today the repo has **one real finding** under this config: `expo-system-ui` is m
 
 **Platform extensions** [source, [file types](https://fallow.tools/docs/guides/file-types/#react-native-platform-files)]: with the `react-native` or `expo` plugin active, an import of `./Button` makes `Button.tsx`, `.ios`, `.android`, `.native` and `.web` all reachable. "The `expo-router` plugin does not turn on platform files. An Expo Router app gets them through its `react-native` dependency." `apps/mobile` lists `react-native` [repo], and on the scratch copy `src/button.web.tsx` was not reported once `./button` was imported [run]. Resolution also adds the `react-native` and `browser` export conditions when the React Native or Expo plugin is active ([`resolve.conditions`](https://fallow.tools/docs/reference/config-files/#resolve-conditions)) [source].
 
-**Other mobile files** [run]: `metro.config.js` is a `react-native` entry point, and `api-proxy.js` is reached from it and from `e2e/serve.mts`. `playwright.config.ts`, `e2e/*.spec.ts` and `e2e/serve.mts` are Playwright entry points. The Playwright `webServer` command `node ../server/src/main.ts` is also read as an entry. `public/index.html` is not reported. Expo copies `public/` into `dist` on export ([publishing websites](https://docs.expo.dev/guides/publishing-websites/)) [source], and `dist/**` is a built-in ignore ([`ignorePatterns`](https://fallow.tools/docs/reference/config-files/#ignorepatterns)) [source].
+**Other mobile files** [run]: `metro.config.js` is a `react-native` entry point, and `api-proxy.js` is reached from it and from `e2e/serve.mts`. `playwright.config.mts`, `e2e/*.spec.ts` and `e2e/serve.mts` are Playwright entry points. The Playwright `webServer` command `node ../server/src/main.ts` is also read as an entry. `public/index.html` is not reported. Expo copies `public/` into `dist` on export ([publishing websites](https://docs.expo.dev/guides/publishing-websites/)) [source], and `dist/**` is a built-in ignore ([`ignorePatterns`](https://fallow.tools/docs/reference/config-files/#ignorepatterns)) [source].
 
 ### 3.2 The one real finding: `expo-system-ui`
 
@@ -119,6 +119,7 @@ With no `boundaries` key, the detector does not run, and Fallow says so in `work
 | `api-client` | `domain` | ADR 0002: generated client plus shared schemas. |
 | `server` | `domain`, `db` | ADR 0002/0004. |
 | `mobile` | `domain`, `api-client` | ADR 0001/0002: the app talks to the API over HTTP only, never to `db` or `server` code. |
+| `mobile-e2e` (`apps/mobile/e2e/**`, `playwright.config.mts`) | `mobile`, `domain`, `db`, `server` | The Playwright harness, not the app: it prepares its own database (`@prayerteam/db/testing`) and creates each test's Account through the Accounts module, as `apps/server/test` does (#32). Listed before `mobile`, so its files match it first. |
 | `infra` | nothing | ADR 0005: CDK reads deploy files from disk, it doesn't import app code. |
 
 - `publicFiles` limits other zones to `src/index.ts` (plus `db`'s `src/testing.ts`), matching each package's `exports` [repo]. That catches a deep import that would bypass the package entry [source: "An import from another zone into a file that is not public is a finding with `reason: "internal_file"`"].

@@ -15,10 +15,6 @@
   // Type-level contract test, run only by `tsc` (typecheck).
   "supportEntry": ["packages/api-client/test/**/*.ts"],
 
-  // Never imported, but needed: the mobile Playwright config starts
-  // ../server/src/main.ts, so pnpm must install the server's dependencies.
-  "ignoreDependencies": ["@prayerteam/server"],
-
   // A props interface used by an exported construct in the same file stays
   // exported (CDK idiom; un-exporting it would leak a private type).
   "ignoreExportsUsedInFile": { "type": true, "interface": true },
@@ -47,6 +43,11 @@
       { "name": "db", "root": "packages/db", "patterns": ["**"], "publicFiles": ["src/index.ts", "src/testing.ts"] },
       { "name": "api-client", "root": "packages/api-client", "patterns": ["**"], "publicFiles": ["src/index.ts"] },
       { "name": "server", "root": "apps/server", "patterns": ["**"] },
+      // The Playwright harness, not the app: it prepares the e2e database
+      // and creates each test's Account through the Accounts module, as the
+      // server's own tests do. Listed before `mobile`, whose files it would
+      // otherwise match.
+      { "name": "mobile-e2e", "root": "apps/mobile", "patterns": ["e2e/**", "playwright.config.mts"] },
       { "name": "mobile", "root": "apps/mobile", "patterns": ["**"] },
       { "name": "infra", "root": "infra", "patterns": ["**"] }
     ],
@@ -56,6 +57,7 @@
       { "from": "api-client", "allow": ["domain"] },
       { "from": "server", "allow": ["domain", "db"] },
       { "from": "mobile", "allow": ["domain", "api-client"] },
+      { "from": "mobile-e2e", "allow": ["mobile", "domain", "db", "server"] },
       { "from": "infra", "allow": [] }
     ],
     // A new workspace must get a zone.

@@ -31,6 +31,13 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
+      # Catches the API's email in the Playwright tests, which read reset
+      # links from its HTTP API (apps/mobile/e2e). Same image as compose.yaml.
+      mailpit:
+        image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_ADMIN_URL: postgres://prayerteam:prayerteam@localhost:5432/postgres
     steps:
