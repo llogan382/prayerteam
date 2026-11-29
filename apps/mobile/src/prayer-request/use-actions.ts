@@ -47,7 +47,7 @@ function requesterActions(request: PrayerRequest, m: ReturnType<typeof useMutati
   ];
 }
 
-// The "⋯" menu: the requester's Answered and Archive actions, or Block for
+// The "⋯" menu: Answered and Archive for whoever manages it, or Block for
 // anyone else's request. Each action refreshes every screen afterwards; a
 // refusal (such as prayer_request_archived) is shown on the detail.
 export function useActions(request: PrayerRequest, closeMenu: () => void) {
@@ -89,7 +89,7 @@ export function useActions(request: PrayerRequest, closeMenu: () => void) {
   }
 
   let actions: Action[] = [];
-  if (request.isRequester) actions = requesterActions(request, mutations, action);
+  if (request.canManage) actions = requesterActions(request, mutations, action);
   else if (request.requester.kind === "member") actions = [blockAction(request.requester.id, request.requester.displayName)];
   return { actions, problem };
 }

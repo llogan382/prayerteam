@@ -26,13 +26,13 @@ function useThreadPages(id: string) {
 }
 
 // Updates and Comments (#57): the thread, then a composer for Members of
-// the Team and the requester, or a note while the request is Archived. The
-// requester's Updates are open to them even outside the Team, as their
+// the Team and whoever manages it (canManage), or a note while the request
+// is Archived. Updates are open to them even outside the Team, as their
 // other actions are (#33).
 export function Thread({ request }: { request: PrayerRequest }) {
   const canWrite = useCanWrite(request);
   const kinds = [
-    ...(request.isRequester && request.state !== "archived" ? (["update"] as const) : []),
+    ...(request.canManage && request.state !== "archived" ? (["update"] as const) : []),
     ...(canWrite ? (["comment"] as const) : []),
   ];
   return (

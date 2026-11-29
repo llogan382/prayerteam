@@ -1,6 +1,7 @@
 // Writing Updates through the viewer (ADR 0004, #57): the requester's news
-// on their own Prayer Request. Like the requester's other actions (#33),
-// anyone else gets not_found, whether the request exists or not.
+// on their own Prayer Request, or a Church Admin's once it has passed to
+// them (#23). Like the requester's other actions (#33), anyone else gets
+// not_found, whether the request exists or not.
 import type { ThreadEntry } from "@prayerteam/domain";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Database } from "../database.ts";
@@ -11,9 +12,10 @@ import type { MemberViewer } from "../viewer.ts";
 import { refused, type Written } from "./outcome.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
 import { threadRequests, toEntry, visibleUpdates } from "./thread-rows.ts";
-import { teamVisibleTo } from "./visibility.ts";
+import { managedBy, teamVisibleTo } from "./visibility.ts";
 
-// Post Update: the insert runs only on the viewer's own request, in a Team
+// Post Update: the insert runs only on a request the viewer manages (their
+// own, or a Former member's for a Submitter if a Church Admin), in a Team
 // they can see, while it isn't Archived, checked in the same statement.
 export async function postUpdate(
   db: Database,
@@ -35,7 +37,7 @@ export async function postUpdate(
         .where(
           and(
             eq(prayerRequest.id, prayerRequestId),
-            eq(prayerRequest.requesterMemberId, viewer.member.id),
+            managedBy(viewer),
             teamVisibleTo(viewer),
             isNull(prayerRequest.archivedAt),
           ),
@@ -48,7 +50,7 @@ export async function postUpdate(
   }
   // Zero rows: only the requester learns that their request is Archived.
   const current = await getPrayerRequest(db, viewer, prayerRequestId);
-  return refused(current?.isRequester && current.state === "archived" ? "prayer_request_archived" : "not_found");
+  return refused(current?.canManage && current.state === "archived" ? "prayer_request_archived" : "not_found");
 }
 
 // Delete Update: only its author, on a request they can still see that
