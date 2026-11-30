@@ -28,6 +28,8 @@ import { z } from "zod";
 // - cannot_remove_church_admin: a Church Admin may remove only Members who
 //   aren't Church Admins, from the Church or a Team; the Platform Admin
 //   removes the role (#36).
+// - incorrect_password: deleting your Account with the wrong password;
+//   nothing changes.
 // - cannot_remove_from_last_team: a Member belongs to one or more Teams;
 //   remove them from the Church instead.
 // Joining a Church (#43); the accept page branches on these:
@@ -61,6 +63,7 @@ export const problemStatuses = {
   not_church_admin: [403],
   cannot_remove_church_admin: [403],
   cannot_remove_from_last_team: [409],
+  incorrect_password: [403],
   already_a_member: [409],
   already_in_another_church: [409],
   rejoin_barred: [403],

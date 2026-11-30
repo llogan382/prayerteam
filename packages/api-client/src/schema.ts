@@ -1822,6 +1822,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password: string;
+                        /** @default false */
+                        deleteContent?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/church/email-invites": {
         parameters: {
             query?: never;
@@ -2291,7 +2346,7 @@ export interface components {
             title: string;
             status: number;
             /** @enum {string} */
-            code: "validation_failed" | "invalid_cursor" | "invalid_app_version" | "upgrade_required" | "not_found" | "internal_error" | "unauthenticated" | "not_a_member" | "not_team_member" | "prayer_request_archived" | "cannot_block" | "cannot_pray_own_request" | "not_church_admin" | "cannot_remove_church_admin" | "cannot_remove_from_last_team" | "already_a_member" | "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join" | "invite_already_pending" | "invite_limit_reached" | "invite_expired" | "invite_used" | "invite_cancelled" | "invite_superseded" | "invite_not_found" | "invite_for_another_account" | "account_exists_sign_in" | "terms_not_accepted" | "rate_limited";
+            code: "validation_failed" | "invalid_cursor" | "invalid_app_version" | "upgrade_required" | "not_found" | "internal_error" | "unauthenticated" | "not_a_member" | "not_team_member" | "prayer_request_archived" | "cannot_block" | "cannot_pray_own_request" | "not_church_admin" | "cannot_remove_church_admin" | "cannot_remove_from_last_team" | "incorrect_password" | "already_a_member" | "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join" | "invite_already_pending" | "invite_limit_reached" | "invite_expired" | "invite_used" | "invite_cancelled" | "invite_superseded" | "invite_not_found" | "invite_for_another_account" | "account_exists_sign_in" | "terms_not_accepted" | "rate_limited";
             detail?: string;
             errors?: {
                 path: string;

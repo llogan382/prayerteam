@@ -26,6 +26,9 @@ export default function Settings() {
       <AdminLinks />
       <BlockedMembers />
       <LeaveChurch />
+      <TextLink testID="settings-delete-account" href="/delete-account">
+        Delete Account
+      </TextLink>
       {failed ? (
         <Notice testID="settings-sign-out-error" tone="error">
           Couldn't sign out. Check your connection and try again.
