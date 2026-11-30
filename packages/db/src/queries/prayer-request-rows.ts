@@ -24,6 +24,7 @@ const columns = (viewer: MemberViewer) => ({
   teamId: prayerRequest.teamId,
   requesterMemberId: prayerRequest.requesterMemberId,
   requesterName: account.name,
+  requesterDeparted: sql<boolean>`${account.id} is null`,
   forSubmitter: prayerRequest.forSubmitter,
   submitterName: prayerRequest.submitterName,
   submitterEmail: prayerRequest.submitterEmail,
@@ -62,6 +63,8 @@ export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {
         : { kind: "former_member" },
     submitter: submitterOf(row, isRequester || viewer.member.isChurchAdmin),
     isRequester,
+    // As managedBy (visibility.ts): the row is visible, so not Blocked.
+    canManage: isRequester || (viewer.member.isChurchAdmin && row.forSubmitter && row.requesterDeparted),
     title: row.title,
     details: row.details,
     state: stateOf(row),

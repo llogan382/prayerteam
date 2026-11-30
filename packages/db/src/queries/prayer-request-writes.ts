@@ -10,7 +10,7 @@ import type { MemberViewer } from "../viewer.ts";
 import { refused, type Written } from "./outcome.ts";
 import { teamIsVisible } from "./prayer-request-rows.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
-import { teamVisibleTo } from "./visibility.ts";
+import { managedBy, teamVisibleTo } from "./visibility.ts";
 
 // Post Prayer Request: the insert happens only if the viewer is a Member of
 // the Team, checked in the same statement.
@@ -61,8 +61,9 @@ const changes: Record<RequesterChange, { set: PgUpdateSetSource<typeof prayerReq
   unarchive: { set: { archivedAt: null } },
 };
 
-// Mark / un-mark Answered, Archive / un-archive (#33): only the requester,
-// only in a Team they can see, and only while not Archived, apart from
+// Mark / un-mark Answered, Archive / un-archive (#33): only whoever manages
+// it (the requester, or a Church Admin for a Former member's request for a
+// Submitter, #23), only in a Team they can see, and only while not Archived, apart from
 // un-archive. Each is idempotent, except that Archive on an Archived
 // request is refused like every other change to it.
 export async function changePrayerRequest(
@@ -79,7 +80,7 @@ export async function changePrayerRequest(
     .where(
       and(
         eq(prayerRequest.id, id),
-        eq(prayerRequest.requesterMemberId, viewer.member.id),
+        managedBy(viewer),
         inArray(prayerRequest.teamId, visibleTeams),
         where,
       ),
@@ -89,5 +90,5 @@ export async function changePrayerRequest(
   if (updated.length > 0) return { ok: true, value: current! };
   // Zero rows: the viewer's own request that is Archived, or anything else,
   // which is not_found whether it exists or not.
-  return refused(current?.isRequester && current.state === "archived" ? "prayer_request_archived" : "not_found");
+  return refused(current?.canManage && current.state === "archived" ? "prayer_request_archived" : "not_found");
 }

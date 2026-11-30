@@ -296,6 +296,7 @@ export interface paths {
                                     kind: "anonymous";
                                 }) | null;
                                 isRequester: boolean;
+                                canManage: boolean;
                                 title: string;
                                 details: string | null;
                                 /** @enum {string} */
@@ -393,6 +394,7 @@ export interface paths {
                                 kind: "anonymous";
                             }) | null;
                             isRequester: boolean;
+                            canManage: boolean;
                             title: string;
                             details: string | null;
                             /** @enum {string} */
@@ -539,6 +541,7 @@ export interface paths {
                                 kind: "anonymous";
                             }) | null;
                             isRequester: boolean;
+                            canManage: boolean;
                             title: string;
                             details: string | null;
                             /** @enum {string} */
@@ -633,6 +636,7 @@ export interface paths {
                                 kind: "anonymous";
                             }) | null;
                             isRequester: boolean;
+                            canManage: boolean;
                             title: string;
                             details: string | null;
                             /** @enum {string} */
@@ -712,6 +716,7 @@ export interface paths {
                                 kind: "anonymous";
                             }) | null;
                             isRequester: boolean;
+                            canManage: boolean;
                             title: string;
                             details: string | null;
                             /** @enum {string} */
@@ -803,6 +808,7 @@ export interface paths {
                                 kind: "anonymous";
                             }) | null;
                             isRequester: boolean;
+                            canManage: boolean;
                             title: string;
                             details: string | null;
                             /** @enum {string} */
@@ -882,6 +888,7 @@ export interface paths {
                                 kind: "anonymous";
                             }) | null;
                             isRequester: boolean;
+                            canManage: boolean;
                             title: string;
                             details: string | null;
                             /** @enum {string} */

@@ -1,7 +1,7 @@
 // The visibility rules every viewer-scoped query builds on (ADR 0004).
 import { and, eq, inArray, isNull, notInArray, or, type SQL, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { team, teamMembership } from "../schema/church.ts";
+import { member, team, teamMembership } from "../schema/church.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
 
@@ -18,6 +18,17 @@ export function teamVisibleTo(viewer: MemberViewer): SQL {
 export function notBlockedBy(viewer: MemberViewer, author: AnyPgColumn): SQL {
   const blocked = viewer.member.blockedMemberIds;
   return blocked.length === 0 ? sql`true` : or(isNull(author), notInArray(author, [...blocked]))!;
+}
+
+// The Prayer Requests the viewer manages (ADR 0006, #23): their own, and
+// for a Church Admin, ones posted for a Submitter by a Former member (a
+// requester with no Account) they haven't Blocked. Needs teamVisibleTo
+// beside it, which keeps a Church Admin to their own Church.
+export function managedBy(viewer: MemberViewer): SQL {
+  const own = eq(prayerRequest.requesterMemberId, viewer.member.id);
+  if (!viewer.member.isChurchAdmin) return own;
+  const fromFormerMember = sql`not exists (select 1 from ${member} where ${member.id} = ${prayerRequest.requesterMemberId} and ${member.accountId} is not null)`;
+  return or(own, and(eq(prayerRequest.forSubmitter, true), fromFormerMember, notBlockedBy(viewer, prayerRequest.requesterMemberId)))!;
 }
 
 // A Prayer Request a Member of its Team may write on (#57): one the viewer

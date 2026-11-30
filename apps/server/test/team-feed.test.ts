@@ -68,6 +68,7 @@ describe("the Team feed", () => {
     expect((await church.as.ann.get(`/api/prayer-requests/${id}`)).json()).toMatchObject({
       requester: { kind: "former_member" },
       isRequester: false,
+      canManage: false,
     });
   });
 });
