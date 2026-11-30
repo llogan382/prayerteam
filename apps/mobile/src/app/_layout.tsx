@@ -18,7 +18,9 @@ export default function RootLayout() {
 // until the session is known, so a signed-out screen never flashes a
 // signed-in one. The reset and invite pages are open to both, since their
 // links are opened from an email, and so are the terms they link to, and
-// Delete Account, the public deletion page (#23). This is UX only: the API enforces every rule.
+// Delete Account, the public deletion page (#23). The not-found screen
+// (+not-found, #28) needs no entry: Expo Router serves it outside both
+// guards. This is UX only: the API enforces every rule.
 function Routes() {
   const session = useSessionState();
   if (session === "loading") return <Loading testID="session-loading" />;

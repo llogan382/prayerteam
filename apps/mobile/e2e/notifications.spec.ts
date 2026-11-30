@@ -56,9 +56,17 @@ test("the settings screen turns push off by switch and by Team", async ({ page, 
   const youth = page.getByRole("switch", { name: "Youth" });
   await expect(followed).toBeChecked();
   await expect(youth).toBeChecked();
+  // Both flips land in one saved state, so wait for it before reloading.
+  const savedBoth = page.waitForResponse((response) => {
+    const request = response.request();
+    if (request.method() !== "PUT" || !response.url().endsWith("/api/me/notification-settings")) return false;
+    const body = request.postDataJSON() as { push: { followedActivity: boolean }; mutedTeamIds: string[] };
+    return !body.push.followedActivity && body.mutedTeamIds.length === 1;
+  });
   await followed.click();
   await youth.click();
   await expect(followed).not.toBeChecked();
+  await savedBoth;
   await page.reload();
   await expect(page.getByRole("switch", { name: "Activity on requests I follow" })).not.toBeChecked();
   await expect(page.getByRole("switch", { name: "Youth" })).not.toBeChecked();
