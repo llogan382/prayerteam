@@ -25,6 +25,7 @@ describe("OpenAPI document", () => {
       "/api/email-invites/by-token/{token}/accept-new",
       "/api/health",
       "/api/me",
+      "/api/me/deletion",
       "/api/meta",
       "/api/placeholder-items",
       "/api/prayer-requests/{id}",

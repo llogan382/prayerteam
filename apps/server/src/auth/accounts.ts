@@ -38,11 +38,14 @@ export interface Accounts {
   // /api/auth/sign-in/email does: the session cookie is set (#43).
   signIn(request: FastifyRequest, reply: FastifyReply, credentials: { email: string; password: string }): Promise<void>;
   // Revoke all sessions for an Account (#32): every device is signed out,
-  // and the very next request from any of them gets 401. Account deletion
-  // calls it (#23); Member removal deletes the rows in its own transaction
+  // and the very next request from any of them gets 401. Member removal
+  // and Account deletion (#23) delete the rows in their own transactions
   // (packages/db), and password reset and change revoke sessions inside
   // Better Auth (ADR 0003).
   revokeAllSessions(accountId: string): Promise<void>;
+  // Whether `password` is the Account's own, for steps that ask for it
+  // again, such as deleting the Account (#23).
+  verifyPassword(accountId: string, password: string): Promise<boolean>;
   // Adds, on `api` (the /api scope), Better Auth's endpoints under
   // /api/auth/* and the onRequest hook that authenticates every non-public
   // route and sets request.account. Hooks run in the order they are added,
@@ -64,6 +67,12 @@ export function createAccounts(db: Database, config: AuthConfig): Accounts {
     async revokeAllSessions(accountId) {
       const context = await auth.$context;
       await context.internalAdapter.deleteUserSessions(accountId);
+    },
+    async verifyPassword(accountId, password) {
+      const context = await auth.$context;
+      const credentials = await context.internalAdapter.findAccounts(accountId);
+      const hash = credentials.find((credential) => credential.providerId === "credential")?.password;
+      return hash ? context.password.verify({ hash, password }) : false;
     },
     mount(api) {
       api.addHook("onRequest", requireSession(auth));

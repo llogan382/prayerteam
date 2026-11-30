@@ -19,6 +19,7 @@ export type { Refused, Written } from "./queries/outcome.ts";
 export { weeklySummary, type WeeklySummary, type WeeklySummaryEntry } from "./queries/weekly-summary.ts";
 export { blockMember, listBlocks, unblockMember } from "./queries/blocks.ts";
 export { leaveChurch } from "./queries/member-exit.ts";
+export { deleteAccount } from "./queries/account-deletion.ts";
 export { listChurchMembers, removeFromChurch, type RemoveRefusal } from "./queries/church-members.ts";
 export { liftRejoinBar, listRejoinBars } from "./queries/rejoin-bars.ts";
 export { removeFromTeam, type TeamRemovalRefusal } from "./queries/team-removal.ts";
