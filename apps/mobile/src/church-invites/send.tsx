@@ -7,6 +7,7 @@ import { Button, Notice } from "../ui";
 
 const sendMessages: Record<string, string> = {
   already_a_member: "That person is already a Member of your Church.",
+  rejoin_barred: "That address was removed from your Church. Lift the bar under Members to invite them again.",
   invite_already_pending: "That address already has a pending invite. Resend it from the list below.",
   invite_limit_reached: "You've sent as many invites as you can today. Try again tomorrow.",
   validation_failed: "Enter a valid email address.",

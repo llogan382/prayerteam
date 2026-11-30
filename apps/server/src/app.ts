@@ -7,6 +7,7 @@ import { type Accounts, createAccounts } from "./auth/accounts.ts";
 import type { AppConfig } from "./config.ts";
 import { type JobRunner, startJobRunner, stoppedJobRunner } from "./jobs/runner.ts";
 import { blockRoutes } from "./blocks.ts";
+import { churchMemberRoutes } from "./church-members.ts";
 import { churchMembershipRoutes } from "./church-membership.ts";
 import { emailInvites } from "./email-invites/index.ts";
 import { redactingLogger } from "./logging.ts";
@@ -83,7 +84,7 @@ export async function buildApp(config: AppConfig) {
 
       await api.register(coreRoutes(config.database, config.minimumVersions));
       // The Team data routes, which need only the database.
-      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, updateRoutes, blockRoutes, churchMembershipRoutes]) await api.register(routes(config.database));
+      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, updateRoutes, blockRoutes, churchMembershipRoutes, churchMemberRoutes]) await api.register(routes(config.database));
       await api.register(weeklySummaryRoutes(config.database, config.clock));
       await api.register(invites.routes);
 

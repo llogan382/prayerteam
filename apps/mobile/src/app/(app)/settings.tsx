@@ -23,7 +23,7 @@ export default function Settings() {
       <TextLink testID="settings-change-password" href="/change-password">
         Change password
       </TextLink>
-      <InvitesLink />
+      <AdminLinks />
       <BlockedMembers />
       <LeaveChurch />
       {failed ? (
@@ -40,13 +40,18 @@ export default function Settings() {
   );
 }
 
-// Church Admins invite people by email (#43).
-function InvitesLink() {
+// Church Admins invite people by email (#43) and manage Members (#23).
+function AdminLinks() {
   const me = api.query.useQuery("get", "/api/me");
   if (!me.data?.member?.isChurchAdmin) return null;
   return (
-    <TextLink testID="settings-invites" href="/invites">
-      Invite by email
-    </TextLink>
+    <>
+      <TextLink testID="settings-invites" href="/invites">
+        Invite by email
+      </TextLink>
+      <TextLink testID="settings-members" href="/members">
+        Members
+      </TextLink>
+    </>
   );
 }

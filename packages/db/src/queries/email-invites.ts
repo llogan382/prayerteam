@@ -12,12 +12,13 @@ import { emailInvite, emailInviteSend } from "../schema/email-invite.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { asChurchAdmin, overDailyLimit, type SendLimits } from "./email-invite-rows.ts";
 import { refused, type Written } from "./outcome.ts";
+import { isBarred } from "./rejoin-bars.ts";
 
-export type SendRefusal = "already_a_member" | "invite_already_pending" | "invite_limit_reached";
+export type SendRefusal = "already_a_member" | "rejoin_barred" | "invite_already_pending" | "invite_limit_reached";
 
-// Send: refused only for a Member of this Church, an address already
-// invited, or the daily limit, so the answer says nothing about Accounts or
-// other Churches. #23 adds the rejoin-bar refusal here.
+// Send: refused only for a Member of this Church, a barred address (#23),
+// an address already invited, or the daily limit, so the answer says
+// nothing about Accounts or other Churches.
 export async function sendEmailInvite(
   tx: Transaction,
   viewer: MemberViewer,
@@ -32,6 +33,7 @@ export async function sendEmailInvite(
     .innerJoin(account, eq(account.id, member.accountId))
     .where(and(eq(member.churchId, viewer.member.churchId), eq(account.email, email)));
   if (existing) return refused("already_a_member");
+  if (await isBarred(tx, viewer.member.churchId, email)) return refused("rejoin_barred");
   if (await overDailyLimit(tx, viewer, limits)) return refused("invite_limit_reached");
 
   const expiresAt = emailInviteExpiry(now);

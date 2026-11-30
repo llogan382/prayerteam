@@ -1,0 +1,287 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "59e9801c-d36e-45bc-b9a7-4449b39b5c84",
+  "prevIds": [
+    "da61637c-7f08-4b79-8d6a-e0b515e36c62"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "rejoin_bar"
+      ],
+      "writes": [
+        "s|tbl|public.rejoin_bar",
+        "n|tbl|public.rejoin_bar",
+        "e|tbl|public.rejoin_bar",
+        "n|rel|public.rejoin_bar",
+        "n|type|public.rejoin_bar",
+        "n|rel|public.rejoin_bar_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "rejoin_bar",
+        "rejoin_bar_church_email"
+      ],
+      "writes": [
+        "s|idx|public.rejoin_bar_church_email",
+        "n|idx|public.rejoin_bar_church_email",
+        "e|idx|public.rejoin_bar_church_email",
+        "n|rel|public.rejoin_bar_church_email"
+      ],
+      "reads": [
+        "n|tbl|public.rejoin_bar",
+        "n|sch|public",
+        "n|col|public.rejoin_bar.church_id",
+        "n|col|public.rejoin_bar.email"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rejoin_bar"
+      ],
+      "writes": [
+        "s|fk|public.rejoin_bar.rejoin_bar_church_id_church_id_fkey",
+        "n|fk|public.rejoin_bar.rejoin_bar_church_id_church_id_fkey",
+        "e|fk|public.rejoin_bar.rejoin_bar_church_id_church_id_fkey",
+        "n|con|public.rejoin_bar.rejoin_bar_church_id_church_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rejoin_bar",
+        "n|sch|public",
+        "n|tbl|public.church",
+        "n|sch|public",
+        "n|col|public.rejoin_bar.church_id",
+        "n|col|public.church.id",
+        "e|uniqueness|public.church.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rejoin_bar"
+      ],
+      "writes": [
+        "s|fk|public.rejoin_bar.rejoin_bar_removed_by_member_id_member_id_fkey",
+        "n|fk|public.rejoin_bar.rejoin_bar_removed_by_member_id_member_id_fkey",
+        "e|fk|public.rejoin_bar.rejoin_bar_removed_by_member_id_member_id_fkey",
+        "n|con|public.rejoin_bar.rejoin_bar_removed_by_member_id_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.rejoin_bar",
+        "n|sch|public",
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.rejoin_bar.removed_by_member_id",
+        "n|col|public.member.id",
+        "e|uniqueness|public.member.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "rejoin_bar",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "church_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "email",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "removed_by_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "removed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "rejoin_bar_church_email",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "church_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "email",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "rejoin_bar_church_id_church_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "church_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "church",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "rejoin_bar_removed_by_member_id_member_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "removed_by_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rejoin_bar",
+        "name": "rejoin_bar_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

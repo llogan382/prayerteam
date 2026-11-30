@@ -24,6 +24,10 @@ _Avoid_: Deleted user, anonymous, ex-member
 A **Member** who manages their **Church**: creates **Teams**, assigns and removes **Members**, removes **Prayer Requests** and **Comments**, and shares each **Team**'s **Weekly Summary**. Can see the **Prayer Requests** of every **Team** in the **Church**.
 _Avoid_: Administrator, owner, leader
 
+**Rejoin bar**:
+What a **Church Admin**'s removal of a **Member** leaves behind: their email address, kept out of that **Church** until a **Church Admin** lifts it. While it stands, the address can't be sent an **Email Invite** or join the **Church**. Lifting it restores nothing; they rejoin as a new **Member**. Leaving the **Church** by choice leaves no bar.
+_Avoid_: Ban, blocklist
+
 **Platform Admin**:
 The operator of the service, who creates **Churches**, appoints and replaces their **Church Admins**, and handles **Reports** that reach them. A Platform Admin is an **Account** that is not a **Member** of any **Church**, and sees a **Church**'s content only through **Reports**.
 _Avoid_: Superuser, administrator

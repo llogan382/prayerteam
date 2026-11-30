@@ -14,7 +14,7 @@ import type { MemberViewer } from "../viewer.ts";
 
 // Every step at the transaction's own now(), so each Archived request's
 // time is the departure time (ADR 0008's clock starts there).
-async function departChurch(tx: Transaction, memberId: string) {
+export async function departChurch(tx: Transaction, memberId: string) {
   // Archived, including ones that already were: the clock restarts. A
   // request for a Submitter stays active for the Church Admins (ADR 0006).
   await tx

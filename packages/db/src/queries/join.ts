@@ -2,8 +2,10 @@
 // Invite now and Invite Link later. Runs in the caller's transaction.
 import { and, eq } from "drizzle-orm";
 import type { Transaction } from "../database.ts";
+import { account } from "../schema/auth.ts";
 import { member, team, teamMembership } from "../schema/church.ts";
 import { refused, type Written } from "./outcome.ts";
+import { isBarred } from "./rejoin-bars.ts";
 
 export type JoinRefusal = "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join";
 
@@ -34,7 +36,7 @@ export async function membershipIn(tx: Transaction, accountId: string, churchId:
 // already a Member there, stays one, promoted when `asChurchAdmin`, with
 // its Teams unchanged. The eligibility checks run first:
 // - one Church per Member: a Member elsewhere is already_in_another_church
-// - rejoin_barred: #23 adds the rejoin-bar check here
+// - rejoin_barred: a Church Admin removed this Account's email (#23)
 // - platform_admin_cannot_join: #36 adds the Platform Admin check here
 export async function joinChurch(
   tx: Transaction,
@@ -51,6 +53,8 @@ export async function joinChurch(
     if (input.asChurchAdmin) await tx.update(member).set({ isChurchAdmin: true }).where(eq(member.id, current.id));
     return { ok: true, value: { memberId: current.id, defaultTeamId } };
   }
+  const [joiner] = await tx.select({ email: account.email }).from(account).where(eq(account.id, input.accountId));
+  if (await isBarred(tx, input.churchId, joiner!.email)) return refused("rejoin_barred");
   const [created] = await tx
     .insert(member)
     .values({ accountId: input.accountId, churchId: input.churchId, isChurchAdmin: input.asChurchAdmin })
