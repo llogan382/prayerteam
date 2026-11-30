@@ -1,12 +1,11 @@
 // Prayed Marks on the web (#57): pray, pray again, and see people counted,
 // not marks. The requester and Archived requests get no button.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a Member prays twice and is counted once; the requester sees who prayed", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const { id } = await fixtures.prayerRequest({
@@ -27,7 +26,7 @@ test("a Member prays twice and is counted once; the requester sees who prayed", 
   await page.getByTestId("prayer-request-back").click();
   await expect(page.getByTestId(`prayer-request-${id}`).getByTestId("prayer-request-card-prayers")).toHaveText("🙏 1");
 
-  const ann = await otherDevice(browser, baseURL);
+  const ann = await otherDevice();
   await signInToFeed(ann, church.members.ann!);
   await ann.getByTestId(`prayer-request-${id}`).click();
   await expect(ann.getByTestId("prayer-request-prayed-by")).toHaveText("Prayed by Bob.");

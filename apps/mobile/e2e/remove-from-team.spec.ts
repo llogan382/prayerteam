@@ -1,13 +1,12 @@
 // Removal from one Team on the web (#23, slice 4): a Church Admin removes a
 // Member from a Team; what they wrote there reads as Former member, and
 // their last Team can't be removed.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a Church Admin removes a Member from one Team, and their request there turns Former member", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({
     name: "Grace Fellowship",
@@ -29,12 +28,12 @@ test("a Church Admin removes a Member from one Team, and their request there tur
   await expect(page.getByTestId(`member-teams-${ann.id}`)).not.toContainText("Youth");
   await expect(page.getByTestId(`member-remove-team-${ann.id}-${church.teams.Everyone}`)).toHaveCount(0);
 
-  const cat = await otherDevice(browser, baseURL);
+  const cat = await otherDevice();
   await signInToFeed(cat, church.members.cat!);
   await cat.goto("/?tab=archived");
   await expect(cat.getByTestId(`prayer-request-${id}`)).toContainText("Former member");
 
-  const annsDevice = await otherDevice(browser, baseURL);
+  const annsDevice = await otherDevice();
   await signInToFeed(annsDevice, ann);
   await expect(annsDevice.getByTestId(`team-switcher-${youth}`)).toHaveCount(0);
 });

@@ -1,13 +1,12 @@
 // Notifications on the web (#22): Follow a request, hear about a Comment
 // through the bell and the list, open it, and change the settings. The web
 // has no push; the list is the same as on mobile.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a follower hears about a Comment through the bell, opens it, and unfollows", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const { id } = await fixtures.prayerRequest({
@@ -22,7 +21,7 @@ test("a follower hears about a Comment through the bell, opens it, and unfollows
   await page.getByTestId("prayer-request-follow").click();
   await expect(page.getByTestId("prayer-request-following")).toHaveText("You're following this request");
 
-  const ann = await otherDevice(browser, baseURL);
+  const ann = await otherDevice();
   await signInToFeed(ann, church.members.ann!);
   await ann.goto(`/prayer-requests/${id}`);
   await ann.getByTestId("composer-body").fill("Praying it goes well");

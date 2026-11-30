@@ -1,18 +1,17 @@
 // Forgotten and changed passwords on the web, against the real API,
 // Postgres and Mailpit (#32).
-import { expect, otherDevice, signIn, test } from "./support/fixtures.ts";
+import { expect, signIn, test } from "./support/fixtures.ts";
 import { resetLinkSentTo } from "./support/mailpit.ts";
 
 const newPassword = "a brand new passphrase";
 
 test("forgot password: the emailed link sets a new password once, and every device is signed out", async ({
   page,
-  browser,
-  baseURL,
+  otherDevice,
   account,
 }) => {
   // Already signed in elsewhere, as whoever knew the old password might be.
-  const elsewhere = await otherDevice(browser, baseURL);
+  const elsewhere = await otherDevice();
   await signIn(elsewhere, account.email, account.password);
   await expect(elsewhere.getByTestId("no-church")).toBeVisible();
 
@@ -50,11 +49,10 @@ test("forgot password: the emailed link sets a new password once, and every devi
 
 test("change password: this device stays signed in, the other is told it was signed out, and only the new password works", async ({
   page,
-  browser,
-  baseURL,
+  otherDevice,
   account,
 }) => {
-  const elsewhere = await otherDevice(browser, baseURL);
+  const elsewhere = await otherDevice();
   await signIn(elsewhere, account.email, account.password);
   await expect(elsewhere.getByTestId("no-church")).toBeVisible();
 
