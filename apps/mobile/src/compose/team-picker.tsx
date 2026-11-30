@@ -3,7 +3,15 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Notice } from "../ui";
 
 // Which of the viewer's own Teams to post in, and who will see it there.
-export function TeamPicker({ teams, team, onChoose }: { teams: readonly Team[]; team: Team | undefined; onChoose: (id: string) => void }) {
+export function TeamPicker({
+  teams,
+  team,
+  onChoose,
+}: {
+  teams: readonly Team[];
+  team: Team | undefined;
+  onChoose: (id: string) => void;
+}) {
   return (
     <>
       <Text style={styles.label}>Team</Text>

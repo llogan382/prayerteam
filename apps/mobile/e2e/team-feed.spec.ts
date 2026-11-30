@@ -29,11 +29,17 @@ test("a Member sees only their Teams, and switching Teams changes the list", asy
 
 test("posting from the + button shows who will see it, then the request tops Active", async ({ page, fixtures }) => {
   const church = await fixtures.church({ teams: ["Youth"], members: { ann: { teams: ["Everyone", "Youth"] } } });
-  await fixtures.prayerRequest({ teamId: church.teams.Youth!, requesterMemberId: church.members.ann!.id, title: "An older one" });
+  await fixtures.prayerRequest({
+    teamId: church.teams.Youth!,
+    requesterMemberId: church.members.ann!.id,
+    title: "An older one",
+  });
   await signInToFeed(page, church.members.ann!);
 
   await page.getByTestId("feed-compose").click();
-  await expect(page.getByTestId("compose-visibility")).toHaveText("Visible to members of Everyone and your Church Admins");
+  await expect(page.getByTestId("compose-visibility")).toHaveText(
+    "Visible to members of Everyone and your Church Admins",
+  );
   await page.getByTestId(`compose-team-${church.teams.Youth}`).click();
   await expect(page.getByTestId("compose-visibility")).toHaveText("Visible to members of Youth and your Church Admins");
 
@@ -52,7 +58,11 @@ test("a Church Admin can read a Team they aren't in, but not post to it", async 
     teams: ["Youth"],
     members: { pat: { churchAdmin: true, teams: ["Everyone"] }, ben: { teams: ["Youth"] } },
   });
-  await fixtures.prayerRequest({ teamId: church.teams.Youth!, requesterMemberId: church.members.ben!.id, title: "Ben's request" });
+  await fixtures.prayerRequest({
+    teamId: church.teams.Youth!,
+    requesterMemberId: church.members.ben!.id,
+    title: "Ben's request",
+  });
   await signInToFeed(page, church.members.pat!);
 
   await page.getByTestId(`team-switcher-${church.teams.Youth}`).click();
@@ -65,7 +75,11 @@ test("a Church Admin can read a Team they aren't in, but not post to it", async 
 
 test("a link to another Team's request shows not found", async ({ page, fixtures }) => {
   const church = await fixtures.church({ teams: ["Youth"], members: { ann: {}, ben: { teams: ["Youth"] } } });
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Youth!, requesterMemberId: church.members.ben!.id, title: "Hidden" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Youth!,
+    requesterMemberId: church.members.ben!.id,
+    title: "Hidden",
+  });
   await signInToFeed(page, church.members.ann!);
   await page.goto(`/prayer-requests/${id}`);
   await expect(page.getByTestId("prayer-request-not-found")).toBeVisible();
@@ -78,4 +92,3 @@ test("an Account with no Church sees the invitation screen", async ({ page, acco
   await page.goto(`/prayer-requests/${crypto.randomUUID()}`);
   await expect(page.getByTestId("no-church")).toBeVisible();
 });
-

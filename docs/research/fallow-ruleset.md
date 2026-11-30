@@ -3,6 +3,7 @@
 Researched 2026-11-27 against primary sources: the Fallow docs (each page has a Markdown version at its path plus `.md`), the Fallow source repo at commit [`4bea2d1`](https://github.com/fallow-rs/fallow/tree/4bea2d1f7efe7839542ddffa281a977c2b969654) (the newest commit on 2026-11-27), and the Expo docs. Context: one Expo Router app on Metro for iOS, Android and web ([ADR 0001](../adr/0001-expo-router-on-metro-for-all-platforms.md)); a Fastify REST/OpenAPI API sharing Zod schemas from `packages/domain` ([ADR 0002](../adr/0002-rest-openapi-code-first-on-fastify.md)); Drizzle in `packages/db` ([ADR 0004](../adr/0004-app-level-permissions-in-viewer-scoped-queries.md)); AWS CDK in `infra` ([ADR 0005](../adr/0005-single-ec2-server-with-in-process-jobs.md)); pnpm 12 + Turborepo.
 
 Labels used below:
+
 - **[source]**: stated by the linked primary source.
 - **[code]**: read from Fallow's source at commit `4bea2d1`, or from published package contents.
 - **[run]**: observed by running `fallow@3.50.0` against this repo on 2026-11-27, read-only. The cache went to the scratchpad (`FALLOW_CACHE_DIR`) and the configs were passed with `--config` from outside the repo. `git status` was identical before and after.
@@ -15,15 +16,15 @@ Version on 2026-11-27: `fallow` 3.50.0 (npm `latest`). Action tag `v3` and `v3.5
 
 ## 1. Recommendation summary
 
-| Concern | Pick | Why |
-|---|---|---|
-| Config file | One `.fallowrc.jsonc` at the repo root (§4). | Fallow reads one config at the root, and a config inside a package has no effect on a run from the root ([monorepo guide](https://fallow.tools/docs/guides/monorepo/)) [source]. |
-| Plugins | **No `plugins` / `framework` keys.** Built-in detection already turns on `expo-router`, `react-native`, `vitest`, `playwright`, `drizzle`, `openapi-ts`, `typescript`, `turborepo` and `pnpm` [run]. | Plugins turn on from `package.json` dependencies ([built-in plugins](https://fallow.tools/docs/frameworks/built-in/)) [source]. |
-| Entry points | Add only `infra/bin/app.ts` (`entry`) and `packages/api-client/test/**` (`supportEntry`). | No built-in plugin reads `cdk.json`, and the type-level contract test is run only by `tsc` (§3.3) [run]. |
-| Rules | Keep Fallow's defaults (structural checks at `error`, cleanup checks at `warn`), with three changes: `complexity-crap: warn`, `policy-violation: off`, `require-suppression-reason: warn`. | The CRAP score is a static estimate without a coverage file, and it flags 3 short functions today (§3.6) [run]. |
-| Architecture | **`boundaries` with one zone per workspace**, encoding the ADRs: `domain` imports nothing, `mobile` may import only `domain` and `api-client`, `server` only `domain` and `db`. `coverage.requireAllFiles: true` so a new package must get a zone. | Tested on a scratch copy: an import from `apps/mobile` into `@prayerteam/db` and into `apps/server/src` both failed with `boundary-violation` (§3.5) [run]. |
-| Generated code | Keep `packages/api-client/src/schema.ts` in the dead-code graph, but out of `duplicates` and `health`. | Its only findings are clones inside the generated file (§3.4) [run]. |
-| CI | A separate `fallow` job: the GitHub Action with `command: audit` on pull requests (report-only at first), plus a full `pnpm exec fallow` run once the backlog is zero (§5). | `fallow audit` counts only findings that a change adds ([Run fallow in CI](https://fallow.tools/docs/integrations/ci/)) [source]. |
+| Concern        | Pick                                                                                                                                                                                                                                               | Why                                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Config file    | One `.fallowrc.jsonc` at the repo root (§4).                                                                                                                                                                                                       | Fallow reads one config at the root, and a config inside a package has no effect on a run from the root ([monorepo guide](https://fallow.tools/docs/guides/monorepo/)) [source]. |
+| Plugins        | **No `plugins` / `framework` keys.** Built-in detection already turns on `expo-router`, `react-native`, `vitest`, `playwright`, `drizzle`, `openapi-ts`, `typescript`, `turborepo` and `pnpm` [run].                                               | Plugins turn on from `package.json` dependencies ([built-in plugins](https://fallow.tools/docs/frameworks/built-in/)) [source].                                                  |
+| Entry points   | Add only `infra/bin/app.ts` (`entry`) and `packages/api-client/test/**` (`supportEntry`).                                                                                                                                                          | No built-in plugin reads `cdk.json`, and the type-level contract test is run only by `tsc` (§3.3) [run].                                                                         |
+| Rules          | Keep Fallow's defaults (structural checks at `error`, cleanup checks at `warn`), with three changes: `complexity-crap: warn`, `policy-violation: off`, `require-suppression-reason: warn`.                                                         | The CRAP score is a static estimate without a coverage file, and it flags 3 short functions today (§3.6) [run].                                                                  |
+| Architecture   | **`boundaries` with one zone per workspace**, encoding the ADRs: `domain` imports nothing, `mobile` may import only `domain` and `api-client`, `server` only `domain` and `db`. `coverage.requireAllFiles: true` so a new package must get a zone. | Tested on a scratch copy: an import from `apps/mobile` into `@prayerteam/db` and into `apps/server/src` both failed with `boundary-violation` (§3.5) [run].                      |
+| Generated code | Keep `packages/api-client/src/schema.ts` in the dead-code graph, but out of `duplicates` and `health`.                                                                                                                                             | Its only findings are clones inside the generated file (§3.4) [run].                                                                                                             |
+| CI             | A separate `fallow` job: the GitHub Action with `command: audit` on pull requests (report-only at first), plus a full `pnpm exec fallow` run once the backlog is zero (§5).                                                                        | `fallow audit` counts only findings that a change adds ([Run fallow in CI](https://fallow.tools/docs/integrations/ci/)) [source].                                                |
 
 Today the repo has **one real finding** under this config: `expo-system-ui` is missing although `app.json` sets `userInterfaceStyle` (§3.2) [run]. So no baseline file is needed. Fix that one finding, then gate.
 
@@ -60,6 +61,7 @@ Today the repo has **one real finding** under this config: `expo-system-ui` is m
 **Which plugin is active.** The `expo` plugin turns itself off when the project depends on `expo-router`, and `expo-router` takes over ([built-in plugins](https://fallow.tools/docs/frameworks/built-in/)) [source]. In code: `is_enabled_with_deps` requires `expo` and no `expo-router` ([`expo.rs`](https://github.com/fallow-rs/fallow/blob/4bea2d1f7efe7839542ddffa281a977c2b969654/crates/core/src/plugins/expo.rs)) [code]. `fallow list --plugins` here shows `react-native` and `expo-router`, not `expo` [run].
 
 **Route files are entry points** ([`expo_router.rs`](https://github.com/fallow-rs/fallow/blob/4bea2d1f7efe7839542ddffa281a977c2b969654/crates/core/src/plugins/expo_router.rs)) [code]:
+
 - The route root is the `root` option of the `expo-router` config plugin in `app.json`/`app.config.*`. Without it, the root is `src/app` when that directory exists, else `app`. This repo has `src/app` and no `root` option, so the root is `src/app` [repo: `apps/mobile/app.json`].
 - Every `src/app/**/*.{ts,tsx,js,jsx}` is an entry point. That covers `_layout`, `index`, groups `(x)`, dynamic `[id]` and `+` files. The used exports are `default`, `ErrorBoundary`, `SuspenseFallback`, `loader`, `generateStaticParams`, `generateMetadata`, `getNavOptions` and `unstable_settings`.
 - Special files get their own export lists: `*+api` → HTTP method names (`GET`, `POST`, …); `+native-intent` → `redirectSystemPath`, `legacy_subscribe`; `+middleware` → `default`, `unstable_settings`; `+html` and `+not-found` → `default`.
@@ -67,9 +69,10 @@ Today the repo has **one real finding** under this config: `expo-system-ui` is m
 - Bare names in the `plugins` list of the app config count as used dependencies (config plugins), and a relative name counts as a local plugin file ([`expo.rs`](https://github.com/fallow-rs/fallow/blob/4bea2d1f7efe7839542ddffa281a977c2b969654/crates/core/src/plugins/expo.rs) `add_config_plugins`) [code].
 
 **Cross-check with Expo** [source]:
-- "Every file inside the **src/app** directory has a default export that defines a distinct page in your app (except for the special **_layout** files)". Also: "If you put a non-route inside the **src/app** directory, Expo Router will attempt to treat it like a route" ([core concepts](https://docs.expo.dev/router/basics/core-concepts/)). Fallow treating everything under `src/app` as an entry point therefore matches Expo's own rule.
+
+- "Every file inside the **src/app** directory has a default export that defines a distinct page in your app (except for the special **\_layout** files)". Also: "If you put a non-route inside the **src/app** directory, Expo Router will attempt to treat it like a route" ([core concepts](https://docs.expo.dev/router/basics/core-concepts/)). Fallow treating everything under `src/app` as an entry point therefore matches Expo's own rule.
 - `+not-found`, `+html`, `+native-intent` and `+middleware` are the special `+` files ([notation](https://docs.expo.dev/router/basics/notation/)). `ErrorBoundary` is an export of a route ([error handling](https://docs.expo.dev/router/error-handling/)), as is `unstable_settings` ([router settings](https://docs.expo.dev/router/advanced/router-settings/)).
-- `package.json` `main` is `expo-router/entry`, and "the initial client file is **src/app/_layout.tsx**" ([installation](https://docs.expo.dev/router/installation/)). That matches [repo: `apps/mobile/package.json`].
+- `package.json` `main` is `expo-router/entry`, and "the initial client file is **src/app/\_layout.tsx**" ([installation](https://docs.expo.dev/router/installation/)). That matches [repo: `apps/mobile/package.json`].
 - API routes need `web.output` `"server"` or `"static"` with `apiRoutes` ([API routes](https://docs.expo.dev/router/web/api-routes/)), and `+html` customises the HTML of static rendering ([static rendering](https://docs.expo.dev/router/web/static-rendering/#root-html)). This app uses `"single"` [repo: `apps/mobile/app.json`], so neither applies yet. Fallow would handle both if the output changes.
 
 **Verified on a scratch copy** (repo copied to the scratchpad, `node_modules` symlinked, files added) [run]: `src/app/settings.tsx` with `default`, `unstable_settings` and a stray `export const stray` reported only `stray`. `+html.tsx` with an extra export `other` reported only `other`. `+not-found.tsx` and `(tabs)/_layout.tsx` gave no findings. Today's real routes (`_layout.tsx`, `index.tsx`) are listed as `(expo-router)` entry points [run].
@@ -84,7 +87,7 @@ Fallow reports `expo-system-ui` as an **unlisted dependency**, pointing at `apps
 
 **This is a true positive. Fix it with `npx expo install expo-system-ui` in `apps/mobile`, plus a catalog entry. Don't add it to `ignoreDependencies`.** As it stands, Android ignores `automatic` and stays light [synthesis from the two sources above].
 
-`react-native-screens`, `react-native-safe-area-context` and `@expo/metro-runtime` are listed but never imported, and they are **not** reported in the real repo [run]. Fallow counts them through the peer-dependency closure of installed packages (§2). On the scratch copy, where `node_modules` resolved through symlinks, two of them *were* reported [run]. So Fallow must run after `pnpm install`, with the real `node_modules`.
+`react-native-screens`, `react-native-safe-area-context` and `@expo/metro-runtime` are listed but never imported, and they are **not** reported in the real repo [run]. Fallow counts them through the peer-dependency closure of installed packages (§2). On the scratch copy, where `node_modules` resolved through symlinks, two of them _were_ reported [run]. So Fallow must run after `pnpm install`, with the real `node_modules`.
 
 ### 3.3 Server, packages and infra
 
@@ -100,27 +103,27 @@ Fallow reports `expo-system-ui` as an **unlisted dependency**, pointing at `apps
 
 ### 3.4 Generated files
 
-| File | Generator | Treatment |
-|---|---|---|
-| `packages/api-client/src/schema.ts` | `openapi-typescript` (`generate`) | In `duplicates.ignore` and `health.ignore`. Not in `ignorePatterns`, because `client.ts` imports it and it should stay in the graph [synthesis]. Fallow's [limits](https://fallow.tools/docs/guides/limits/) page offers exactly this split: `ignorePatterns` drops the file, while `duplicates.ignore`/`health.ignore` "when the code must stay in the dead code analysis" [source]. Without it, `fallow dupes` reports 2 clone groups and 5.0% duplication, all inside this file [run]. |
-| `apps/server/openapi.json` | `generate` | JSON. It shows up only as a script entry, with no findings [run]. |
-| `apps/server/.better-auth/schema.ts` | Better Auth CLI | Git-ignored [repo: `.gitignore`] and in a hidden directory, so discovery doesn't traverse it. No config needed [run]. |
-| `packages/db/migrations/**` | drizzle-kit | SQL and JSON, not analyzed [run]. |
-| `apps/mobile/dist/**`, `cdk.out/**`, `.turbo/**`, `.expo/**` | builds | Built-in ignores and `.gitignore` already skip them. Adding `**/cdk.out/**` drew a "redundant" note [run]. |
+| File                                                         | Generator                         | Treatment                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/api-client/src/schema.ts`                          | `openapi-typescript` (`generate`) | In `duplicates.ignore` and `health.ignore`. Not in `ignorePatterns`, because `client.ts` imports it and it should stay in the graph [synthesis]. Fallow's [limits](https://fallow.tools/docs/guides/limits/) page offers exactly this split: `ignorePatterns` drops the file, while `duplicates.ignore`/`health.ignore` "when the code must stay in the dead code analysis" [source]. Without it, `fallow dupes` reports 2 clone groups and 5.0% duplication, all inside this file [run]. |
+| `apps/server/openapi.json`                                   | `generate`                        | JSON. It shows up only as a script entry, with no findings [run].                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `apps/server/.better-auth/schema.ts`                         | Better Auth CLI                   | Git-ignored [repo: `.gitignore`] and in a hidden directory, so discovery doesn't traverse it. No config needed [run].                                                                                                                                                                                                                                                                                                                                                                     |
+| `packages/db/migrations/**`                                  | drizzle-kit                       | SQL and JSON, not analyzed [run].                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `apps/mobile/dist/**`, `cdk.out/**`, `.turbo/**`, `.expo/**` | builds                            | Built-in ignores and `.gitignore` already skip them. Adding `**/cdk.out/**` drew a "redundant" note [run].                                                                                                                                                                                                                                                                                                                                                                                |
 
 ### 3.5 Boundaries
 
 With no `boundaries` key, the detector does not run, and Fallow says so in `workspace_diagnostics` (`boundaries-not-configured`) [run]. Zones with `root` are the documented monorepo form ([boundaries](https://fallow.tools/docs/configuration/boundaries/#monorepo-zones)) [source]. The rules encode what the ADRs say:
 
-| Zone | May import | Basis |
-|---|---|---|
-| `domain` | nothing (only `zod`, which is external) | ADR 0002: shared shapes; must stay importable by app and API. |
-| `db` | `domain` | ADR 0004: viewer-scoped queries may need domain types. |
-| `api-client` | `domain` | ADR 0002: generated client plus shared schemas. |
-| `server` | `domain`, `db` | ADR 0002/0004. |
-| `mobile` | `domain`, `api-client` | ADR 0001/0002: the app talks to the API over HTTP only, never to `db` or `server` code. |
-| `mobile-e2e` (`apps/mobile/e2e/**`, `playwright.config.mts`) | `mobile`, `domain`, `db`, `server` | The Playwright harness, not the app: it prepares its own database (`@prayerteam/db/testing`) and creates each test's Account through the Accounts module, as `apps/server/test` does (#32). Listed before `mobile`, so its files match it first. |
-| `infra` | nothing | ADR 0005: CDK reads deploy files from disk, it doesn't import app code. |
+| Zone                                                         | May import                              | Basis                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `domain`                                                     | nothing (only `zod`, which is external) | ADR 0002: shared shapes; must stay importable by app and API.                                                                                                                                                                                    |
+| `db`                                                         | `domain`                                | ADR 0004: viewer-scoped queries may need domain types.                                                                                                                                                                                           |
+| `api-client`                                                 | `domain`                                | ADR 0002: generated client plus shared schemas.                                                                                                                                                                                                  |
+| `server`                                                     | `domain`, `db`                          | ADR 0002/0004.                                                                                                                                                                                                                                   |
+| `mobile`                                                     | `domain`, `api-client`                  | ADR 0001/0002: the app talks to the API over HTTP only, never to `db` or `server` code.                                                                                                                                                          |
+| `mobile-e2e` (`apps/mobile/e2e/**`, `playwright.config.mts`) | `mobile`, `domain`, `db`, `server`      | The Playwright harness, not the app: it prepares its own database (`@prayerteam/db/testing`) and creates each test's Account through the Accounts module, as `apps/server/test` does (#32). Listed before `mobile`, so its files match it first. |
+| `infra`                                                      | nothing                                 | ADR 0005: CDK reads deploy files from disk, it doesn't import app code.                                                                                                                                                                          |
 
 - `publicFiles` limits other zones to `src/index.ts` (plus `db`'s `src/testing.ts`), matching each package's `exports` [repo]. That catches a deep import that would bypass the package entry [source: "An import from another zone into a file that is not public is a finding with `reason: "internal_file"`"].
 - `coverage.requireAllFiles: true` makes any analyzed file outside every zone a finding. A new `packages/foo` therefore fails until it gets a zone ([zone coverage](https://fallow.tools/docs/configuration/boundaries/#boundary-coverage)) [source]. On the scratch copy, an added `packages/newpkg` was reported as `boundary-coverage` [run].
@@ -138,14 +141,14 @@ With no `boundaries` key, the detector does not run, and Fallow says so in `work
 
 ### 3.7 Settings considered and not recommended (yet)
 
-| Setting | Result here | Why not now |
-|---|---|---|
-| `includeEntryExports: true` | 21 findings [run]: unused re-exports in `packages/domain/src/index.ts` (`ProductInfo`, `productInfo`, `FieldError`, `Page`), `db`'s `migrateDatabase` and `DatabaseOptions`, generated `schema.ts` types, and **false positives**: Vitest `globalSetup` `default` exports and `schema.config.ts`'s `auth`, which the Better Auth CLI reads by name [repo]. | Too noisy as a gate. Run `fallow dead-code --include-entry-exports` by hand now and then to trim the `domain`/`db` barrels [synthesis]. |
-| `production: true` / `--production` | 5 exports used only by tests (`revokeAllSessions`, `appOrigin`, `ORIGIN_SECRET_HEADER`, `CLOUDFRONT_ORIGIN_FACING_PREFIX_LIST`, `rewriteUri`) [run]. | Exporting for tests is deliberate here. Production mode also turns off `unused-dev-dependencies` ([`production`](https://fallow.tools/docs/reference/config-files/#production)) [source]. Fallow's dependencies page suggests an extra `--production` run in CI for `type-only-dependencies`/`dev-dependencies-in-production` ([dependencies](https://fallow.tools/docs/analysis/dependencies/)). Cheap to add later [synthesis]. |
-| `fallow recommend` output | It proposed `entry: ["src/index.{js,jsx,mjs}", "src/main.{js,jsx,mjs}"]` and `workspaces.patterns` [run]. | No such JS files exist, and the workspace patterns copy `pnpm-workspace.yaml`. It also reported `has_typescript: false` because the root `package.json` doesn't list `typescript` [run]. Ignore both proposals. |
-| Type-aware analysis (`--type-aware`) | Not run. | It needs a separate `fallow-type-aware` package at the exact same version, which "brings TypeScript 7" ([type-aware](https://fallow.tools/docs/analysis/type-aware/)) [source]. It mainly confirms class-member and export findings, and this codebase has almost no classes outside CDK. Optional later [synthesis]. |
-| `security` rules | Off by default; "candidates are unverified and high-noise" (`fallow recommend` rationale) [run]. | Explore with `fallow security` by hand, especially `security-client-server-leak` for the app [synthesis]. |
-| `private-type-leaks` | Off by default [source]. | Turn on at `warn` in phase 3 (§5). Cheap with `ignoreExportsUsedInFile` set [synthesis]. |
+| Setting                              | Result here                                                                                                                                                                                                                                                                                                                                                | Why not now                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `includeEntryExports: true`          | 21 findings [run]: unused re-exports in `packages/domain/src/index.ts` (`ProductInfo`, `productInfo`, `FieldError`, `Page`), `db`'s `migrateDatabase` and `DatabaseOptions`, generated `schema.ts` types, and **false positives**: Vitest `globalSetup` `default` exports and `schema.config.ts`'s `auth`, which the Better Auth CLI reads by name [repo]. | Too noisy as a gate. Run `fallow dead-code --include-entry-exports` by hand now and then to trim the `domain`/`db` barrels [synthesis].                                                                                                                                                                                                                                                                                           |
+| `production: true` / `--production`  | 5 exports used only by tests (`revokeAllSessions`, `appOrigin`, `ORIGIN_SECRET_HEADER`, `CLOUDFRONT_ORIGIN_FACING_PREFIX_LIST`, `rewriteUri`) [run].                                                                                                                                                                                                       | Exporting for tests is deliberate here. Production mode also turns off `unused-dev-dependencies` ([`production`](https://fallow.tools/docs/reference/config-files/#production)) [source]. Fallow's dependencies page suggests an extra `--production` run in CI for `type-only-dependencies`/`dev-dependencies-in-production` ([dependencies](https://fallow.tools/docs/analysis/dependencies/)). Cheap to add later [synthesis]. |
+| `fallow recommend` output            | It proposed `entry: ["src/index.{js,jsx,mjs}", "src/main.{js,jsx,mjs}"]` and `workspaces.patterns` [run].                                                                                                                                                                                                                                                  | No such JS files exist, and the workspace patterns copy `pnpm-workspace.yaml`. It also reported `has_typescript: false` because the root `package.json` doesn't list `typescript` [run]. Ignore both proposals.                                                                                                                                                                                                                   |
+| Type-aware analysis (`--type-aware`) | Not run.                                                                                                                                                                                                                                                                                                                                                   | It needs a separate `fallow-type-aware` package at the exact same version, which "brings TypeScript 7" ([type-aware](https://fallow.tools/docs/analysis/type-aware/)) [source]. It mainly confirms class-member and export findings, and this codebase has almost no classes outside CDK. Optional later [synthesis].                                                                                                             |
+| `security` rules                     | Off by default; "candidates are unverified and high-noise" (`fallow recommend` rationale) [run].                                                                                                                                                                                                                                                           | Explore with `fallow security` by hand, especially `security-client-server-leak` for the app [synthesis].                                                                                                                                                                                                                                                                                                                         |
+| `private-type-leaks`                 | Off by default [source].                                                                                                                                                                                                                                                                                                                                   | Turn on at `warn` in phase 3 (§5). Cheap with `ignoreExportsUsedInFile` set [synthesis].                                                                                                                                                                                                                                                                                                                                          |
 
 ---
 
@@ -189,7 +192,7 @@ File: `.fallowrc.jsonc` at the repo root. `.fallowrc.jsonc` is an accepted name,
     // No rule packs.
     "policy-violation": "off",
     // Every fallow-ignore comment should say why.
-    "require-suppression-reason": "warn"
+    "require-suppression-reason": "warn",
   },
 
   // ADR 0001/0002/0004/0005 as import rules. One zone per workspace.
@@ -200,7 +203,7 @@ File: `.fallowrc.jsonc` at the repo root. `.fallowrc.jsonc` is an accepted name,
       { "name": "api-client", "root": "packages/api-client", "patterns": ["**"], "publicFiles": ["src/index.ts"] },
       { "name": "server", "root": "apps/server", "patterns": ["**"] },
       { "name": "mobile", "root": "apps/mobile", "patterns": ["**"] },
-      { "name": "infra", "root": "infra", "patterns": ["**"] }
+      { "name": "infra", "root": "infra", "patterns": ["**"] },
     ],
     "rules": [
       { "from": "domain", "allow": [] },
@@ -208,11 +211,11 @@ File: `.fallowrc.jsonc` at the repo root. `.fallowrc.jsonc` is an accepted name,
       { "from": "api-client", "allow": ["domain"] },
       { "from": "server", "allow": ["domain", "db"] },
       { "from": "mobile", "allow": ["domain", "api-client"] },
-      { "from": "infra", "allow": [] }
+      { "from": "infra", "allow": [] },
     ],
     // A new workspace must get a zone.
-    "coverage": { "requireAllFiles": true }
-  }
+    "coverage": { "requireAllFiles": true },
+  },
 }
 ```
 
@@ -231,7 +234,7 @@ Failed: dead-code (1 issue)
 
 ```yaml
 # pnpm-workspace.yaml, under catalog:
-  fallow: 3.50.0
+fallow: 3.50.0
 ```
 
 ```jsonc
@@ -250,6 +253,7 @@ The npm package needs Node.js 22 or later ([install](https://fallow.tools/docs/i
 ### 5.1 Workflow
 
 The GitHub Action runs `fallow audit`, which "counts only the findings that the change adds", and posts a comment, a **Fallow** check and line annotations. It needs `fetch-depth: 0` and installed dependencies ([GitHub Actions](https://fallow.tools/docs/integrations/ci-github/), [Run fallow in CI](https://fallow.tools/docs/integrations/ci/)) [source]. When the `version` input is omitted, the action uses the `package.json` fallow spec, and "a `catalog:` or `catalog:<name>` spec resolves to the fallow entry of that catalog in pnpm-workspace.yaml" ([`action.yml`](https://github.com/fallow-rs/fallow/blob/4bea2d1f7efe7839542ddffa281a977c2b969654/action.yml)) [code]. Other pieces [source, same pages]:
+
 - `fail-on-issues: false` makes the job report-only;
 - `comment: true` needs `pull-requests: write` and `checks: write`;
 - SARIF upload needs GitHub Advanced Security on a private repo;
@@ -259,36 +263,36 @@ A separate job, so it doesn't wait on Postgres or Playwright. The SHA pin follow
 
 ```yaml
 # .github/workflows/ci.yml, new job next to `ci`
-  fallow:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-      checks: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      # Fallow reads node_modules (peer deps, bins, package exports).
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .fallow
-          key: ${{ runner.os }}-fallow-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-fallow-${{ hashFiles('pnpm-lock.yaml') }}-
-      - if: github.event_name == 'pull_request'
-        uses: fallow-rs/fallow@57325d871dfae9cf383db5b27a0dec166b885135 # v3.50.0
-        with:
-          command: audit
-          comment: true
-          fail-on-issues: false   # phase 1 only; delete in phase 2
-      # Phase 2: whole-repo gate on every push and PR.
-      # - run: pnpm exec fallow --quiet
+fallow:
+  runs-on: ubuntu-latest
+  permissions:
+    contents: read
+    pull-requests: write
+    checks: write
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    # Fallow reads node_modules (peer deps, bins, package exports).
+    - run: pnpm install --frozen-lockfile
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .fallow
+        key: ${{ runner.os }}-fallow-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        restore-keys: ${{ runner.os }}-fallow-${{ hashFiles('pnpm-lock.yaml') }}-
+    - if: github.event_name == 'pull_request'
+      uses: fallow-rs/fallow@57325d871dfae9cf383db5b27a0dec166b885135 # v3.50.0
+      with:
+        command: audit
+        comment: true
+        fail-on-issues: false # phase 1 only; delete in phase 2
+    # Phase 2: whole-repo gate on every push and PR.
+    # - run: pnpm exec fallow --quiet
 ```
 
 The cache key changes with the lockfile, as the docs suggest ([Run fallow in CI](https://fallow.tools/docs/integrations/ci/#cache-the-analysis)) [source]. The `github.sha` suffix with a prefix restore key is my addition, so each run saves a fresh cache [synthesis].
@@ -310,20 +314,20 @@ Locally: `pnpm exec fallow` (everything), `pnpm exec fallow audit` (only the bra
 
 ## 6. False-positive risks specific to this repo
 
-| Risk | Status | Handling |
-|---|---|---|
-| A helper component placed inside `src/app` | Every file there is an entry point [code], so it is **never** reported, even when dead. | Follow Expo's rule: non-routes go outside `src/app` ([core concepts](https://docs.expo.dev/router/basics/core-concepts/)) [source]. Fallow then checks them normally. |
-| A platform-only route (`about.web.tsx` with no `about.tsx`) | Fallow doesn't check this. Expo supports platform extensions in `src/app` "only if a **non-platform version** also exists" ([platform-specific modules](https://docs.expo.dev/router/advanced/platform-specific-modules/)) [source]. | Not a Fallow concern. Catch it in review or with the Expo dev server [synthesis]. |
-| A dead platform variant (`Button.ios.tsx` no longer wanted) | Never reported while `./Button` is imported, because all siblings become reachable [source]. | Accept it. |
-| Config plugin, font or native-only package with no JS import | Credited from the app config `plugins`, font paths and `expo-module.config.json` autolinking ([`expo_packages.rs`](https://github.com/fallow-rs/fallow/blob/4bea2d1f7efe7839542ddffa281a977c2b969654/crates/core/src/plugins/expo_packages.rs)) [code]. | Covered, but only when installed. Always install first. |
-| Peer-only RN deps (`react-native-screens`, `react-native-safe-area-context`, `@expo/metro-runtime`) | Not reported in the real repo, but reported when `node_modules` was not the real install [run]. | Run Fallow only after `pnpm install` in the same checkout. |
-| `app.config.ts` that computes values (if the app moves off `app.json`) | Plugins read config as static syntax and "do not run the file" ([limits](https://fallow.tools/docs/guides/limits/#conditional-exports-and-build-time-transforms)) [source]. | Keep `plugins` and the `expo-router` `root` as literals. Otherwise add `entry`/`ignoreDependencies` [synthesis]. |
-| CDK app entry | Missed (no CDK plugin) [run]. | `entry` (§3.3). A new `bin/*.ts` CDK app would need adding too. |
-| Better Auth CLI reading `export const auth` | Credited today, because `schema.config.ts` is a script entry and its exports count as used [run]. | It becomes a false positive only with `includeEntryExports` (§3.7). Then add an `ignoreExports` rule for that file. |
-| Vitest `globalSetup` default exports | Same as above: fine by default, reported with `includeEntryExports` [run]. | Same. |
-| `.claude/worktrees/*` (agent worktrees, full repo copies) [repo] | Hidden, so not traversed, but they triggered an "incomplete import graph" caveat on every finding [run]. | `ignorePatterns` (§4). |
-| Generated `schema.ts` | Clones and complexity noise [run]. | `duplicates.ignore` / `health.ignore` (§3.4). |
-| Server-only imports in app code (for example `better-auth` server modules in `apps/mobile`) | Not a dead-code issue. | The `mobile` boundary blocks imports of `server`/`db` files. A *package* import (for example `better-auth` itself) is outside the zones, so it is not blocked. `@better-auth/expo` is the documented client path (ADR 0003) [synthesis]. |
+| Risk                                                                                                | Status                                                                                                                                                                                                                                                  | Handling                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A helper component placed inside `src/app`                                                          | Every file there is an entry point [code], so it is **never** reported, even when dead.                                                                                                                                                                 | Follow Expo's rule: non-routes go outside `src/app` ([core concepts](https://docs.expo.dev/router/basics/core-concepts/)) [source]. Fallow then checks them normally.                                                                    |
+| A platform-only route (`about.web.tsx` with no `about.tsx`)                                         | Fallow doesn't check this. Expo supports platform extensions in `src/app` "only if a **non-platform version** also exists" ([platform-specific modules](https://docs.expo.dev/router/advanced/platform-specific-modules/)) [source].                    | Not a Fallow concern. Catch it in review or with the Expo dev server [synthesis].                                                                                                                                                        |
+| A dead platform variant (`Button.ios.tsx` no longer wanted)                                         | Never reported while `./Button` is imported, because all siblings become reachable [source].                                                                                                                                                            | Accept it.                                                                                                                                                                                                                               |
+| Config plugin, font or native-only package with no JS import                                        | Credited from the app config `plugins`, font paths and `expo-module.config.json` autolinking ([`expo_packages.rs`](https://github.com/fallow-rs/fallow/blob/4bea2d1f7efe7839542ddffa281a977c2b969654/crates/core/src/plugins/expo_packages.rs)) [code]. | Covered, but only when installed. Always install first.                                                                                                                                                                                  |
+| Peer-only RN deps (`react-native-screens`, `react-native-safe-area-context`, `@expo/metro-runtime`) | Not reported in the real repo, but reported when `node_modules` was not the real install [run].                                                                                                                                                         | Run Fallow only after `pnpm install` in the same checkout.                                                                                                                                                                               |
+| `app.config.ts` that computes values (if the app moves off `app.json`)                              | Plugins read config as static syntax and "do not run the file" ([limits](https://fallow.tools/docs/guides/limits/#conditional-exports-and-build-time-transforms)) [source].                                                                             | Keep `plugins` and the `expo-router` `root` as literals. Otherwise add `entry`/`ignoreDependencies` [synthesis].                                                                                                                         |
+| CDK app entry                                                                                       | Missed (no CDK plugin) [run].                                                                                                                                                                                                                           | `entry` (§3.3). A new `bin/*.ts` CDK app would need adding too.                                                                                                                                                                          |
+| Better Auth CLI reading `export const auth`                                                         | Credited today, because `schema.config.ts` is a script entry and its exports count as used [run].                                                                                                                                                       | It becomes a false positive only with `includeEntryExports` (§3.7). Then add an `ignoreExports` rule for that file.                                                                                                                      |
+| Vitest `globalSetup` default exports                                                                | Same as above: fine by default, reported with `includeEntryExports` [run].                                                                                                                                                                              | Same.                                                                                                                                                                                                                                    |
+| `.claude/worktrees/*` (agent worktrees, full repo copies) [repo]                                    | Hidden, so not traversed, but they triggered an "incomplete import graph" caveat on every finding [run].                                                                                                                                                | `ignorePatterns` (§4).                                                                                                                                                                                                                   |
+| Generated `schema.ts`                                                                               | Clones and complexity noise [run].                                                                                                                                                                                                                      | `duplicates.ignore` / `health.ignore` (§3.4).                                                                                                                                                                                            |
+| Server-only imports in app code (for example `better-auth` server modules in `apps/mobile`)         | Not a dead-code issue.                                                                                                                                                                                                                                  | The `mobile` boundary blocks imports of `server`/`db` files. A _package_ import (for example `better-auth` itself) is outside the zones, so it is not blocked. `@better-auth/expo` is the documented client path (ADR 0003) [synthesis]. |
 
 ---
 

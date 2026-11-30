@@ -9,7 +9,12 @@ describe("a new Prayer Request", () => {
     const { app } = await notificationsApp();
     const church = await testChurch(app, {
       teams: ["Youth"],
-      members: { ann: { teams: ["Everyone", "Youth"] }, bob: { teams: ["Youth"] }, cat: {}, pat: { churchAdmin: true } },
+      members: {
+        ann: { teams: ["Everyone", "Youth"] },
+        bob: { teams: ["Youth"] },
+        cat: {},
+        pat: { churchAdmin: true },
+      },
     });
     const request = await post(church.as.ann, church.teams.Youth!, "Pray for camp");
     await settle(app);
@@ -38,19 +43,35 @@ describe("the quiet events", () => {
     const { app, push } = await notificationsApp();
     const church = await testChurch(app, {
       teams: ["Youth"],
-      members: { ann: { teams: ["Everyone", "Youth"] }, bob: { teams: ["Everyone", "Youth"] }, cat: {}, pat: { churchAdmin: true } },
+      members: {
+        ann: { teams: ["Everyone", "Youth"] },
+        bob: { teams: ["Everyone", "Youth"] },
+        cat: {},
+        pat: { churchAdmin: true },
+      },
     });
     const request = await post(church.as.ann, church.teams.Everyone!, "Quiet");
     await church.as.bob.post(`/api/prayer-requests/${request.id}/prayed-marks`);
     await church.as.ann.put(`/api/prayer-requests/${request.id}/answered`);
     await settle(app);
-    const before = { ann: await inbox(church.as.ann), bob: await inbox(church.as.bob), pat: await inbox(church.as.pat) };
+    const before = {
+      ann: await inbox(church.as.ann),
+      bob: await inbox(church.as.bob),
+      pat: await inbox(church.as.pat),
+    };
     const sent = push.sent.length;
 
-    for (const [method, action] of [["delete", "answered"], ["put", "archived"], ["delete", "archived"]] as const) {
+    for (const [method, action] of [
+      ["delete", "answered"],
+      ["put", "archived"],
+      ["delete", "archived"],
+    ] as const) {
       expect((await church.as.ann[method](`/api/prayer-requests/${request.id}/${action}`)).statusCode).toBe(200);
     }
-    expect((await church.as.pat.delete(`/api/church/members/${church.members.bob.id}/teams/${church.teams.Youth}`)).statusCode).toBe(204);
+    expect(
+      (await church.as.pat.delete(`/api/church/members/${church.members.bob.id}/teams/${church.teams.Youth}`))
+        .statusCode,
+    ).toBe(204);
     expect((await church.as.cat.delete("/api/church/membership")).statusCode).toBe(204);
     await settle(app);
     expect(await inbox(church.as.ann)).toEqual(before.ann);

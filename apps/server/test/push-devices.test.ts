@@ -42,7 +42,8 @@ describe("push tokens", () => {
     const { app, push, church, postAsAnn } = await setUp();
     const phone = await signIn(app, church.members.bob.email, church.members.bob.password);
     const token = "ExponentPushToken[shared-device]";
-    const register = (cookie: string) => app.inject({ method: "PUT", url: `/api/me/push-tokens/${encodeURIComponent(token)}`, headers: { cookie } });
+    const register = (cookie: string) =>
+      app.inject({ method: "PUT", url: `/api/me/push-tokens/${encodeURIComponent(token)}`, headers: { cookie } });
     expect((await register(phone.cookie!)).statusCode).toBe(204);
     await app.inject({ method: "POST", url: "/api/auth/sign-out", headers: { origin, cookie: phone.cookie! } });
     await postAsAnn();

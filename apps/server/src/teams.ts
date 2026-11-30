@@ -6,10 +6,10 @@ import { memberViewer } from "./viewer.ts";
 
 export function teamRoutes(db: Database): FastifyPluginAsync {
   return async (api) => {
-    api.withTypeProvider<ZodTypeProvider>().get(
-      "/teams",
-      { config: { member: true }, schema: { response: { 200: TeamList } } },
-      async (request) => ({ items: await listTeams(db, memberViewer(request)) }),
-    );
+    api
+      .withTypeProvider<ZodTypeProvider>()
+      .get("/teams", { config: { member: true }, schema: { response: { 200: TeamList } } }, async (request) => ({
+        items: await listTeams(db, memberViewer(request)),
+      }));
   };
 }

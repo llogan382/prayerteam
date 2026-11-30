@@ -2,9 +2,18 @@
 // the card, then delete it. Archived requests take no Comments.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Member Comments, the requester reads it, and its author deletes it", async ({ page, fixtures, browser, baseURL }) => {
+test("a Member Comments, the requester reads it, and its author deletes it", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: church.members.ann!.id, title: "Ann's exam" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: church.members.ann!.id,
+    title: "Ann's exam",
+  });
   await signInToFeed(page, church.members.bob!);
   await expect(page.getByTestId(`prayer-request-${id}`).getByTestId("prayer-request-card-comments")).toHaveText("💬 0");
 

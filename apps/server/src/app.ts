@@ -92,7 +92,18 @@ export async function buildApp(config: AppConfig) {
 
       await api.register(coreRoutes(config.database, config.minimumVersions));
       // The Team data routes, which need only the database.
-      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, updateRoutes, blockRoutes, churchMembershipRoutes, churchMemberRoutes, notificationRoutes]) await api.register(routes(config.database));
+      for (const routes of [
+        teamRoutes,
+        prayerRequestRoutes,
+        prayedMarkRoutes,
+        commentRoutes,
+        updateRoutes,
+        blockRoutes,
+        churchMembershipRoutes,
+        churchMemberRoutes,
+        notificationRoutes,
+      ])
+        await api.register(routes(config.database));
       await api.register(notificationSettingsRoutes(config.database, config.clock));
       await api.register(weeklySummaryRoutes(config.database, config.clock));
       await api.register(accountDeletionRoutes(config.database, config.clock, config.auth.rateLimit));

@@ -42,7 +42,10 @@ export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
 
     api.get(
       "/teams/:teamId/prayer-requests",
-      { config, schema: { params: TeamParams, querystring: PrayerRequestFeedQuery, response: { 200: PrayerRequestPage } } },
+      {
+        config,
+        schema: { params: TeamParams, querystring: PrayerRequestFeedQuery, response: { 200: PrayerRequestPage } },
+      },
       async (request) => {
         const viewer = memberViewer(request);
         const { teamId } = request.params;
@@ -100,7 +103,9 @@ export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
             api.notify,
             (tx) => changePrayerRequest(tx, viewer, request.params.id, change),
             ({ newlyAnswered }) =>
-              newlyAnswered ? { kind: "answered", actorMemberId: viewer.member.id, prayerRequestId: request.params.id } : null,
+              newlyAnswered
+                ? { kind: "answered", actorMemberId: viewer.member.id, prayerRequestId: request.params.id }
+                : null,
           );
           return written(outcome).request;
         },

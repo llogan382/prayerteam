@@ -75,7 +75,11 @@ export function useSessionState(): SessionState {
   // Only the first check is "loading". Better Auth is pending again on
   // every re-check while signed out, and showing the loading screen then
   // would unmount the screen being used.
-  const state: SessionState = data ? "signed-in" : isPending && previous.current === "loading" ? "loading" : "signed-out";
+  const state: SessionState = data
+    ? "signed-in"
+    : isPending && previous.current === "loading"
+      ? "loading"
+      : "signed-out";
   useEffect(() => {
     sessionChanged(previous.current, state);
     previous.current = state;

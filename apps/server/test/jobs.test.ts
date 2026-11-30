@@ -21,18 +21,22 @@ function recordingJob(name = "test-record") {
 // Enqueues inside a transaction that writes, then commits or rolls back.
 function enqueueRoute(job: ReturnType<typeof recordingJob>["job"]): FastifyPluginAsync {
   return async (api) => {
-    api.post<{ Body: { value: unknown; rollback?: boolean } }>("/test/enqueue", { config: { public: true } }, async (request) => {
-      await testDatabase.db
-        .transaction(async (tx) => {
-          await tx.execute(sql`select 1`);
-          await api.jobs.enqueue(job, { value: request.body.value as string }, { tx });
-          if (request.body.rollback) throw new Error("rolled back on purpose");
-        })
-        .catch((error: Error) => {
-          if (error.message !== "rolled back on purpose") throw error;
-        });
-      return { ok: true };
-    });
+    api.post<{ Body: { value: unknown; rollback?: boolean } }>(
+      "/test/enqueue",
+      { config: { public: true } },
+      async (request) => {
+        await testDatabase.db
+          .transaction(async (tx) => {
+            await tx.execute(sql`select 1`);
+            await api.jobs.enqueue(job, { value: request.body.value as string }, { tx });
+            if (request.body.rollback) throw new Error("rolled back on purpose");
+          })
+          .catch((error: Error) => {
+            if (error.message !== "rolled back on purpose") throw error;
+          });
+        return { ok: true };
+      },
+    );
   };
 }
 

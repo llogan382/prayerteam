@@ -32,10 +32,16 @@ export function RemovedMembers({ bars, onChange }: { bars: RejoinBar[]; onChange
             {bar.email}
             <Text style={styles.role}>
               {" "}
-              · Removed {day(bar.removedAt)} by {bar.removedBy.kind === "member" ? bar.removedBy.displayName : "Former member"}
+              · Removed {day(bar.removedAt)} by{" "}
+              {bar.removedBy.kind === "member" ? bar.removedBy.displayName : "Former member"}
             </Text>
           </Text>
-          <Pressable testID={`removed-lift-${bar.email}`} accessibilityRole="button" disabled={lift.isPending} onPress={() => void liftBar(bar.id)}>
+          <Pressable
+            testID={`removed-lift-${bar.email}`}
+            accessibilityRole="button"
+            disabled={lift.isPending}
+            onPress={() => void liftBar(bar.id)}
+          >
             <Text style={styles.action}>Lift bar</Text>
           </Pressable>
         </View>

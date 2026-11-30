@@ -43,7 +43,13 @@ export async function prayerRequestCounts(
     .select({ active: count("active"), answered: count("answered"), archived: count("archived") })
     .from(prayerRequest)
     .innerJoin(team, eq(team.id, prayerRequest.teamId))
-    .where(and(eq(prayerRequest.teamId, teamId), teamVisibleTo(viewer), notBlockedBy(viewer, prayerRequest.requesterMemberId)));
+    .where(
+      and(
+        eq(prayerRequest.teamId, teamId),
+        teamVisibleTo(viewer),
+        notBlockedBy(viewer, prayerRequest.requesterMemberId),
+      ),
+    );
   return counts!;
 }
 

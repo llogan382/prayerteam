@@ -32,7 +32,10 @@ describe("Prayed Marks", () => {
     expect(asAnn.prayers).toEqual({ people: 3, prayedBy: ["Dan", "Cat"], viewerHasPrayed: false });
     // Praying again moves Bob to the front.
     await church.as.bob.post(markUrl(request.id));
-    expect((await church.as.ann.get(feedUrl(church.teams.Everyone!))).json().items[0].prayers.prayedBy).toEqual(["Bob", "Dan"]);
+    expect((await church.as.ann.get(feedUrl(church.teams.Everyone!))).json().items[0].prayers.prayedBy).toEqual([
+      "Bob",
+      "Dan",
+    ]);
     expect((await church.as.cat.get(`/api/prayer-requests/${request.id}`)).json().prayers).toEqual({
       people: 3,
       prayedBy: ["Bob", "Dan"],
@@ -49,7 +52,11 @@ describe("Prayed Marks", () => {
     const { church, request } = await churchWithRequest();
     await church.as.bob.post(markUrl(request.id));
     expect((await church.as.ann.put(`/api/blocks/${church.members.bob.id}`)).statusCode).toBe(204);
-    expect((await church.as.ann.get(`/api/prayer-requests/${request.id}`)).json().prayers).toEqual({ people: 1, prayedBy: [], viewerHasPrayed: false });
+    expect((await church.as.ann.get(`/api/prayer-requests/${request.id}`)).json().prayers).toEqual({
+      people: 1,
+      prayedBy: [],
+      viewerHasPrayed: false,
+    });
   });
 
   it("keeps a Former member's prayers in the count, unnamed", async () => {
@@ -58,7 +65,11 @@ describe("Prayed Marks", () => {
     await church.as.bob.post(markUrl(request.id));
     await church.as.cat.post(markUrl(request.id));
     await fixtures(app).removeMember(church.members.bob.id);
-    expect((await church.as.ann.get(`/api/prayer-requests/${request.id}`)).json().prayers).toEqual({ people: 2, prayedBy: ["Cat"], viewerHasPrayed: false });
+    expect((await church.as.ann.get(`/api/prayer-requests/${request.id}`)).json().prayers).toEqual({
+      people: 2,
+      prayedBy: ["Cat"],
+      viewerHasPrayed: false,
+    });
   });
 
   it("refuses the requester's own request, an Archived one, and a Team the viewer isn't in", async () => {
@@ -91,7 +102,9 @@ describe("Prayed Marks", () => {
     await church.as.bob.post(markUrl(request.id));
     // No delete route yet (#57 leaves it out): the cascade, directly.
     await testDatabase.db.execute(sql`delete from prayer_request where id = ${request.id}`);
-    const left = await testDatabase.db.execute<{ n: number }>(sql`select count(*)::int as n from prayed_mark where prayer_request_id = ${request.id}`);
+    const left = await testDatabase.db.execute<{ n: number }>(
+      sql`select count(*)::int as n from prayed_mark where prayer_request_id = ${request.id}`,
+    );
     expect(left.rows).toEqual([{ n: 0 }]);
   });
 });

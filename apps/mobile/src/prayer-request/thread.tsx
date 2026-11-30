@@ -75,7 +75,12 @@ function Entries({ requestId, readOnly }: { requestId: string; readOnly: boolean
         <Entry key={entry.id} entry={entry} canDelete={entry.isAuthor && !readOnly} />
       ))}
       {thread.hasNextPage ? (
-        <Pressable testID="prayer-request-thread-more" accessibilityRole="button" disabled={thread.isFetchingNextPage} onPress={() => void thread.fetchNextPage()}>
+        <Pressable
+          testID="prayer-request-thread-more"
+          accessibilityRole="button"
+          disabled={thread.isFetchingNextPage}
+          onPress={() => void thread.fetchNextPage()}
+        >
           <Text style={styles.link}>{thread.isFetchingNextPage ? "Loading…" : "Show more"}</Text>
         </Pressable>
       ) : null}

@@ -3,7 +3,12 @@
 // teammate only Comments.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Church Admin manages a Former member's request for a Submitter", async ({ page, fixtures, browser, baseURL }) => {
+test("a Church Admin manages a Former member's request for a Submitter", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ members: { pat: { churchAdmin: true }, bob: {} } });
   const { id } = await fixtures.prayerRequest({
     teamId: church.teams.Everyone!,

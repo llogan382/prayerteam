@@ -35,7 +35,13 @@ try {
   const ago = (days: number) => new Date(Date.now() - days * day);
   const samples = [
     { team: "Everyone", by: "alex", title: "Sample request: a safe journey", days: 0 },
-    { team: "Everyone", by: "jordan", title: "Sample request: a new job", days: 1, details: "Placeholder details for local development." },
+    {
+      team: "Everyone",
+      by: "jordan",
+      title: "Sample request: a new job",
+      days: 1,
+      details: "Placeholder details for local development.",
+    },
     { team: "Everyone", by: "sam", title: "Sample request: our weekend event", days: 2, answered: true },
     { team: "Prayer Partners", by: "casey", title: "Sample request: exams this week", days: 3 },
     { team: "Prayer Partners", by: "alex", title: "Sample request: an old one", days: 40, archived: true },
@@ -54,7 +60,10 @@ try {
   console.log(`Created Demo Church. Sign in as any of these (password: ${demoPassword}):`);
   for (const { email, displayName } of Object.values(church.members)) console.log(`  ${email} (${displayName})`);
   // One pending Email Invite (#43), to walk the joining flow locally.
-  const token = await builder.emailInvite(church, { email: "invited@prayerteam.example", senderMemberId: church.members.sam!.id });
+  const token = await builder.emailInvite(church, {
+    email: "invited@prayerteam.example",
+    senderMemberId: church.members.sam!.id,
+  });
   console.log(`Email Invite for invited@prayerteam.example: http://localhost:8081/invite/${token}`);
 } catch (error) {
   if (!(error instanceof AccountEmailTakenError)) throw error;

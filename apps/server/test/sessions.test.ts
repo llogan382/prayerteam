@@ -46,10 +46,14 @@ describe("revoke all sessions", () => {
   it("ends every session for that Account on its next request, and no one else's", async () => {
     const app = await testApp({
       testRoutes: async (api) => {
-        api.post<{ Params: { id: string } }>("/test/accounts/:id/revoke", { config: { public: true } }, async (request) => {
-          await api.accounts.revokeAllSessions(request.params.id);
-          return {};
-        });
+        api.post<{ Params: { id: string } }>(
+          "/test/accounts/:id/revoke",
+          { config: { public: true } },
+          async (request) => {
+            await api.accounts.revokeAllSessions(request.params.id);
+            return {};
+          },
+        );
       },
     });
     const ann = await testAccount(app);

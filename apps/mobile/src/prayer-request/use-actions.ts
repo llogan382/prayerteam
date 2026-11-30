@@ -37,7 +37,11 @@ function useMutations(id: string) {
 
 // The requester's own actions: Un-archive while Archived, otherwise
 // (Un-)mark Answered and Archive.
-function requesterActions(request: PrayerRequest, m: ReturnType<typeof useMutations>, action: (testID: string, label: string, change: Change) => Action) {
+function requesterActions(
+  request: PrayerRequest,
+  m: ReturnType<typeof useMutations>,
+  action: (testID: string, label: string, change: Change) => Action,
+) {
   if (request.state === "archived") return [action("action-unarchive", "Un-archive", m.unarchive)];
   return [
     request.state === "answered"
@@ -66,7 +70,11 @@ export function useActions(request: PrayerRequest, closeMenu: () => void) {
       setProblem(error as Problem);
     }
   };
-  const action = (testID: string, label: string, change: Change): Action => ({ testID, label, onPress: () => void run(change)() });
+  const action = (testID: string, label: string, change: Change): Action => ({
+    testID,
+    label,
+    onPress: () => void run(change)(),
+  });
 
   function blockAction(memberId: string, displayName: string): Action {
     const blockAndLeave = run(
@@ -90,6 +98,7 @@ export function useActions(request: PrayerRequest, closeMenu: () => void) {
 
   let actions: Action[] = [];
   if (request.canManage) actions = requesterActions(request, mutations, action);
-  else if (request.requester.kind === "member") actions = [blockAction(request.requester.id, request.requester.displayName)];
+  else if (request.requester.kind === "member")
+    actions = [blockAction(request.requester.id, request.requester.displayName)];
   return { actions, problem };
 }

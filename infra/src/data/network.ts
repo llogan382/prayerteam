@@ -31,7 +31,11 @@ export function network(stack: Stack) {
     ec2.Port.tcp(443),
     "HTTPS from CloudFront origin-facing servers",
   );
-  apiSecurityGroup.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(80), "Caddy: Let's Encrypt HTTP-01 and redirect to HTTPS");
+  apiSecurityGroup.addIngressRule(
+    ec2.Peer.anyIpv4(),
+    ec2.Port.tcp(80),
+    "Caddy: Let's Encrypt HTTP-01 and redirect to HTTPS",
+  );
 
   const dbSecurityGroup = new ec2.SecurityGroup(stack, "DatabaseSecurityGroup", {
     vpc,

@@ -101,7 +101,11 @@ const NewSubmitter = z.discriminatedUnion("kind", [
 // empty details are none. No submitter means the Requester posts it for
 // themselves.
 export const NewPrayerRequest = z.object({
-  title: z.string().trim().min(1, "Give your request a title.").max(prayerRequestLimits.title, `Keep the title to ${prayerRequestLimits.title} characters.`),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Give your request a title.")
+    .max(prayerRequestLimits.title, `Keep the title to ${prayerRequestLimits.title} characters.`),
   details: z
     .string()
     .trim()

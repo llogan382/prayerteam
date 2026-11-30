@@ -24,7 +24,9 @@ export function DeleteAccountForm({ onDeleted }: { onDeleted: () => void }) {
     try {
       await remove.mutateAsync({ body: { password, deleteContent } });
     } catch (error) {
-      return setProblem(messages[(error as Problem).code] ?? "Couldn't delete your Account. Check your connection and try again.");
+      return setProblem(
+        messages[(error as Problem).code] ?? "Couldn't delete your Account. Check your connection and try again.",
+      );
     }
     // Every session is gone already; this forgets this device's, on
     // purpose, so no "signed out" notice follows.
@@ -35,26 +37,37 @@ export function DeleteAccountForm({ onDeleted }: { onDeleted: () => void }) {
   return (
     <>
       <Body testID="delete-account-kept">
-        Your Account is deleted straight away, and every device is signed out. Your email address is erased. Your Prayer Requests, Updates
-        and Comments stay with your Teams, credited to "Former member", and your Prayer Requests are Archived. Teammates may still
-        recognise what you wrote.
+        Your Account is deleted straight away, and every device is signed out. Your email address is erased. Your Prayer
+        Requests, Updates and Comments stay with your Teams, credited to "Former member", and your Prayer Requests are
+        Archived. Teammates may still recognise what you wrote.
       </Body>
       <Checkbox testID="delete-account-content" checked={deleteContent} onChange={setDeleteContent}>
         <Body>Also delete all my Prayer Requests and Comments</Body>
       </Checkbox>
       {deleteContent ? (
         <Notice testID="delete-account-content-warning" tone="error">
-          This deletes your Prayer Requests with everyone's Comments and Updates on them, including the ones you posted for someone else,
-          and your Comments and Updates on everyone else's. It can't be undone.
+          This deletes your Prayer Requests with everyone's Comments and Updates on them, including the ones you posted
+          for someone else, and your Comments and Updates on everyone else's. It can't be undone.
         </Notice>
       ) : null}
-      <Field testID="delete-account-password" label="Password" kind="current-password" value={password} onChangeText={setPassword} />
+      <Field
+        testID="delete-account-password"
+        label="Password"
+        kind="current-password"
+        value={password}
+        onChangeText={setPassword}
+      />
       {problem ? (
         <Notice testID="delete-account-error" tone="error">
           {problem}
         </Notice>
       ) : null}
-      <Button testID="delete-account-submit" label="Delete my Account" busy={remove.isPending} onPress={() => void submit()} />
+      <Button
+        testID="delete-account-submit"
+        label="Delete my Account"
+        busy={remove.isPending}
+        onPress={() => void submit()}
+      />
     </>
   );
 }

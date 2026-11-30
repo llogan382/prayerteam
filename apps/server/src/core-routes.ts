@@ -11,17 +11,14 @@ export function coreRoutes(db: Database, minimumVersions: MinimumVersionsProvide
 
     // Liveness only: no database, and no app version check
     // (unversionedRoutes in version-check.ts).
-    api.get(
-      "/health",
-      { config: { public: true }, schema: { response: { 200: HealthResponse } } },
-      async () => ({ status: "ok" as const }),
-    );
+    api.get("/health", { config: { public: true }, schema: { response: { 200: HealthResponse } } }, async () => ({
+      status: "ok" as const,
+    }));
 
-    api.get(
-      "/meta",
-      { config: { public: true }, schema: { response: { 200: MetaResponse } } },
-      async () => ({ name: productName, minimumVersions: await minimumVersions() }),
-    );
+    api.get("/meta", { config: { public: true }, schema: { response: { 200: MetaResponse } } }, async () => ({
+      name: productName,
+      minimumVersions: await minimumVersions(),
+    }));
 
     // The signed-in Account (#32) and its Member, if any (#33).
     api.get("/me", { schema: { response: { 200: MeResponse } } }, async (request) => {

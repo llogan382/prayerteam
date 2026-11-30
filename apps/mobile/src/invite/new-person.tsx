@@ -18,7 +18,15 @@ function localProblem(body: { displayName: string; password: string; agreeToTerm
 
 // Someone with no Account: a display name, a password and the terms. The
 // email is the invite's, fixed (#43).
-export function NewPerson({ token, invite, onAccountExists }: { token: string; invite: EmailInviteView; onAccountExists: () => void }) {
+export function NewPerson({
+  token,
+  invite,
+  onAccountExists,
+}: {
+  token: string;
+  invite: EmailInviteView;
+  onAccountExists: () => void;
+}) {
   const accept = api.query.useMutation("post", "/api/email-invites/by-token/{token}/accept-new");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
@@ -44,8 +52,19 @@ export function NewPerson({ token, invite, onAccountExists }: { token: string; i
   return (
     <>
       <Body testID="invite-email">Your email: {invite.email}</Body>
-      <TextField testID="invite-display-name" label="Your name, as your Church will see it" value={displayName} onChangeText={setDisplayName} />
-      <Field testID="invite-password" label="Choose a password" kind="new-password" value={password} onChangeText={setPassword} />
+      <TextField
+        testID="invite-display-name"
+        label="Your name, as your Church will see it"
+        value={displayName}
+        onChangeText={setDisplayName}
+      />
+      <Field
+        testID="invite-password"
+        label="Choose a password"
+        kind="new-password"
+        value={password}
+        onChangeText={setPassword}
+      />
       <Checkbox testID="invite-terms" checked={agreed} onChange={setAgreed}>
         <Body>I agree to the terms of use.</Body>
         <TextLink testID="invite-terms-link" href="/terms">
@@ -57,7 +76,12 @@ export function NewPerson({ token, invite, onAccountExists }: { token: string; i
           {problem}
         </Notice>
       ) : null}
-      <Button testID="invite-join" label={`Join ${invite.church.name}`} busy={accept.isPending} onPress={() => void join()} />
+      <Button
+        testID="invite-join"
+        label={`Join ${invite.church.name}`}
+        busy={accept.isPending}
+        onPress={() => void join()}
+      />
     </>
   );
 }

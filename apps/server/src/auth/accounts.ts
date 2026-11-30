@@ -35,7 +35,10 @@ export interface Accounts {
   // since open sign-up is off. The joining flows (Invite Link, Email Invite)
   // and the seed call it. The email is normalised; a taken one (whatever
   // its case) throws AccountEmailTakenError, even when two creates race.
-  create(input: { email: string; password: string; displayName: string }, options?: CreateAccountOptions): Promise<Account>;
+  create(
+    input: { email: string; password: string; displayName: string },
+    options?: CreateAccountOptions,
+  ): Promise<Account>;
   // Signs an Account in on this request's reply, as POST
   // /api/auth/sign-in/email does: the session cookie is set (#43).
   signIn(request: FastifyRequest, reply: FastifyReply, credentials: { email: string; password: string }): Promise<void>;

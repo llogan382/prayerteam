@@ -37,7 +37,12 @@ export function Entry({ entry, canDelete }: { entry: ThreadEntry; canDelete: boo
           {isUpdate ? `UPDATE from ${authorName(entry.author)}` : authorName(entry.author)} · {timeAgo(entry.createdAt)}
         </Text>
         {canDelete ? (
-          <Pressable testID="thread-entry-delete" accessibilityRole="button" accessibilityLabel={`Delete your ${noun}`} onPress={onDelete}>
+          <Pressable
+            testID="thread-entry-delete"
+            accessibilityRole="button"
+            accessibilityLabel={`Delete your ${noun}`}
+            onPress={onDelete}
+          >
             <Text style={styles.delete}>Delete</Text>
           </Pressable>
         ) : null}
@@ -57,7 +62,14 @@ export function Entry({ entry, canDelete }: { entry: ThreadEntry; canDelete: boo
 const styles = StyleSheet.create({
   entry: { gap: 4, borderBottomWidth: 1, borderColor: "#f5f5f4", paddingBottom: 12 },
   entryBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  update: { borderRadius: 8, borderBottomWidth: 0, backgroundColor: "#fffbeb", borderLeftWidth: 3, borderLeftColor: "#f59e0b", padding: 12 },
+  update: {
+    borderRadius: 8,
+    borderBottomWidth: 0,
+    backgroundColor: "#fffbeb",
+    borderLeftWidth: 3,
+    borderLeftColor: "#f59e0b",
+    padding: 12,
+  },
   meta: { fontSize: 12, color: "#a8a29e" },
   updateMeta: { color: "#b45309", fontWeight: "600" },
   delete: { fontSize: 12, color: "#dc2626" },

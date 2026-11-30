@@ -30,20 +30,30 @@ export function notificationRoutes(db: Database): FastifyPluginAsync {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const config = { member: true };
 
-    api.get("/notifications", { config, schema: { querystring: ListQuery, response: { 200: NotificationPage } } }, async (request) => {
-      const viewer = memberViewer(request);
-      const page = await listPagination.page(request.query, (after, limit) => listNotifications(db, viewer, { after, limit }));
-      return { items: page.items.map((entry) => entry.item), nextCursor: page.nextCursor };
-    });
+    api.get(
+      "/notifications",
+      { config, schema: { querystring: ListQuery, response: { 200: NotificationPage } } },
+      async (request) => {
+        const viewer = memberViewer(request);
+        const page = await listPagination.page(request.query, (after, limit) =>
+          listNotifications(db, viewer, { after, limit }),
+        );
+        return { items: page.items.map((entry) => entry.item), nextCursor: page.nextCursor };
+      },
+    );
 
     api.get("/notifications/unread-count", { config, schema: { response: { 200: UnreadCount } } }, async (request) => ({
       count: await unreadNotificationCount(db, memberViewer(request)),
     }));
 
-    api.put("/notifications/:id/read", { config, schema: { params: IdParams, response: { 204: z.null() } } }, async (request, reply) => {
-      written(await markNotificationRead(db, memberViewer(request), request.params.id));
-      return reply.code(204).send(null);
-    });
+    api.put(
+      "/notifications/:id/read",
+      { config, schema: { params: IdParams, response: { 204: z.null() } } },
+      async (request, reply) => {
+        written(await markNotificationRead(db, memberViewer(request), request.params.id));
+        return reply.code(204).send(null);
+      },
+    );
 
     api.put("/notifications/read", { config, schema: { response: { 204: z.null() } } }, async (request, reply) => {
       await markAllNotificationsRead(db, memberViewer(request));
@@ -51,7 +61,10 @@ export function notificationRoutes(db: Database): FastifyPluginAsync {
     });
 
     // Follow by hand, or unfollow, which automatic follows then respect.
-    for (const [method, isFollowing] of [["put", true], ["delete", false]] as const) {
+    for (const [method, isFollowing] of [
+      ["put", true],
+      ["delete", false],
+    ] as const) {
       api[method](
         "/prayer-requests/:id/following",
         { config, schema: { params: IdParams, response: { 200: PrayerRequest } } },

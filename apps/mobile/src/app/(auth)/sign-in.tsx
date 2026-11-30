@@ -57,9 +57,7 @@ export default function SignIn() {
       <TextLink testID="sign-in-forgot-password" href="/forgot-password">
         Forgot password?
       </TextLink>
-      <Body testID="sign-in-invitation">
-        New to {productName}? You join through an invitation from your Church.
-      </Body>
+      <Body testID="sign-in-invitation">New to {productName}? You join through an invitation from your Church.</Body>
     </Screen>
   );
 }

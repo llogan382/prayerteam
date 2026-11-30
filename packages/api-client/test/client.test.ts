@@ -80,7 +80,9 @@ describe("API client", () => {
     [403, "internal_error", 502],
     [418, "internal_error", 502],
   ])("turns a %i that isn't a problem into %s %i", async (status, code, problemStatus) => {
-    const { api } = clientAnswering(() => new Response("<html>proxy</html>", { status, headers: { "content-type": "text/html" } }));
+    const { api } = clientAnswering(
+      () => new Response("<html>proxy</html>", { status, headers: { "content-type": "text/html" } }),
+    );
     const { error } = await api.client.GET("/api/meta");
     expect(Problem.strict().parse(error)).toMatchObject({ code, status: problemStatus });
   });

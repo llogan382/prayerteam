@@ -35,7 +35,9 @@ export const emailInvite = pgTable(
   },
   (table) => [
     // One pending invite per address per Church.
-    uniqueIndex("email_invite_one_pending").on(table.churchId, table.email).where(sql`${table.status} = 'pending'`),
+    uniqueIndex("email_invite_one_pending")
+      .on(table.churchId, table.email)
+      .where(sql`${table.status} = 'pending'`),
     index("email_invite_church_created_idx").on(table.churchId, table.createdAt.desc(), table.id.desc()),
   ],
 );

@@ -70,7 +70,12 @@ export function sessionCookie(response: LightMyRequestResponse) {
 // Signs in through the HTTP API. By default as the web app on `origin`;
 // pass other headers to sign in as a native app does.
 export async function signIn(app: App, email: string, password: string, headers: Record<string, string> = { origin }) {
-  const response = await app.inject({ method: "POST", url: "/api/auth/sign-in/email", headers, payload: { email, password } });
+  const response = await app.inject({
+    method: "POST",
+    url: "/api/auth/sign-in/email",
+    headers,
+    payload: { email, password },
+  });
   return { response, ...sessionCookie(response) };
 }
 

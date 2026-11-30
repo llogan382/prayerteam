@@ -17,7 +17,11 @@ describe("native apps", () => {
     expect(result.json()).toMatchObject({ id: account.id });
 
     // A cookie-authenticated auth request from the app passes the origin check.
-    const signOut = await app.inject({ method: "POST", url: "/api/auth/sign-out", headers: { ...native, cookie: cookie! } });
+    const signOut = await app.inject({
+      method: "POST",
+      url: "/api/auth/sign-out",
+      headers: { ...native, cookie: cookie! },
+    });
     expect(signOut.statusCode).toBe(200);
     expectProblem(await me(app, cookie, native), "unauthenticated");
   });

@@ -33,9 +33,13 @@ export function updateRoutes(db: Database): FastifyPluginAsync {
       },
     );
 
-    api.delete("/updates/:id", { config, schema: { params: Params, response: { 204: z.null() } } }, async (request, reply) => {
-      written(await deleteUpdate(db, memberViewer(request), request.params.id));
-      return reply.code(204).send(null);
-    });
+    api.delete(
+      "/updates/:id",
+      { config, schema: { params: Params, response: { 204: z.null() } } },
+      async (request, reply) => {
+        written(await deleteUpdate(db, memberViewer(request), request.params.id));
+        return reply.code(204).send(null);
+      },
+    );
   };
 }

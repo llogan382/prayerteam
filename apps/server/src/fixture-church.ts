@@ -42,7 +42,9 @@ export interface BuiltChurch {
   members: Record<string, BuiltMember>;
 }
 
-export type CreateFixtureAccount = (input?: Pick<MemberSpec, "email" | "displayName" | "password">) => Promise<Account & { password: string }>;
+export type CreateFixtureAccount = (
+  input?: Pick<MemberSpec, "email" | "displayName" | "password">,
+) => Promise<Account & { password: string }>;
 
 export function teamIds(church: { teams: Record<string, string> }, names: readonly string[]): string[] {
   return names.map((name) => {

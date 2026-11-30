@@ -12,7 +12,10 @@ import { Button, Notice } from "../ui";
 
 type Kind = "comment" | "update";
 
-const words: Record<Kind, { schema: typeof NewComment | typeof NewUpdate; label: string; post: string; noun: string; plural: string }> = {
+const words: Record<
+  Kind,
+  { schema: typeof NewComment | typeof NewUpdate; label: string; post: string; noun: string; plural: string }
+> = {
   comment: { schema: NewComment, label: "Add a Comment", post: "Post Comment", noun: "Comment", plural: "Comments" },
   update: { schema: NewUpdate, label: "Share an Update", post: "Post Update", noun: "Update", plural: "Updates" },
 };

@@ -58,7 +58,10 @@ export async function createAccount(
   const email = normaliseEmail(input.email);
   const password = await context.password.hash(input.password);
   const write = async (tx: Transaction) => {
-    const [taken] = await tx.select({ id: authSchema.account.id }).from(authSchema.account).where(eq(authSchema.account.email, email));
+    const [taken] = await tx
+      .select({ id: authSchema.account.id })
+      .from(authSchema.account)
+      .where(eq(authSchema.account.email, email));
     if (taken) throw new AccountEmailTakenError();
     const [user] = await tx
       .insert(authSchema.account)
@@ -70,7 +73,9 @@ export async function createAccount(
         termsAcceptedAt: options.terms?.acceptedAt ?? null,
       })
       .returning();
-    await tx.insert(authSchema.credential).values({ userId: user!.id, providerId: "credential", accountId: user!.id, password });
+    await tx
+      .insert(authSchema.credential)
+      .values({ userId: user!.id, providerId: "credential", accountId: user!.id, password });
     return toAccount(user!);
   };
   try {

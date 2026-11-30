@@ -26,7 +26,10 @@ export default function Feed() {
       <TeamHeader
         churchName={me.data?.member?.church.name}
         isChurchAdmin={me.data?.member?.isChurchAdmin === true}
-        teams={items} team={team} tab={tab} />
+        teams={items}
+        team={team}
+        tab={tab}
+      />
       <JoinedNote />
       {team ? (
         <Cards teamId={team.id} tab={tab} />

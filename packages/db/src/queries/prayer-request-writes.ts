@@ -36,7 +36,10 @@ export async function postPrayerRequest(
           details: sql`${input.details || null}::text`.as("details"),
         })
         .from(team)
-        .innerJoin(teamMembership, and(eq(teamMembership.teamId, team.id), eq(teamMembership.memberId, viewer.member.id)))
+        .innerJoin(
+          teamMembership,
+          and(eq(teamMembership.teamId, team.id), eq(teamMembership.memberId, viewer.member.id)),
+        )
         .where(and(eq(team.id, teamId), eq(team.churchId, viewer.member.churchId))),
     )
     .returning({ id: prayerRequest.id });
@@ -55,7 +58,10 @@ export type RequesterChange = "mark_answered" | "unmark_answered" | "archive" | 
 
 const changes: Record<RequesterChange, { set: PgUpdateSetSource<typeof prayerRequest>; where?: SQL }> = {
   // Keeps the first time it was marked.
-  mark_answered: { set: { answeredAt: sql`coalesce(${prayerRequest.answeredAt}, now())` }, where: isNull(prayerRequest.archivedAt) },
+  mark_answered: {
+    set: { answeredAt: sql`coalesce(${prayerRequest.answeredAt}, now())` },
+    where: isNull(prayerRequest.archivedAt),
+  },
   unmark_answered: { set: { answeredAt: null }, where: isNull(prayerRequest.archivedAt) },
   // Starts the retention clock (ADR 0008). answered_at stays, so
   // un-archiving restores the right tab.
@@ -81,19 +87,15 @@ export async function changePrayerRequest(
   const updated = await db
     .update(prayerRequest)
     .set(set)
-    .where(
-      and(
-        eq(prayerRequest.id, id),
-        managedBy(viewer),
-        inArray(prayerRequest.teamId, visibleTeams),
-        where,
-      ),
-    )
+    .where(and(eq(prayerRequest.id, id), managedBy(viewer), inArray(prayerRequest.teamId, visibleTeams), where))
     // Postgres 18's OLD: the row as it was before this statement.
     .returning({ wasAnswered: sql<boolean>`old.answered_at is not null` });
   const current = await getPrayerRequest(db, viewer, id);
   if (updated.length > 0) {
-    return { ok: true, value: { request: current!, newlyAnswered: change === "mark_answered" && !updated[0]!.wasAnswered } };
+    return {
+      ok: true,
+      value: { request: current!, newlyAnswered: change === "mark_answered" && !updated[0]!.wasAnswered },
+    };
   }
   // Zero rows: the viewer's own request that is Archived, or anything else,
   // which is not_found whether it exists or not.

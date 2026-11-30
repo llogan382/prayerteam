@@ -16,7 +16,12 @@ export { deleteComment, postComment } from "./queries/comments.ts";
 export { deleteUpdate, postUpdate } from "./queries/updates.ts";
 export { requestThread } from "./queries/thread.ts";
 export { setFollowing } from "./queries/following.ts";
-export { listNotifications, markAllNotificationsRead, markNotificationRead, unreadNotificationCount } from "./queries/notifications.ts";
+export {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  unreadNotificationCount,
+} from "./queries/notifications.ts";
 export { getNotificationSettings, setNotificationSettings } from "./queries/notification-settings.ts";
 export { registerPushToken, removePushToken } from "./queries/push-tokens.ts";
 export type { Refused, Written } from "./queries/outcome.ts";

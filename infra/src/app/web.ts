@@ -32,9 +32,7 @@ export function web(parts: AppParts): cloudfront.Distribution {
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
       responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-      functionAssociations: [
-        { function: spaRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
-      ],
+      functionAssociations: [{ function: spaRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
     },
     additionalBehaviors: {
       "/api/*": {

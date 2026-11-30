@@ -27,9 +27,16 @@ describe("posting a Prayer Request for a Submitter", () => {
     expect(posted.submitter).toEqual({ kind: "named", name: "Ruth Field", email: "ruth@example.org" });
 
     const url = `/api/prayer-requests/${posted.id}`;
-    expect((await church.as.pat.get(url)).json().submitter).toEqual({ kind: "named", name: "Ruth Field", email: "ruth@example.org" });
+    expect((await church.as.pat.get(url)).json().submitter).toEqual({
+      kind: "named",
+      name: "Ruth Field",
+      email: "ruth@example.org",
+    });
     expect((await church.as.bob.get(url)).json().submitter).toEqual({ kind: "named", name: "Ruth Field" });
-    expect((await church.as.bob.get(feedUrl(team))).json().items[0].submitter).toEqual({ kind: "named", name: "Ruth Field" });
+    expect((await church.as.bob.get(feedUrl(team))).json().items[0].submitter).toEqual({
+      kind: "named",
+      name: "Ruth Field",
+    });
   });
 
   it("treats an empty email as none", async () => {
@@ -49,13 +56,18 @@ describe("posting a Prayer Request for a Submitter", () => {
     });
     expect(response.statusCode, response.body).toBe(201);
     expect(response.json().submitter).toEqual({ kind: "anonymous" });
-    expect((await church.as.bob.get(feedUrl(church.teams.Everyone!))).json().items[0].submitter).toEqual({ kind: "anonymous" });
+    expect((await church.as.bob.get(feedUrl(church.teams.Everyone!))).json().items[0].submitter).toEqual({
+      kind: "anonymous",
+    });
   });
 
   it("lets the Requester manage it as their own", async () => {
     const church = await churchWithTeam();
     const posted = (
-      await church.as.ann.post(feedUrl(church.teams.Everyone!), { title: "Pray for Ruth", submitter: { kind: "named", name: "Ruth" } })
+      await church.as.ann.post(feedUrl(church.teams.Everyone!), {
+        title: "Pray for Ruth",
+        submitter: { kind: "named", name: "Ruth" },
+      })
     ).json();
     const answered = await church.as.ann.put(`/api/prayer-requests/${posted.id}/answered`);
     expect(answered.statusCode, answered.body).toBe(200);
@@ -72,7 +84,10 @@ describe("posting a Prayer Request for a Submitter", () => {
     ["an unknown kind", { kind: "member" }, "submitter.kind"],
   ])("refuses %s with validation_failed naming the field", async (_, submitter, path) => {
     const church = await churchWithTeam();
-    const problem = expectProblem(await church.as.ann.post(feedUrl(church.teams.Everyone!), { title: "Fine", submitter }), "validation_failed");
+    const problem = expectProblem(
+      await church.as.ann.post(feedUrl(church.teams.Everyone!), { title: "Fine", submitter }),
+      "validation_failed",
+    );
     expect(problem.errors?.map((error) => error.path)).toEqual([path]);
   });
 });

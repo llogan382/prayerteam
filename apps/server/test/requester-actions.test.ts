@@ -70,7 +70,8 @@ describe("the requester's actions", () => {
       expectProblem(response, "not_found");
     }
     await church.as.ann.put(url("archived"));
-    for (const [method, action] of requesterWrites) expectProblem(await send(church.as[who], method, url(action)), "not_found");
+    for (const [method, action] of requesterWrites)
+      expectProblem(await send(church.as[who], method, url(action)), "not_found");
     expect(await state()).toBe("archived");
     const missing = await church.as.bob.put(`/api/prayer-requests/${randomUUID()}/answered`);
     expect((await church.as.bob.put(`/api/prayer-requests/${request.id}/answered`)).json()).toEqual(missing.json());
@@ -84,7 +85,9 @@ describe("writes from outside the Team", () => {
       teams: ["A", "B"],
       members: { ben: { teams: ["B"] }, amy: { teams: ["A"] }, pat: { churchAdmin: true, teams: ["A"] } },
     });
-    const request: PrayerRequest = (await church.as.ben.post(`/api/teams/${church.teams.B}/prayer-requests`, { title: "In B" })).json();
+    const request: PrayerRequest = (
+      await church.as.ben.post(`/api/teams/${church.teams.B}/prayer-requests`, { title: "In B" })
+    ).json();
     const missing = (await church.as.amy.put(`/api/prayer-requests/${randomUUID()}/answered`)).json();
     for (const who of ["amy", "pat"] as const) {
       for (const [method, action] of requesterWrites) {
@@ -92,6 +95,8 @@ describe("writes from outside the Team", () => {
         expect(expectProblem(response, "not_found"), `${who} ${method} ${action}`).toEqual(missing);
       }
     }
-    expect(((await church.as.ben.get(`/api/prayer-requests/${request.id}`)).json() as PrayerRequest).state).toBe("active");
+    expect(((await church.as.ben.get(`/api/prayer-requests/${request.id}`)).json() as PrayerRequest).state).toBe(
+      "active",
+    );
   });
 });

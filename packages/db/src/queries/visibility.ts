@@ -28,7 +28,10 @@ export function managedBy(viewer: MemberViewer): SQL {
   const own = eq(prayerRequest.requesterMemberId, viewer.member.id);
   if (!viewer.member.isChurchAdmin) return own;
   const fromFormerMember = sql`not exists (select 1 from ${member} where ${member.id} = ${prayerRequest.requesterMemberId} and ${member.accountId} is not null)`;
-  return or(own, and(eq(prayerRequest.forSubmitter, true), fromFormerMember, notBlockedBy(viewer, prayerRequest.requesterMemberId)))!;
+  return or(
+    own,
+    and(eq(prayerRequest.forSubmitter, true), fromFormerMember, notBlockedBy(viewer, prayerRequest.requesterMemberId)),
+  )!;
 }
 
 // A Prayer Request a Member of its Team may write on (#57): one the viewer

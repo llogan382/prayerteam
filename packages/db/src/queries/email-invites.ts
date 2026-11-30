@@ -59,7 +59,9 @@ export async function sendEmailInvite(
       .select({ id: emailInvite.id })
       .from(emailInvite)
       .innerJoin(member, asChurchAdmin(viewer))
-      .where(and(eq(emailInvite.churchId, member.churchId), eq(emailInvite.email, email), eq(emailInvite.status, "pending")));
+      .where(
+        and(eq(emailInvite.churchId, member.churchId), eq(emailInvite.email, email), eq(emailInvite.status, "pending")),
+      );
     return refused(pending ? "invite_already_pending" : "not_found");
   }
   const id = inserted[0]!.id;

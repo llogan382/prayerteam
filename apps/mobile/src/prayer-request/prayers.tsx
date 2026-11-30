@@ -39,7 +39,13 @@ export function Prayers({ request }: { request: PrayerRequest }) {
   return (
     <View style={styles.panel}>
       {canPray ? (
-        <Pressable testID="prayer-request-pray" accessibilityRole="button" disabled={pray.isPending} onPress={onPray} style={styles.button}>
+        <Pressable
+          testID="prayer-request-pray"
+          accessibilityRole="button"
+          disabled={pray.isPending}
+          onPress={onPray}
+          style={styles.button}
+        >
           <Text style={styles.buttonText}>{request.prayers.viewerHasPrayed ? "🙏 Pray again" : "🙏 I prayed"}</Text>
         </Pressable>
       ) : null}

@@ -51,7 +51,11 @@ type Row = Awaited<ReturnType<typeof visibleRequests>>[number];
 function submitterOf(row: Row, seesEmail: boolean): PrayerRequestSubmitter | null {
   if (!row.forSubmitter) return null;
   if (row.submitterName === null) return { kind: "anonymous" };
-  return { kind: "named", name: row.submitterName, ...(seesEmail && row.submitterEmail !== null && { email: row.submitterEmail }) };
+  return {
+    kind: "named",
+    name: row.submitterName,
+    ...(seesEmail && row.submitterEmail !== null && { email: row.submitterEmail }),
+  };
 }
 
 export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {

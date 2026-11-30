@@ -39,7 +39,11 @@ export interface Draft {
 function submitterOf(draft: Draft) {
   if (draft.forWhom === "anonymous") return { kind: "anonymous" as const };
   if (draft.forWhom === "named") {
-    return { kind: "named" as const, name: draft.submitterName, ...(draft.submitterEmail.trim() && { email: draft.submitterEmail }) };
+    return {
+      kind: "named" as const,
+      name: draft.submitterName,
+      ...(draft.submitterEmail.trim() && { email: draft.submitterEmail }),
+    };
   }
   return undefined;
 }
@@ -53,5 +57,7 @@ export function validate(draft: Draft) {
     ...(submitter && { submitter }),
   });
   if (parsed.success) return { body: parsed.data };
-  return { errors: fieldErrors(parsed.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }))) };
+  return {
+    errors: fieldErrors(parsed.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }))),
+  };
 }

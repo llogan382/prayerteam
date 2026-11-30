@@ -1,4 +1,11 @@
-import { type Database, liftRejoinBar, listChurchMembers, listRejoinBars, removeFromChurch, removeFromTeam } from "@prayerteam/db";
+import {
+  type Database,
+  liftRejoinBar,
+  listChurchMembers,
+  listRejoinBars,
+  removeFromChurch,
+  removeFromTeam,
+} from "@prayerteam/db";
 import { ChurchMemberList, RejoinBarList } from "@prayerteam/domain";
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";

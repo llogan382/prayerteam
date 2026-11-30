@@ -25,7 +25,14 @@ export async function runAttempt(job: AnyJob, fetched: FetchedJob<unknown>, deps
   const final = fetched.retryCount >= (job.retryLimit ?? 3);
   try {
     const payload = job.payload.parse(fetched.data);
-    await job.run(payload, { jobId: run.id, attempt: run.attempt, log, clock: deps.clock, db: deps.db, enqueue: deps.enqueue });
+    await job.run(payload, {
+      jobId: run.id,
+      attempt: run.attempt,
+      log,
+      clock: deps.clock,
+      db: deps.db,
+      enqueue: deps.enqueue,
+    });
     return { run, final, error: undefined };
   } catch (cause) {
     const error = cause instanceof Error ? cause : new Error(String(cause));

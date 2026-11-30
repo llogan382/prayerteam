@@ -44,12 +44,15 @@ describe("keyset pagination", () => {
     expect(pages.map((page) => page.items.length)).toEqual([10, 10, 5]);
   });
 
-  it.each([5, 25, 100])("ends with nextCursor null on the last page at limit %i, including an exact fit", async (limit) => {
-    const pages = await walk(numberList(25), limit);
-    expect(pages.at(-1)!.nextCursor).toBeNull();
-    expect(pages.slice(0, -1).every((page) => page.nextCursor !== null)).toBe(true);
-    expect(pages.flatMap((page) => page.items)).toEqual(ids(25));
-  });
+  it.each([5, 25, 100])(
+    "ends with nextCursor null on the last page at limit %i, including an exact fit",
+    async (limit) => {
+      const pages = await walk(numberList(25), limit);
+      expect(pages.at(-1)!.nextCursor).toBeNull();
+      expect(pages.slice(0, -1).every((page) => page.nextCursor !== null)).toBe(true);
+      expect(pages.flatMap((page) => page.items)).toEqual(ids(25));
+    },
+  );
 
   it("answers an empty list with one empty last page", async () => {
     expect(await numberList(0).page({})).toEqual({ items: [], nextCursor: null });

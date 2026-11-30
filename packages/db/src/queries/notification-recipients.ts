@@ -37,13 +37,23 @@ function candidates(db: Database, event: NotificationEvent): Promise<string[]> {
       );
     // Only the requester; other followers aren't told.
     case "prayed":
-      return memberIds(db.select({ id: prayerRequest.requesterMemberId }).from(prayerRequest).where(eq(prayerRequest.id, event.prayerRequestId)));
+      return memberIds(
+        db
+          .select({ id: prayerRequest.requesterMemberId })
+          .from(prayerRequest)
+          .where(eq(prayerRequest.id, event.prayerRequestId)),
+      );
     case "member_joined":
       return memberIds(
         db
           .select({ id: member.id })
           .from(member)
-          .where(and(eq(member.isChurchAdmin, true), sql`${member.churchId} = (select church_id from ${member} where id = ${event.actorMemberId}::uuid)`)),
+          .where(
+            and(
+              eq(member.isChurchAdmin, true),
+              sql`${member.churchId} = (select church_id from ${member} where id = ${event.actorMemberId}::uuid)`,
+            ),
+          ),
       );
   }
 }
@@ -68,10 +78,19 @@ export async function eventContext(db: Database, event: NotificationEvent) {
     .innerJoin(team, eq(team.id, prayerRequest.teamId))
     .where(eq(prayerRequest.id, event.prayerRequestId));
   if (!request) return null;
-  if (event.kind === "comment" && !(await exists(db.select({ id: comment.id }).from(comment).where(eq(comment.id, event.commentId))))) return null;
+  if (
+    event.kind === "comment" &&
+    !(await exists(db.select({ id: comment.id }).from(comment).where(eq(comment.id, event.commentId))))
+  )
+    return null;
   if (
     event.kind === "update" &&
-    !(await exists(db.select({ id: prayerRequestUpdate.id }).from(prayerRequestUpdate).where(eq(prayerRequestUpdate.id, event.updateId))))
+    !(await exists(
+      db
+        .select({ id: prayerRequestUpdate.id })
+        .from(prayerRequestUpdate)
+        .where(eq(prayerRequestUpdate.id, event.updateId)),
+    ))
   ) {
     return null;
   }
@@ -81,4 +100,3 @@ export async function eventContext(db: Database, event: NotificationEvent) {
 async function exists(query: Promise<unknown[]>): Promise<boolean> {
   return (await query).length > 0;
 }
-

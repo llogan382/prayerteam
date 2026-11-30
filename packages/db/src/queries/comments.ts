@@ -48,7 +48,11 @@ export async function postComment(
 
 // Delete Comment: only its author, on a request they can still see that
 // isn't Archived. Anyone else's, or a missing one, is not_found.
-export async function deleteComment(db: Database, viewer: MemberViewer, id: string): Promise<Written<null, "prayer_request_archived">> {
+export async function deleteComment(
+  db: Database,
+  viewer: MemberViewer,
+  id: string,
+): Promise<Written<null, "prayer_request_archived">> {
   const own = and(eq(comment.id, id), eq(comment.authorMemberId, viewer.member.id));
   const writable = threadRequests(db, viewer, isNull(prayerRequest.archivedAt)).as("writable");
   const deleted = await db

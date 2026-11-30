@@ -7,12 +7,14 @@ import { drainJobs, testApp } from "./app.ts";
 
 const Payload = z.object({ key: z.string() });
 
-const enqueue = (job: Job<{ key: string }>): FastifyPluginAsync => async (api) => {
-  api.post<{ Body: { key: string } }>("/test/enqueue", { config: { public: true } }, async (request) => {
-    await api.jobs.enqueue(job, { key: request.body.key });
-    return { ok: true };
-  });
-};
+const enqueue =
+  (job: Job<{ key: string }>): FastifyPluginAsync =>
+  async (api) => {
+    api.post<{ Body: { key: string } }>("/test/enqueue", { config: { public: true } }, async (request) => {
+      await api.jobs.enqueue(job, { key: request.body.key });
+      return { ok: true };
+    });
+  };
 
 describe("job options", () => {
   test("by default a failed job is retried after a delay, not straight away", async () => {

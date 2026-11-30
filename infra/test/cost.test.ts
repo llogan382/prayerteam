@@ -18,9 +18,7 @@ describe("cost guard", () => {
 
   it.each(templates)("%s stack has no interface VPC endpoints", (_, template) => {
     const endpoints = template.findResources("AWS::EC2::VPCEndpoint");
-    const interfaces = Object.values(endpoints).filter(
-      (e) => e.Properties.VpcEndpointType === "Interface",
-    );
+    const interfaces = Object.values(endpoints).filter((e) => e.Properties.VpcEndpointType === "Interface");
     expect(interfaces).toEqual([]);
   });
 

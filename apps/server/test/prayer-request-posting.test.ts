@@ -32,7 +32,12 @@ describe("posting a Prayer Request", () => {
     expect(bobsFeed.statusCode).toBe(200);
     expect(titles(bobsFeed)).toEqual(["Pray for our move", "Older request"]);
     expect(bobsFeed.json().items[0]).toEqual({ ...posted, isRequester: false, canManage: false, isFollowing: false });
-    expect((await church.as.bob.get(`/api/prayer-requests/${posted.id}`)).json()).toEqual({ ...posted, isRequester: false, canManage: false, isFollowing: false });
+    expect((await church.as.bob.get(`/api/prayer-requests/${posted.id}`)).json()).toEqual({
+      ...posted,
+      isRequester: false,
+      canManage: false,
+      isFollowing: false,
+    });
   });
 
   it("treats empty details as none", async () => {
@@ -49,7 +54,10 @@ describe("posting a Prayer Request", () => {
   ])("refuses %s with validation_failed naming the field", async (_, payload) => {
     const app = await testApp();
     const church = await testChurch(app, { members: { ann: {} } });
-    const problem = expectProblem(await church.as.ann.post(feedUrl(church.teams.Everyone!), payload), "validation_failed");
+    const problem = expectProblem(
+      await church.as.ann.post(feedUrl(church.teams.Everyone!), payload),
+      "validation_failed",
+    );
     const field = "details" in payload ? "details" : "title";
     expect(problem.errors?.map((error) => error.path)).toEqual([field]);
   });

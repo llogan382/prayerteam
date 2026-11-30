@@ -9,7 +9,11 @@ import { testChurch } from "./members.ts";
 // it, and emailed by the job like any other.
 async function setUp() {
   const app = await testApp({ jobs: true });
-  const church = await testChurch(app, { name: "Grace Fellowship", teams: ["Youth"], members: { ann: { teams: ["Youth"] } } });
+  const church = await testChurch(app, {
+    name: "Grace Fellowship",
+    teams: ["Youth"],
+    members: { ann: { teams: ["Youth"] } },
+  });
   const appoint = async (email: string) => {
     await app.inviteChurchAdmin(church.id, email);
     return newestToken(app, email);
@@ -24,7 +28,10 @@ describe("role-carrying invites", () => {
 
     const [email] = sentEmails(app);
     expect(email!.subject).toBe("You're invited to join Grace Fellowship on Prayer Team as a Church Admin");
-    expect((await viewInvite(app, token)).json()).toMatchObject({ inviterName: "Prayer Team", carriesChurchAdmin: true });
+    expect((await viewInvite(app, token)).json()).toMatchObject({
+      inviterName: "Prayer Team",
+      carriesChurchAdmin: true,
+    });
   });
 
   test("a new person becomes a Church Admin", async () => {
@@ -57,6 +64,8 @@ describe("role-carrying invites", () => {
     const { app, church, appoint } = await setUp();
     await appoint("twice@example.org");
 
-    await expect(app.inviteChurchAdmin(church.id, "TWICE@example.org")).rejects.toMatchObject({ problem: { code: "invite_already_pending" } });
+    await expect(app.inviteChurchAdmin(church.id, "TWICE@example.org")).rejects.toMatchObject({
+      problem: { code: "invite_already_pending" },
+    });
   });
 });

@@ -21,7 +21,7 @@ export function LeaveChurch() {
     confirm({
       title: `Leave ${church!.name}?`,
       message:
-        "Your Prayer Requests, Updates and Comments stay with your Teams, credited to \"Former member\", and your Prayer Requests are Archived. Teammates may still recognise what you wrote. To come back, you'll need a new invitation.",
+        'Your Prayer Requests, Updates and Comments stay with your Teams, credited to "Former member", and your Prayer Requests are Archived. Teammates may still recognise what you wrote. To come back, you\'ll need a new invitation.',
       confirm: "Leave Church",
       onConfirm: () => {
         setFailed(false);

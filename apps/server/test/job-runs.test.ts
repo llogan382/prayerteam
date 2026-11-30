@@ -28,12 +28,14 @@ function flakyJob(failures: number) {
   return { job, seen };
 }
 
-const enqueueOnce = (job: Job<{ secret: string }>): FastifyPluginAsync => async (api) => {
-  api.post("/test/enqueue", { config: { public: true } }, async () => {
-    await api.jobs.enqueue(job, { secret });
-    return { ok: true };
-  });
-};
+const enqueueOnce =
+  (job: Job<{ secret: string }>): FastifyPluginAsync =>
+  async (api) => {
+    api.post("/test/enqueue", { config: { public: true } }, async () => {
+      await api.jobs.enqueue(job, { secret });
+      return { ok: true };
+    });
+  };
 
 describe("job attempts", () => {
   test("a job that fails twice then succeeds completes on its third attempt", async () => {

@@ -11,7 +11,9 @@ const [hour, day] = [60 * 60 * 1000, 24 * 60 * 60 * 1000];
 async function setUp() {
   const clock = new TestClock("2027-01-10T12:00:00Z");
   const app = await testApp({ jobs: true, clock });
-  const church = await testChurch(app, { members: { pat: { churchAdmin: true, displayName: "Pat" }, sam: { churchAdmin: true }, ann: {} } });
+  const church = await testChurch(app, {
+    members: { pat: { churchAdmin: true, displayName: "Pat" }, sam: { churchAdmin: true }, ann: {} },
+  });
   const later = (ms: number) => clock.setTime(clock.now() + ms);
   const pending = async () => ((await church.as.sam.get("/api/church/email-invites")).json() as EmailInvitePage).items;
   return { app, church, later, pending };
@@ -25,7 +27,12 @@ describe("the pending list", () => {
     await sendInvite(app, church.as.pat, "two@example.org");
 
     expect(await pending()).toEqual([
-      expect.objectContaining({ email: "two@example.org", sentBy: { displayName: "Pat" }, isExpired: false, expiresAt: "2027-01-24T13:00:00.000Z" }),
+      expect.objectContaining({
+        email: "two@example.org",
+        sentBy: { displayName: "Pat" },
+        isExpired: false,
+        expiresAt: "2027-01-24T13:00:00.000Z",
+      }),
       expect.objectContaining({ email: "one@example.org", sentBy: { displayName: "Pat" } }),
     ]);
     expectProblem(await church.as.ann.get("/api/church/email-invites"), "not_found");
@@ -90,11 +97,18 @@ describe("the daily limit", () => {
   test("the 51st send in a day is refused; the next day it's allowed", async () => {
     const { church, later } = await setUp();
     for (let n = 1; n <= 50; n++) {
-      expect((await church.as.pat.post("/api/church/email-invites", { email: `person${n}@example.org` })).statusCode).toBe(201);
+      expect(
+        (await church.as.pat.post("/api/church/email-invites", { email: `person${n}@example.org` })).statusCode,
+      ).toBe(201);
     }
 
-    expectProblem(await church.as.pat.post("/api/church/email-invites", { email: "person51@example.org" }), "invite_limit_reached");
+    expectProblem(
+      await church.as.pat.post("/api/church/email-invites", { email: "person51@example.org" }),
+      "invite_limit_reached",
+    );
     await later(day);
-    expect((await church.as.pat.post("/api/church/email-invites", { email: "person51@example.org" })).statusCode).toBe(201);
+    expect((await church.as.pat.post("/api/church/email-invites", { email: "person51@example.org" })).statusCode).toBe(
+      201,
+    );
   });
 });

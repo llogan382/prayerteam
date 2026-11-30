@@ -71,7 +71,12 @@ export async function listEmailInvites(
 }
 
 // Cancel: a pending invite in the viewer's Church; its link then says so.
-export async function cancelEmailInvite(db: Database, viewer: MemberViewer, inviteId: string, now: Date): Promise<Written<void>> {
+export async function cancelEmailInvite(
+  db: Database,
+  viewer: MemberViewer,
+  inviteId: string,
+  now: Date,
+): Promise<Written<void>> {
   const updated = await db
     .update(emailInvite)
     .set({ status: "cancelled", cancelledAt: now })

@@ -14,7 +14,9 @@ async function setUp() {
   const fromBob = await post(church.as.bob, "Bob's request");
   await post(church.as.ann, "Ann's request");
   const feed = async (client: Client, query = "") =>
-    ((await client.get(`/api/teams/${team}/prayer-requests${query}`)).json() as PrayerRequestPage).items.map((item) => item.title);
+    ((await client.get(`/api/teams/${team}/prayer-requests${query}`)).json() as PrayerRequestPage).items.map(
+      (item) => item.title,
+    );
   const counts = async (client: Client) => (await client.get(`/api/teams/${team}/prayer-request-counts`)).json();
   return { app, church, team, fromBob, feed, counts };
 }
@@ -43,15 +45,27 @@ describe("Blocking a Member", () => {
     const { app, church, team, feed } = await setUp();
     const builder = fixtures(app);
     for (let i = 0; i < 6; i++) {
-      await builder.prayerRequest({ teamId: team, requesterMemberId: church.members.bob.id, title: `Bob ${i}`, archivedAt: new Date() });
-      await builder.prayerRequest({ teamId: team, requesterMemberId: church.members.cat.id, title: `Cat ${i}`, archivedAt: new Date() });
+      await builder.prayerRequest({
+        teamId: team,
+        requesterMemberId: church.members.bob.id,
+        title: `Bob ${i}`,
+        archivedAt: new Date(),
+      });
+      await builder.prayerRequest({
+        teamId: team,
+        requesterMemberId: church.members.cat.id,
+        title: `Cat ${i}`,
+        archivedAt: new Date(),
+      });
     }
     await church.as.ann.put(`/api/blocks/${church.members.bob.id}`);
     const walked: string[] = [];
     let cursor: string | null = null;
     do {
       const page: PrayerRequestPage = (
-        await church.as.ann.get(`/api/teams/${team}/prayer-requests?tab=archived&limit=2${cursor ? `&cursor=${cursor}` : ""}`)
+        await church.as.ann.get(
+          `/api/teams/${team}/prayer-requests?tab=archived&limit=2${cursor ? `&cursor=${cursor}` : ""}`,
+        )
       ).json();
       walked.push(...page.items.map((item) => item.title));
       cursor = page.nextCursor;

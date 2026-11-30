@@ -68,10 +68,18 @@ function Card({ request }: { request: PrayerRequest }) {
         </View>
       ) : null}
       <View style={styles.countRow}>
-        <Text testID="prayer-request-card-prayers" accessibilityLabel={`${request.prayers.people} prayed`} style={styles.counts}>
+        <Text
+          testID="prayer-request-card-prayers"
+          accessibilityLabel={`${request.prayers.people} prayed`}
+          style={styles.counts}
+        >
           🙏 {request.prayers.people}
         </Text>
-        <Text testID="prayer-request-card-comments" accessibilityLabel={`${request.commentCount} Comments`} style={styles.counts}>
+        <Text
+          testID="prayer-request-card-comments"
+          accessibilityLabel={`${request.commentCount} Comments`}
+          style={styles.counts}
+        >
           💬 {request.commentCount}
         </Text>
       </View>
@@ -81,12 +89,27 @@ function Card({ request }: { request: PrayerRequest }) {
 
 const styles = StyleSheet.create({
   cards: { paddingBottom: 120 },
-  card: { marginHorizontal: 12, marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: "#e7e5e4", backgroundColor: "white", padding: 16 },
+  card: {
+    marginHorizontal: 12,
+    marginTop: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e7e5e4",
+    backgroundColor: "white",
+    padding: 16,
+  },
   meta: { fontSize: 12, color: "#a8a29e" },
   title: { marginTop: 4, fontSize: 16, fontWeight: "600", color: "#1c1917" },
   details: { marginTop: 4, color: "#57534e" },
   // The latest Update, highlighted as in the thread (#57).
-  update: { marginTop: 8, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: "#f59e0b", backgroundColor: "#fffbeb", padding: 8 },
+  update: {
+    marginTop: 8,
+    borderRadius: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: "#f59e0b",
+    backgroundColor: "#fffbeb",
+    padding: 8,
+  },
   updateLabel: { fontSize: 11, fontWeight: "600", color: "#b45309" },
   updateBody: { marginTop: 2, color: "#44403c" },
   countRow: { marginTop: 8, flexDirection: "row", gap: 16 },

@@ -36,7 +36,12 @@ function recordingPushSender(): RecordingPushSender {
     },
     async receipts(ids) {
       return Object.fromEntries(
-        ids.map((id) => [id, unregisteredInReceipt.has(tickets.get(id) ?? "") ? { status: "error", error: "DeviceNotRegistered" } : { status: "ok" }]),
+        ids.map((id) => [
+          id,
+          unregisteredInReceipt.has(tickets.get(id) ?? "")
+            ? { status: "error", error: "DeviceNotRegistered" }
+            : { status: "ok" },
+        ]),
       );
     },
   };

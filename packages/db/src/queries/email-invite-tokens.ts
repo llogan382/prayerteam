@@ -50,7 +50,12 @@ export async function findEmailInvite(
   const [row] = options.lock ? await query.for("update", { of: emailInvite }) : await query;
   if (!row) return supersededOrMissing(db, tokenHash);
   if (row.status === "accepted") {
-    return { status: "accepted", acceptedAccountId: row.acceptedAccountId, churchId: row.churchId, churchName: row.churchName };
+    return {
+      status: "accepted",
+      acceptedAccountId: row.acceptedAccountId,
+      churchId: row.churchId,
+      churchName: row.churchName,
+    };
   }
   if (row.status === "cancelled") return { status: "cancelled" };
   if (row.expiresAt <= now) return { status: "expired" };
@@ -62,7 +67,12 @@ export async function findEmailInvite(
 // pending; once it is used or cancelled, the old link says that instead.
 async function supersededOrMissing(db: Database | Transaction, tokenHash: string): Promise<EmailInviteLookup> {
   const [old] = await db
-    .select({ status: emailInvite.status, acceptedAccountId: emailInvite.acceptedAccountId, churchId: church.id, churchName: church.name })
+    .select({
+      status: emailInvite.status,
+      acceptedAccountId: emailInvite.acceptedAccountId,
+      churchId: church.id,
+      churchName: church.name,
+    })
     .from(emailInviteSupersededToken)
     .innerJoin(emailInvite, eq(emailInvite.id, emailInviteSupersededToken.inviteId))
     .innerJoin(church, eq(church.id, emailInvite.churchId))
@@ -73,7 +83,12 @@ async function supersededOrMissing(db: Database | Transaction, tokenHash: string
 }
 
 // Marks a pending invite used by `accountId`.
-export async function markEmailInviteAccepted(tx: Transaction, inviteId: string, accountId: string, now: Date): Promise<void> {
+export async function markEmailInviteAccepted(
+  tx: Transaction,
+  inviteId: string,
+  accountId: string,
+  now: Date,
+): Promise<void> {
   await tx
     .update(emailInvite)
     .set({ status: "accepted", acceptedAt: now, acceptedAccountId: accountId })

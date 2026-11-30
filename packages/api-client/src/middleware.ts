@@ -1,6 +1,14 @@
 // The client's middleware (ADR 0002): app version headers, the session,
 // and every failure turned into a Problem.
-import { type AppPlatform, appPlatformHeader, appVersionHeader, isProblemStatus, Problem, problem, problemContentType } from "@prayerteam/domain";
+import {
+  type AppPlatform,
+  appPlatformHeader,
+  appVersionHeader,
+  isProblemStatus,
+  Problem,
+  problem,
+  problemContentType,
+} from "@prayerteam/domain";
 import type { Middleware } from "openapi-fetch";
 
 // The response's Problem, or undefined if its body isn't one.
@@ -80,7 +88,10 @@ export const errorsAsProblems: Middleware = {
     const detail = `The API answered with HTTP ${status}.`;
     if (status === 404) return problemResponse(problem("not_found", { detail }));
     return problemResponse(
-      problem("internal_error", { detail, ...(isProblemStatus("internal_error", status) ? { status } : { status: 502 }) }),
+      problem("internal_error", {
+        detail,
+        ...(isProblemStatus("internal_error", status) ? { status } : { status: 502 }),
+      }),
     );
   },
   onError() {

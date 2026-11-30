@@ -6,7 +6,9 @@ import { tabLabels } from "../prayer";
 
 // The Active / Answered / Archived tabs, each with its count.
 export function FeedTabs({ teamId, tab }: { teamId: string; tab: PrayerRequestState }) {
-  const counts = api.query.useQuery("get", "/api/teams/{teamId}/prayer-request-counts", { params: { path: { teamId } } });
+  const counts = api.query.useQuery("get", "/api/teams/{teamId}/prayer-request-counts", {
+    params: { path: { teamId } },
+  });
   return (
     <View style={styles.tabs}>
       {prayerRequestStates.map((t) => (

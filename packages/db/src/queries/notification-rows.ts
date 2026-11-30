@@ -40,7 +40,10 @@ function visibleTo(viewer: MemberViewer): SQL {
   const joinedVisible = viewer.member.isChurchAdmin ? isNotNull(actorAccount.id) : sql`false`;
   return and(
     eq(notification.recipientMemberId, viewer.member.id),
-    or(isNull(notification.prayerRequestId), and(teamVisibleTo(viewer), notBlockedBy(viewer, prayerRequest.requesterMemberId))),
+    or(
+      isNull(notification.prayerRequestId),
+      and(teamVisibleTo(viewer), notBlockedBy(viewer, prayerRequest.requesterMemberId)),
+    ),
     // A combined Prayed Mark entry counts many people, so Blocking its
     // latest one doesn't hide it; it never names them.
     or(eq(notification.kind, "prayed"), notBlockedBy(viewer, notification.actorMemberId)),

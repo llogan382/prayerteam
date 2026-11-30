@@ -73,7 +73,9 @@ export default function Compose() {
             Couldn't post your Prayer Request. Check your connection and try again.
           </Notice>
         ) : null}
-        {team ? <Button testID="compose-submit" label="Post" busy={form.posting} onPress={() => void form.submit(team)} /> : null}
+        {team ? (
+          <Button testID="compose-submit" label="Post" busy={form.posting} onPress={() => void form.submit(team)} />
+        ) : null}
       </ScrollView>
     </View>
   );

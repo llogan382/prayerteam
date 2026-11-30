@@ -21,7 +21,11 @@ describe("Email Invite privacy", () => {
   test("the invite email carries no Prayer Request content", async () => {
     const app = await testApp({ jobs: true });
     const church = await testChurch(app, { members: { pat: { churchAdmin: true }, ann: {} } });
-    await fixtures(app).prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: church.members.ann.id, title: "A private placeholder title" });
+    await fixtures(app).prayerRequest({
+      teamId: church.teams.Everyone!,
+      requesterMemberId: church.members.ann.id,
+      title: "A private placeholder title",
+    });
 
     await sendInvite(app, church.as.pat, "new@example.org");
 
@@ -50,7 +54,8 @@ describe("Email Invite privacy", () => {
 
   test("repeated lookups from one address are rate-limited", async () => {
     const app = await testApp({ auth: { ...testAuthConfig(origin), rateLimit: true } });
-    const look = () => app.inject({ method: "GET", url: "/api/email-invites/by-token/made-up-token", remoteAddress: "203.0.113.9" });
+    const look = () =>
+      app.inject({ method: "GET", url: "/api/email-invites/by-token/made-up-token", remoteAddress: "203.0.113.9" });
 
     for (let n = 0; n < 30; n++) expectProblem(await look(), "invite_not_found");
 

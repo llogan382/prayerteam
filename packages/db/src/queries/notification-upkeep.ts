@@ -23,7 +23,13 @@ export async function deletePushTokens(db: Database, tokens: readonly string[]):
 // registers its token each time it starts signed in.
 export async function cleanUpNotifications(db: Database, now: Date) {
   const cutoff = new Date(now.getTime() - retentionMs);
-  const entries = await db.delete(notification).where(lt(notification.createdAt, cutoff)).returning({ id: notification.id });
-  const tokens = await db.delete(pushToken).where(lt(pushToken.lastSeenAt, cutoff)).returning({ token: pushToken.token });
+  const entries = await db
+    .delete(notification)
+    .where(lt(notification.createdAt, cutoff))
+    .returning({ id: notification.id });
+  const tokens = await db
+    .delete(pushToken)
+    .where(lt(pushToken.lastSeenAt, cutoff))
+    .returning({ token: pushToken.token });
   return { entries: entries.length, tokens: tokens.length };
 }

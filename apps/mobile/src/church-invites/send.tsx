@@ -21,7 +21,8 @@ export function SendInvite({ onSent }: { onSent: () => void }) {
   const [result, setResult] = useState<{ tone: "error" | "success"; text: string }>();
 
   async function submit() {
-    if (!NewEmailInvite.safeParse({ email: email.trim() }).success) return setResult({ tone: "error", text: sendMessages.validation_failed! });
+    if (!NewEmailInvite.safeParse({ email: email.trim() }).success)
+      return setResult({ tone: "error", text: sendMessages.validation_failed! });
     try {
       await send.mutateAsync({ body: { email: email.trim() } });
       setResult({ tone: "success", text: `Invite sent to ${email.trim()}.` });
@@ -35,7 +36,14 @@ export function SendInvite({ onSent }: { onSent: () => void }) {
 
   return (
     <>
-      <Field testID="invites-email" label="Email address" kind="email" value={email} onChangeText={setEmail} onSubmitEditing={() => void submit()} />
+      <Field
+        testID="invites-email"
+        label="Email address"
+        kind="email"
+        value={email}
+        onChangeText={setEmail}
+        onSubmitEditing={() => void submit()}
+      />
       {result ? (
         <Notice testID={`invites-send-${result.tone}`} tone={result.tone}>
           {result.text}

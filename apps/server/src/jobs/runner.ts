@@ -20,7 +20,6 @@ export interface JobRunnerConfig {
   gracePeriodMs?: number;
 }
 
-
 export interface JobRunner {
   // Validates the payload, then queues the job, inside `tx` when given: it
   // commits or rolls back with the caller's write.

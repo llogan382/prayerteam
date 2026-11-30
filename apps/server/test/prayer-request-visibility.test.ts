@@ -29,7 +29,10 @@ describe("visibility", () => {
   it("lets a Church Admin read every Team in their Church", async () => {
     const { church, inB } = await twoTeams();
     expect(titles(await church.as.pat.get(feedUrl(church.teams.B!)))).toEqual(["Team B's request"]);
-    expect((await church.as.pat.get(`/api/prayer-requests/${inB.id}`)).json()).toMatchObject({ id: inB.id, isRequester: false });
+    expect((await church.as.pat.get(`/api/prayer-requests/${inB.id}`)).json()).toMatchObject({
+      id: inB.id,
+      isRequester: false,
+    });
   });
 
   it("keeps Churches apart, for Members and Church Admins", async () => {

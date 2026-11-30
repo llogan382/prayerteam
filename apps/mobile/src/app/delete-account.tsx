@@ -68,7 +68,12 @@ function SignInFirst() {
           {failureMessage(failure)}
         </Notice>
       ) : null}
-      <Button testID="delete-account-sign-in-submit" label="Sign in" busy={busy} onPress={() => void signIn(email, password)} />
+      <Button
+        testID="delete-account-sign-in-submit"
+        label="Sign in"
+        busy={busy}
+        onPress={() => void signIn(email, password)}
+      />
     </>
   );
 }

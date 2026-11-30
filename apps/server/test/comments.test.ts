@@ -75,7 +75,9 @@ describe("Comments", () => {
     const { church, request } = await churchWithRequest();
     await comment(church.as.bob, request.id, "Gone soon");
     await testDatabase.db.execute(sql`delete from prayer_request where id = ${request.id}`);
-    const left = await testDatabase.db.execute<{ n: number }>(sql`select count(*)::int as n from comment where prayer_request_id = ${request.id}`);
+    const left = await testDatabase.db.execute<{ n: number }>(
+      sql`select count(*)::int as n from comment where prayer_request_id = ${request.id}`,
+    );
     expect(left.rows).toEqual([{ n: 0 }]);
   });
 });

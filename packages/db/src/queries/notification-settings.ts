@@ -28,7 +28,11 @@ export async function getNotificationSettings(db: Database, viewer: MemberViewer
 }
 
 // Replaces every setting at once.
-export async function setNotificationSettings(db: Database, viewer: MemberViewer, input: NotificationSettings): Promise<NotificationSettings> {
+export async function setNotificationSettings(
+  db: Database,
+  viewer: MemberViewer,
+  input: NotificationSettings,
+): Promise<NotificationSettings> {
   const memberId = viewer.member.id;
   const switches = {
     newPrayerRequestsPush: input.push.newPrayerRequests,
@@ -38,7 +42,10 @@ export async function setNotificationSettings(db: Database, viewer: MemberViewer
   const mutable = new Set(viewer.member.teamIds);
   const muted = [...new Set(input.mutedTeamIds)].filter((teamId) => mutable.has(teamId));
   await db.transaction(async (tx) => {
-    await tx.insert(notificationSettings).values({ memberId, ...switches }).onConflictDoUpdate({ target: notificationSettings.memberId, set: switches });
+    await tx
+      .insert(notificationSettings)
+      .values({ memberId, ...switches })
+      .onConflictDoUpdate({ target: notificationSettings.memberId, set: switches });
     await tx.delete(mutedTeam).where(eq(mutedTeam.memberId, memberId));
     if (muted.length > 0) await tx.insert(mutedTeam).values(muted.map((teamId) => ({ memberId, teamId })));
   });

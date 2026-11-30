@@ -25,7 +25,12 @@ export interface EmailInviteToSend {
 // working token, moving any earlier one to the superseded list, and
 // restarts its 14 days from `now`. Null once the invite is no longer
 // pending, so a late job sends nothing.
-export async function issueEmailInviteToken(db: Database, inviteId: string, tokenHash: string, now: Date): Promise<EmailInviteToSend | null> {
+export async function issueEmailInviteToken(
+  db: Database,
+  inviteId: string,
+  tokenHash: string,
+  now: Date,
+): Promise<EmailInviteToSend | null> {
   return db.transaction(async (tx) => {
     const [invite] = await tx
       .select({

@@ -53,7 +53,11 @@ export default function Notifications() {
           keyExtractor={(entry) => entry.id}
           renderItem={({ item }) => <Entry entry={item} />}
           onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage()}
-          ListEmptyComponent={<Text testID="notifications-empty" style={styles.empty}>Nothing new in the last 30 days.</Text>}
+          ListEmptyComponent={
+            <Text testID="notifications-empty" style={styles.empty}>
+              Nothing new in the last 30 days.
+            </Text>
+          }
         />
       )}
     </View>
@@ -91,11 +95,27 @@ function Entry({ entry }: { entry: Notification }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fafaf9" },
-  bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderColor: "#e7e5e4", backgroundColor: "white", paddingHorizontal: 16, paddingVertical: 12 },
+  bar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    borderColor: "#e7e5e4",
+    backgroundColor: "white",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
   title: { fontSize: 16, fontWeight: "700", color: "#1c1917" },
   link: { color: "#4f46e5" },
   empty: { padding: 32, textAlign: "center", color: "#a8a29e" },
-  entry: { borderBottomWidth: 1, borderColor: "#e7e5e4", backgroundColor: "white", paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
+  entry: {
+    borderBottomWidth: 1,
+    borderColor: "#e7e5e4",
+    backgroundColor: "white",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 2,
+  },
   unread: { backgroundColor: "#eef2ff" },
   text: { color: "#44403c" },
   unreadText: { fontWeight: "600", color: "#1c1917" },

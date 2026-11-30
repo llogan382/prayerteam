@@ -49,7 +49,11 @@ function emailSender(): EmailSender {
   const from = setting("EMAIL_FROM", "Prayer Team <no-reply@prayerteam.example>");
   if (transport === "ses") return sesEmailSender({ region: setting("AWS_REGION", "us-east-1"), from });
   if (transport === "smtp") {
-    return smtpEmailSender({ host: setting("SMTP_HOST", "127.0.0.1"), port: Number(setting("SMTP_PORT", "1025")), from });
+    return smtpEmailSender({
+      host: setting("SMTP_HOST", "127.0.0.1"),
+      port: Number(setting("SMTP_PORT", "1025")),
+      from,
+    });
   }
   throw new Error(`EMAIL_TRANSPORT must be "ses" or "smtp", got ${JSON.stringify(transport)}`);
 }

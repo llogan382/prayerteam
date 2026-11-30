@@ -3,7 +3,10 @@
 import { cardTitles } from "./support/feed.ts";
 import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
-test("posting for someone who emailed in names them on the card and shows the Requester their email", async ({ page, fixtures }) => {
+test("posting for someone who emailed in names them on the card and shows the Requester their email", async ({
+  page,
+  fixtures,
+}) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   await signInToFeed(page, church.members.ann!);
 
@@ -28,7 +31,12 @@ test("posting for someone who emailed in names them on the card and shows the Re
 
 test("a request for an anonymous Submitter shows as for Anonymous, without an email", async ({ page, fixtures }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
-  await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: church.members.ann!.id, title: "For a family", submitter: {} });
+  await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: church.members.ann!.id,
+    title: "For a family",
+    submitter: {},
+  });
   await signInToFeed(page, church.members.bob!);
   await expect(page.getByText(/^Ann · for Anonymous · /)).toBeVisible();
   await cardTitles(page).first().click();

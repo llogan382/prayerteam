@@ -13,14 +13,19 @@ interface Message {
 async function emailsTo(to: string, count: number, what: string): Promise<Message[]> {
   let ids: string[] = [];
   await expect
-    .poll(async () => {
-      const search = await fetch(`${mailpitUrl}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
-      ids = ((await search.json()) as { messages: { ID: string }[] }).messages.map((message) => message.ID);
-      return ids.length;
-    }, { message: `${count} ${what} email(s) to ${to} in Mailpit`, timeout: 15_000 })
+    .poll(
+      async () => {
+        const search = await fetch(`${mailpitUrl}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+        ids = ((await search.json()) as { messages: { ID: string }[] }).messages.map((message) => message.ID);
+        return ids.length;
+      },
+      { message: `${count} ${what} email(s) to ${to} in Mailpit`, timeout: 15_000 },
+    )
     .toBe(count);
   // Mailpit lists newest first.
-  return Promise.all(ids.reverse().map(async (id) => (await (await fetch(`${mailpitUrl}/api/v1/message/${id}`)).json()) as Message));
+  return Promise.all(
+    ids.reverse().map(async (id) => (await (await fetch(`${mailpitUrl}/api/v1/message/${id}`)).json()) as Message),
+  );
 }
 
 function linkIn(message: Message, pattern: RegExp, to: string): string {

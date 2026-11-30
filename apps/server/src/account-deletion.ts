@@ -17,18 +17,25 @@ export function accountDeletionRoutes(db: Database, clock: Clock, rateLimit: boo
   return async (plugin) => {
     plugin
       .withTypeProvider<ZodTypeProvider>()
-      .post("/me/deletion", { schema: { body: AccountDeletion, response: { 204: z.null() } } }, async (request, reply) => {
-        const { account } = request.viewer;
-        // Per Account, so someone holding an unlocked phone can't guess the
-        // password.
-        if (rateLimit && (await countRequest(db, `account-deletion:${account.id}`, window, new Date(clock.now()))) > triesPerWindow) {
-          throw new ProblemError("rate_limited", "Too many tries. Try again later.");
-        }
-        if (!(await plugin.accounts.verifyPassword(account.id, request.body.password))) {
-          throw new ProblemError("incorrect_password", "That password is incorrect.");
-        }
-        await deleteAccount(db, request.viewer, { deleteContent: request.body.deleteContent });
-        return reply.code(204).send(null);
-      });
+      .post(
+        "/me/deletion",
+        { schema: { body: AccountDeletion, response: { 204: z.null() } } },
+        async (request, reply) => {
+          const { account } = request.viewer;
+          // Per Account, so someone holding an unlocked phone can't guess the
+          // password.
+          if (
+            rateLimit &&
+            (await countRequest(db, `account-deletion:${account.id}`, window, new Date(clock.now()))) > triesPerWindow
+          ) {
+            throw new ProblemError("rate_limited", "Too many tries. Try again later.");
+          }
+          if (!(await plugin.accounts.verifyPassword(account.id, request.body.password))) {
+            throw new ProblemError("incorrect_password", "That password is incorrect.");
+          }
+          await deleteAccount(db, request.viewer, { deleteContent: request.body.deleteContent });
+          return reply.code(204).send(null);
+        },
+      );
   };
 }

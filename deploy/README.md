@@ -17,16 +17,16 @@ Put `domain`, `originDomain`, `hostedZoneId` and `hostedZoneName` in `infra/cdk.
 
 `deploy.sh` and `compose.yaml` expect this from the `apps/server` image (#31, #32, rest of #34):
 
-| | |
-|---|---|
-| Commands | `serve` (default) starts the server with the job runner on. `migrate` applies Drizzle migrations, then the pg-boss schema, and exits non-zero on failure. |
-| Port | Listens on `$PORT` inside the container (`SERVER_PORT` in `deploy.sh`). Nothing publishes it. |
-| Readiness | `GET /api/health/ready` gives 200 only when the database answers and the job runner has started. `deploy.sh` probes it with `node -e fetch(...)` inside the container, so the image must have `node` on `PATH`. |
-| Shutdown | On SIGTERM, finish in-flight requests and jobs within `stop_grace_period` in `compose.yaml`. |
-| Environment | `serverEnvironment` in `infra/src/app/deploy-document.ts`, written to `/opt/prayerteam/server.env` by the deploy document. `DATABASE_SECRET_ARN` is the RDS-managed secret holding `username` and `password`. Secrets and minimum versions come from SSM under `SSM_PREFIX`. |
-| Push | `EXPO_ACCESS_TOKEN`, Expo Push Service's access token with enhanced push security on (#22), is required in production. Without it, locally and in Playwright, no push is sent and the in-app notification list works the same. |
-| Client IP | Requests pass through two proxies: CloudFront, then Caddy. Both append to `X-Forwarded-For`, so the server needs `TRUST_PROXY_HOPS=2` (Fastify's `trustProxy`; required in production). The client IP is then the entry CloudFront wrote, not whatever the client sent first. |
-| Memory | Each slot is capped at 320 MB, with `--max-old-space-size=224`. |
+|             |                                                                                                                                                                                                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commands    | `serve` (default) starts the server with the job runner on. `migrate` applies Drizzle migrations, then the pg-boss schema, and exits non-zero on failure.                                                                                                                     |
+| Port        | Listens on `$PORT` inside the container (`SERVER_PORT` in `deploy.sh`). Nothing publishes it.                                                                                                                                                                                 |
+| Readiness   | `GET /api/health/ready` gives 200 only when the database answers and the job runner has started. `deploy.sh` probes it with `node -e fetch(...)` inside the container, so the image must have `node` on `PATH`.                                                               |
+| Shutdown    | On SIGTERM, finish in-flight requests and jobs within `stop_grace_period` in `compose.yaml`.                                                                                                                                                                                  |
+| Environment | `serverEnvironment` in `infra/src/app/deploy-document.ts`, written to `/opt/prayerteam/server.env` by the deploy document. `DATABASE_SECRET_ARN` is the RDS-managed secret holding `username` and `password`. Secrets and minimum versions come from SSM under `SSM_PREFIX`.  |
+| Push        | `EXPO_ACCESS_TOKEN`, Expo Push Service's access token with enhanced push security on (#22), is required in production. Without it, locally and in Playwright, no push is sent and the in-app notification list works the same.                                                |
+| Client IP   | Requests pass through two proxies: CloudFront, then Caddy. Both append to `X-Forwarded-For`, so the server needs `TRUST_PROXY_HOPS=2` (Fastify's `trustProxy`; required in production). The client IP is then the entry CloudFront wrote, not whatever the client sent first. |
+| Memory      | Each slot is capped at 320 MB, with `--max-old-space-size=224`.                                                                                                                                                                                                               |
 
 ## First deploy (manual, once)
 

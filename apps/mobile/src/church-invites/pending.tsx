@@ -20,7 +20,11 @@ export function PendingInvites({ invites, onChange }: { invites: EmailInviteSumm
       onChange();
     } catch (error) {
       const { code } = error as Problem;
-      setFailure(code === "invite_limit_reached" ? "You've sent as many invites as you can today." : "Couldn't do that. Try again.");
+      setFailure(
+        code === "invite_limit_reached"
+          ? "You've sent as many invites as you can today."
+          : "Couldn't do that. Try again.",
+      );
     }
   }
 
@@ -32,13 +36,22 @@ export function PendingInvites({ invites, onChange }: { invites: EmailInviteSumm
           <Text style={styles.email}>{invite.email}</Text>
           <Text style={styles.meta}>
             Sent {day(invite.sentAt)}
-            {invite.sentBy ? ` by ${invite.sentBy.displayName}` : ""} · {invite.isExpired ? "Expired" : `Expires ${day(invite.expiresAt)}`}
+            {invite.sentBy ? ` by ${invite.sentBy.displayName}` : ""} ·{" "}
+            {invite.isExpired ? "Expired" : `Expires ${day(invite.expiresAt)}`}
           </Text>
           <View style={styles.actions}>
-            <Pressable testID={`invite-resend-${invite.email}`} accessibilityRole="button" onPress={() => void act(resend, invite.id)}>
+            <Pressable
+              testID={`invite-resend-${invite.email}`}
+              accessibilityRole="button"
+              onPress={() => void act(resend, invite.id)}
+            >
               <Text style={styles.action}>Resend</Text>
             </Pressable>
-            <Pressable testID={`invite-cancel-${invite.email}`} accessibilityRole="button" onPress={() => void act(cancel, invite.id)}>
+            <Pressable
+              testID={`invite-cancel-${invite.email}`}
+              accessibilityRole="button"
+              onPress={() => void act(cancel, invite.id)}
+            >
               <Text style={styles.action}>Cancel</Text>
             </Pressable>
           </View>

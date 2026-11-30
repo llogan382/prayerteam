@@ -1,4 +1,10 @@
-import { type Database, getNotificationSettings, registerPushToken, removePushToken, setNotificationSettings } from "@prayerteam/db";
+import {
+  type Database,
+  getNotificationSettings,
+  registerPushToken,
+  removePushToken,
+  setNotificationSettings,
+} from "@prayerteam/db";
 import { NotificationSettings, PushToken } from "@prayerteam/domain";
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -18,21 +24,35 @@ export function notificationSettingsRoutes(db: Database, clock: Clock): FastifyP
       getNotificationSettings(db, memberViewer(request)),
     );
 
-    api.put(url, { config: { member: true }, schema: { body: NotificationSettings, response: { 200: NotificationSettings } } }, async (request) =>
-      setNotificationSettings(db, memberViewer(request), request.body),
+    api.put(
+      url,
+      { config: { member: true }, schema: { body: NotificationSettings, response: { 200: NotificationSettings } } },
+      async (request) => setNotificationSettings(db, memberViewer(request), request.body),
     );
 
     // The app registers its token after sign-in, and each time it starts
     // signed in, which keeps the token from being pruned. Any signed-in
     // Account may: an Account with no Church just gets no pushes.
-    api.put("/me/push-tokens/:token", { schema: { params: TokenParams, response: { 204: z.null() } } }, async (request, reply) => {
-      await registerPushToken(db, request.viewer, { sessionId: request.sessionId, token: request.params.token, now: new Date(clock.now()) });
-      return reply.code(204).send(null);
-    });
+    api.put(
+      "/me/push-tokens/:token",
+      { schema: { params: TokenParams, response: { 204: z.null() } } },
+      async (request, reply) => {
+        await registerPushToken(db, request.viewer, {
+          sessionId: request.sessionId,
+          token: request.params.token,
+          now: new Date(clock.now()),
+        });
+        return reply.code(204).send(null);
+      },
+    );
 
-    api.delete("/me/push-tokens/:token", { schema: { params: TokenParams, response: { 204: z.null() } } }, async (request, reply) => {
-      await removePushToken(db, request.viewer, request.params.token);
-      return reply.code(204).send(null);
-    });
+    api.delete(
+      "/me/push-tokens/:token",
+      { schema: { params: TokenParams, response: { 204: z.null() } } },
+      async (request, reply) => {
+        await removePushToken(db, request.viewer, request.params.token);
+        return reply.code(204).send(null);
+      },
+    );
   };
 }

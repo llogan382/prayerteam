@@ -5,7 +5,11 @@ import { expectProblem } from "./problem.ts";
 
 // What the settings screen sends. Better Auth's client can also send
 // revokeOtherSessions, which must not matter.
-function changePassword(app: App, cookie: string, body: { currentPassword: string; newPassword: string; revokeOtherSessions?: boolean }) {
+function changePassword(
+  app: App,
+  cookie: string,
+  body: { currentPassword: string; newPassword: string; revokeOtherSessions?: boolean },
+) {
   return app.inject({ method: "POST", url: "/api/auth/change-password", headers: { origin, cookie }, payload: body });
 }
 
@@ -34,7 +38,11 @@ describe("changing the password", () => {
     const account = await testAccount(app);
     const here = await signIn(app, account.email, account.password);
     const elsewhere = await signIn(app, account.email, account.password);
-    await changePassword(app, here.cookie!, { currentPassword: account.password, newPassword, revokeOtherSessions: false });
+    await changePassword(app, here.cookie!, {
+      currentPassword: account.password,
+      newPassword,
+      revokeOtherSessions: false,
+    });
     expectProblem(await me(app, elsewhere.cookie), "unauthenticated");
   });
 

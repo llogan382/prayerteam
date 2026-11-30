@@ -8,8 +8,13 @@ import { expectProblem } from "./problem.ts";
 
 async function setUp() {
   const app = await testApp();
-  const church = await testChurch(app, { name: "Grace Fellowship", teams: ["Youth"], members: { pat: { churchAdmin: true }, ann: { teams: ["Youth"] } } });
-  const invite = (email: string, carriesChurchAdmin = false) => fixtures(app).emailInvite(church, { email, carriesChurchAdmin });
+  const church = await testChurch(app, {
+    name: "Grace Fellowship",
+    teams: ["Youth"],
+    members: { pat: { churchAdmin: true }, ann: { teams: ["Youth"] } },
+  });
+  const invite = (email: string, carriesChurchAdmin = false) =>
+    fixtures(app).emailInvite(church, { email, carriesChurchAdmin });
   return { app, church, invite };
 }
 
@@ -27,7 +32,10 @@ describe("accepting with an existing Account", () => {
     const { account, client } = await accountClient(app);
     const token = await invite(account.email);
 
-    expect((await accept(client, token)).json()).toEqual({ church: { id: church.id, name: "Grace Fellowship" }, defaultTeamId: church.teams.Everyone });
+    expect((await accept(client, token)).json()).toEqual({
+      church: { id: church.id, name: "Grace Fellowship" },
+      defaultTeamId: church.teams.Everyone,
+    });
     expect((await accept(client, token)).statusCode).toBe(200);
 
     const member = await memberOf(client);
@@ -41,7 +49,10 @@ describe("accepting with an existing Account", () => {
     const token = await invite("someone-else@example.org");
 
     expectProblem(await accept(client, token), "invite_for_another_account");
-    expectProblem(await app.inject({ method: "POST", url: `/api/email-invites/by-token/${token}/accept` }), "unauthenticated");
+    expectProblem(
+      await app.inject({ method: "POST", url: `/api/email-invites/by-token/${token}/accept` }),
+      "unauthenticated",
+    );
   });
 
   test("a Member of another Church is refused, and the invite waits until they've left", async () => {

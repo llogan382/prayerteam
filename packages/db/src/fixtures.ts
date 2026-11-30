@@ -54,7 +54,12 @@ export function createFixtures(db: Database) {
       });
     },
 
-    async addMember(input: { accountId: string; churchId: string; teamIds: readonly string[]; isChurchAdmin?: boolean }) {
+    async addMember(input: {
+      accountId: string;
+      churchId: string;
+      teamIds: readonly string[];
+      isChurchAdmin?: boolean;
+    }) {
       await checkTeams(input.churchId, input.teamIds);
       return db.transaction(async (tx) => {
         const [created] = await tx

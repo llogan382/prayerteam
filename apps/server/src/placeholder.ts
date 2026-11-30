@@ -19,12 +19,14 @@ const pagination = keysetPagination({
 });
 
 export const placeholderRoutes: FastifyPluginAsync = async (api) => {
-  api.withTypeProvider<ZodTypeProvider>().get(
-    "/placeholder-items",
-    { config: { public: true }, schema: { querystring: ListQuery, response: { 200: PlaceholderItemPage } } },
-    (request) =>
-      pagination.page(request.query, (after, limit) =>
-        items.filter((item) => after === undefined || item.id > after.afterId).slice(0, limit),
-      ),
-  );
+  api
+    .withTypeProvider<ZodTypeProvider>()
+    .get(
+      "/placeholder-items",
+      { config: { public: true }, schema: { querystring: ListQuery, response: { 200: PlaceholderItemPage } } },
+      (request) =>
+        pagination.page(request.query, (after, limit) =>
+          items.filter((item) => after === undefined || item.id > after.afterId).slice(0, limit),
+        ),
+    );
 };

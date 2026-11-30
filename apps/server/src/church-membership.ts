@@ -11,9 +11,13 @@ export function churchMembershipRoutes(db: Database): FastifyPluginAsync {
     // Leave my Church: the Account stays signed in, with no Church.
     plugin
       .withTypeProvider<ZodTypeProvider>()
-      .delete("/church/membership", { config: { member: true }, schema: { response: { 204: z.null() } } }, async (request, reply) => {
-        await leaveChurch(db, memberViewer(request));
-        return reply.code(204).send(null);
-      });
+      .delete(
+        "/church/membership",
+        { config: { member: true }, schema: { response: { 204: z.null() } } },
+        async (request, reply) => {
+          await leaveChurch(db, memberViewer(request));
+          return reply.code(204).send(null);
+        },
+      );
   };
 }

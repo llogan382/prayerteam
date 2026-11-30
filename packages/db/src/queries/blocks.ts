@@ -23,12 +23,21 @@ export async function listBlocks(db: Database, viewer: MemberViewer): Promise<Bl
 // Another Member of the viewer's Church who hasn't left (ADR 0010): the
 // only kind that can be Blocked.
 function blockable(viewer: MemberViewer, memberId: string) {
-  return and(eq(member.id, memberId), eq(member.churchId, viewer.member.churchId), ne(member.id, viewer.member.id), isNotNull(member.accountId));
+  return and(
+    eq(member.id, memberId),
+    eq(member.churchId, viewer.member.churchId),
+    ne(member.id, viewer.member.id),
+    isNotNull(member.accountId),
+  );
 }
 
 // Block: an existing Block is a no-op. Yourself, a Member of another Church
 // and an id that matches no one are all cannot_block, alike.
-export async function blockMember(db: Database, viewer: MemberViewer, memberId: string): Promise<Written<void, "cannot_block">> {
+export async function blockMember(
+  db: Database,
+  viewer: MemberViewer,
+  memberId: string,
+): Promise<Written<void, "cannot_block">> {
   const inserted = await db
     .insert(block)
     .select(

@@ -11,7 +11,11 @@ const day = 24 * 60 * 60 * 1000;
 
 // The viewer's own Member row, only while they are a Church Admin.
 export function asChurchAdmin(viewer: MemberViewer) {
-  return and(eq(member.id, viewer.member.id), eq(member.churchId, viewer.member.churchId), eq(member.isChurchAdmin, true));
+  return and(
+    eq(member.id, viewer.member.id),
+    eq(member.churchId, viewer.member.churchId),
+    eq(member.isChurchAdmin, true),
+  );
 }
 
 export interface SendLimits {

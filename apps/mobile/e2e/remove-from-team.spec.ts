@@ -3,7 +3,12 @@
 // their last Team can't be removed.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Church Admin removes a Member from one Team, and their request there turns Former member", async ({ page, fixtures, browser, baseURL }) => {
+test("a Church Admin removes a Member from one Team, and their request there turns Former member", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({
     name: "Grace Fellowship",
     teams: ["Youth"],

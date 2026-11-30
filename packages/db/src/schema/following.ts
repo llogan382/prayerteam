@@ -20,5 +20,8 @@ export const following = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (table) => [primaryKey({ columns: [table.memberId, table.prayerRequestId] }), index("following_prayer_request_id_idx").on(table.prayerRequestId)],
+  (table) => [
+    primaryKey({ columns: [table.memberId, table.prayerRequestId] }),
+    index("following_prayer_request_id_idx").on(table.prayerRequestId),
+  ],
 );

@@ -9,7 +9,15 @@ import { MemberTeams } from "./teams";
 
 // The Church's Members, each with their Teams and Remove from Church (#23),
 // apart from Church Admins, whom only the Platform Admin can remove.
-export function ChurchMembers({ churchName, members, onChange }: { churchName: string; members: ChurchMember[]; onChange: () => void }) {
+export function ChurchMembers({
+  churchName,
+  members,
+  onChange,
+}: {
+  churchName: string;
+  members: ChurchMember[];
+  onChange: () => void;
+}) {
   const remove = api.query.useMutation("delete", "/api/church/members/{memberId}");
   const confirm = useConfirm();
   const [failed, setFailed] = useState(false);
@@ -42,7 +50,12 @@ export function ChurchMembers({ churchName, members, onChange }: { churchName: s
               {member.isChurchAdmin ? <Text style={styles.role}> · Church Admin</Text> : null}
             </Text>
             {member.isChurchAdmin ? null : (
-              <Pressable testID={`member-remove-${member.id}`} accessibilityRole="button" disabled={remove.isPending} onPress={() => onRemove(member)}>
+              <Pressable
+                testID={`member-remove-${member.id}`}
+                accessibilityRole="button"
+                disabled={remove.isPending}
+                onPress={() => onRemove(member)}
+              >
                 <Text style={styles.action}>Remove</Text>
               </Pressable>
             )}

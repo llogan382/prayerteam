@@ -17,7 +17,11 @@ type PrayRefusal = "not_team_member" | "prayer_request_archived" | "cannot_pray_
 // Never idempotent: each call is another prayer. The viewer must see the
 // request, be a Member of its Team, not be its requester, and it must not
 // be Archived. A repeat prayer adds to the viewer's one row.
-export async function leavePrayedMark(db: Database, viewer: MemberViewer, id: string): Promise<Written<PrayerRequestPrayers, PrayRefusal>> {
+export async function leavePrayedMark(
+  db: Database,
+  viewer: MemberViewer,
+  id: string,
+): Promise<Written<PrayerRequestPrayers, PrayRefusal>> {
   const marked = await db
     .insert(prayedMark)
     .select(
@@ -25,7 +29,12 @@ export async function leavePrayedMark(db: Database, viewer: MemberViewer, id: st
         .select({ prayerRequestId: prayerRequest.id, memberId: sql`${viewer.member.id}::uuid`.as("member_id") })
         .from(prayerRequest)
         .innerJoin(team, eq(team.id, prayerRequest.teamId))
-        .where(and(writableByTeamMember(viewer, id), sql`${prayerRequest.requesterMemberId} is distinct from ${viewer.member.id}::uuid`)),
+        .where(
+          and(
+            writableByTeamMember(viewer, id),
+            sql`${prayerRequest.requesterMemberId} is distinct from ${viewer.member.id}::uuid`,
+          ),
+        ),
     )
     .onConflictDoUpdate({
       target: [prayedMark.prayerRequestId, prayedMark.memberId],
