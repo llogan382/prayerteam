@@ -22,8 +22,10 @@ describe("deploy files", () => {
 });
 
 describe("the deploy document", () => {
+  // Synthesized once, outside the test's timeout, as in the other files.
+  const { app } = synth();
+
   it("writes the settings the server reads from its environment in production", () => {
-    const { app } = synth();
     const document = onlyResource(app, "AWS::SSM::Document") as {
       Content: { mainSteps: [{ inputs: { runCommand: unknown[] } }] };
     };

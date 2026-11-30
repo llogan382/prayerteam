@@ -14,9 +14,9 @@ import { ProblemError } from "./problems.ts";
 // these too.
 export const unversionedRoutes: readonly string[] = ["/api/health", "/api/health/ready"];
 
-// Returns the current minimums. Production will read them from SSM and
-// refresh them every few minutes (#34); locally and in tests it returns
-// fixed values.
+// Returns the current minimums. Production reads them from SSM and
+// refreshes them every few minutes (production/minimum-versions.ts);
+// locally and in tests it returns fixed values.
 export type MinimumVersionsProvider = () => MinimumVersions | Promise<MinimumVersions>;
 
 // No platform has a minimum: for tests and the OpenAPI generator.
