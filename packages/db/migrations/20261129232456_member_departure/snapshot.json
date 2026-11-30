@@ -1,0 +1,132 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "da61637c-7f08-4b79-8d6a-e0b515e36c62",
+  "prevIds": [
+    "804607fe-8755-438e-9d16-286925eaaa6a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member",
+        "departed_at"
+      ],
+      "writes": [
+        "s|col|public.member.departed_at",
+        "n|col|public.member.departed_at",
+        "e|col|public.member.departed_at"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member",
+        "account_id"
+      ],
+      "writes": [
+        "s|colprop|public.member.account_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.member.account_id"
+      ],
+      "sqlHash": "17ac1fa7727b02ed"
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "member"
+      ],
+      "writes": [
+        "s|ck|public.member.member_departed_has_no_account",
+        "n|ck|public.member.member_departed_has_no_account",
+        "e|ck|public.member.member_departed_has_no_account",
+        "n|con|public.member.member_departed_has_no_account"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.member.account_id",
+        "n|col|public.member.departed_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "member"
+      ],
+      "writes": [
+        "s|ck|public.member.member_departed_is_not_admin",
+        "n|ck|public.member.member_departed_is_not_admin",
+        "e|ck|public.member.member_departed_is_not_admin",
+        "n|con|public.member.member_departed_is_not_admin"
+      ],
+      "reads": [
+        "n|tbl|public.member",
+        "n|sch|public",
+        "n|col|public.member.departed_at",
+        "n|col|public.member.is_church_admin"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member",
+        "name": "departed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member",
+        "name": "member_departed_has_no_account",
+        "value": "(\"account_id\" is null) = (\"departed_at\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member",
+        "name": "member_departed_is_not_admin",
+        "value": "\"departed_at\" is null or not \"is_church_admin\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"member\",\"account_id\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

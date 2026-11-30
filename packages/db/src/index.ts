@@ -18,6 +18,7 @@ export { requestThread } from "./queries/thread.ts";
 export type { Refused, Written } from "./queries/outcome.ts";
 export { weeklySummary, type WeeklySummary, type WeeklySummaryEntry } from "./queries/weekly-summary.ts";
 export { blockMember, listBlocks, unblockMember } from "./queries/blocks.ts";
+export { leaveChurch } from "./queries/member-exit.ts";
 export { sendEmailInvite, type SendRefusal } from "./queries/email-invites.ts";
 export { resendEmailInvite } from "./queries/email-invite-resend.ts";
 export type { SendLimits } from "./queries/email-invite-rows.ts";
