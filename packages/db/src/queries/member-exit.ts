@@ -3,13 +3,16 @@
 // the former-member identity: it loses its Account, Teams and the Church
 // Admin role, so everything they wrote reads as Former member, and Blocks
 // on them still hide it.
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Database, Transaction } from "../database.ts";
 import { block } from "../schema/block.ts";
 import { member, teamMembership } from "../schema/church.ts";
+import { comment } from "../schema/comment.ts";
 import { emailInvite } from "../schema/email-invite.ts";
 import { prayedMark } from "../schema/prayed-mark.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
+import { prayerRequestUpdate } from "../schema/prayer-request-update.ts";
 import type { MemberViewer } from "../viewer.ts";
 
 // Every step at the transaction's own now(), so each Archived request's
@@ -31,6 +34,41 @@ export async function departChurch(tx: Transaction, memberId: string) {
     .where(and(eq(emailInvite.senderMemberId, memberId), eq(emailInvite.status, "pending")));
   await tx.delete(teamMembership).where(eq(teamMembership.memberId, memberId));
   await tx.update(member).set({ accountId: null, isChurchAdmin: false, departedAt: sql`now()` }).where(eq(member.id, memberId));
+}
+
+// Removal from one Team (#23, ADR 0010): a fresh departed row in the same
+// Church takes over what they wrote in that Team, so it reads as Former
+// member there while their other Teams keep their name. Blocks on them are
+// copied onto it, so they keep hiding that content too.
+export async function departTeam(tx: Transaction, target: { id: string; churchId: string }, teamId: string) {
+  const [former] = await tx.insert(member).values({ churchId: target.churchId, departedAt: sql`now()` }).returning({ id: member.id });
+  const formerId = former!.id;
+  const onTeamRequest = (column: AnyPgColumn) =>
+    inArray(column, tx.select({ id: prayerRequest.id }).from(prayerRequest).where(eq(prayerRequest.teamId, teamId)));
+  const theirs = and(eq(prayerRequest.requesterMemberId, target.id), eq(prayerRequest.teamId, teamId));
+  await tx.update(prayerRequest).set({ archivedAt: sql`now()` }).where(and(theirs, eq(prayerRequest.forSubmitter, false)));
+  await tx.update(prayerRequest).set({ requesterMemberId: formerId }).where(theirs);
+  await tx
+    .update(prayerRequestUpdate)
+    .set({ authorMemberId: formerId })
+    .where(and(eq(prayerRequestUpdate.authorMemberId, target.id), onTeamRequest(prayerRequestUpdate.prayerRequestId)));
+  await tx
+    .update(comment)
+    .set({ authorMemberId: formerId })
+    .where(and(eq(comment.authorMemberId, target.id), onTeamRequest(comment.prayerRequestId)));
+  await tx
+    .update(prayedMark)
+    .set({ memberId: null })
+    .where(and(eq(prayedMark.memberId, target.id), onTeamRequest(prayedMark.prayerRequestId)));
+  await tx
+    .insert(block)
+    .select(
+      tx
+        .select({ blockerMemberId: block.blockerMemberId, blockedMemberId: sql`${formerId}::uuid`.as("blocked_member_id") })
+        .from(block)
+        .where(eq(block.blockedMemberId, target.id)),
+    );
+  await tx.delete(teamMembership).where(and(eq(teamMembership.memberId, target.id), eq(teamMembership.teamId, teamId)));
 }
 
 // Leave my Church: the Account stays, signed in, with no Church, free to

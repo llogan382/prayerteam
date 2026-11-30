@@ -17,7 +17,7 @@ A person who belongs to exactly one **Church** and to one or more of its **Teams
 _Avoid_: User, congregant
 
 **Former member**:
-How the app credits what a **Member** wrote after they left, were removed, or deleted their **Account**: no name, and nothing that leads back to them. Their **Prayer Requests**, **Updates** and **Comments** stay with the **Team**, and those **Prayer Requests** are **Archived**, except ones posted for a **Submitter**. Rejoining makes a new **Member**, never linked to the old content.
+How the app credits what a **Member** wrote after they left, were removed (from the **Church**, or from one **Team** for what they wrote there), or deleted their **Account**: no name, and nothing that leads back to them. Their **Prayer Requests**, **Updates** and **Comments** stay with the **Team**, and those **Prayer Requests** are **Archived**, except ones posted for a **Submitter**. Rejoining makes a new **Member**, never linked to the old content.
 _Avoid_: Deleted user, anonymous, ex-member
 
 **Church Admin**:
