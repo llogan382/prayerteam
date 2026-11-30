@@ -110,7 +110,7 @@ export const vitestRules = {
   rules: { "vitest/no-focused-tests": "error" },
 };
 
-// TODO(#FOLLOWUP): test code predates these rules and has ~500 hits, mostly
+// TODO(#69): test code predates these rules and has ~500 hits, mostly
 // `rows[0]!` and untyped `inject().json()` or CDK Template lookups. They stay
 // off in tests until that issue types them; src code has them all on.
 export const testDebt = {

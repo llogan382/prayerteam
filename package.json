@@ -24,7 +24,7 @@
     "typecheck": "turbo run typecheck"
   },
   "lint-staged": {
-    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": "eslint --fix --max-warnings 0",
+    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": "eslint --fix --max-warnings 0 --no-warn-ignored",
     "!(*.{ts,tsx,mts,cts,js,jsx,mjs,cjs})": "prettier --write --ignore-unknown"
   },
   "devDependencies": {

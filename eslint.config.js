@@ -69,6 +69,7 @@ export default defineConfig(
     drizzleWhere(["apps/server/**", "packages/db/**"]),
 
     vitestRules,
+    // TODO(#69): until the test code is typed.
     testDebt,
 
     prettier,

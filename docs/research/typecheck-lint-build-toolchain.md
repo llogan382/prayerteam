@@ -1,5 +1,7 @@
 # Type checking, linting and build toolchain for the monorepo
 
+> **Superseded in part (#18, #29).** The type-check, lint, format and editor sections (§1's first three rows, §2, §3, §5.4–5.6, §6 and §7) are superseded by #18's decision: ESLint 9 flat config with `eslint-config-expo` and Prettier run through ESLint, and `tsc` on TypeScript ~6.0.3 as Expo SDK 58 pins it. Oxc (oxlint, oxfmt) is not used. The build and Node sections (§4, and the type-stripping caveats in §8) still apply. What #29 found while setting up #18's toolchain is in §10.
+
 Researched 2026-11-26 against primary sources (official docs, release posts, npm registry metadata, published package source). Context: one Expo Router app on Metro for iOS, Android and web ([ADR 0001](../adr/0001-expo-router-on-metro-for-all-platforms.md)); a Fastify REST/OpenAPI API sharing Zod schemas from `packages/domain` ([ADR 0002](../adr/0002-rest-openapi-code-first-on-fastify.md)); a single EC2 box running Docker ([ADR 0005](../adr/0005-single-ec2-server-with-in-process-jobs.md)); pnpm + Turborepo (ADR 0001). No app code exists yet.
 
 Labels used below:
@@ -375,7 +377,21 @@ On a small runner, `tsc`'s default `--checkers 4` is fine, and `--singleThreaded
 - [ ] Is there any official Expo statement on TypeScript 7 support? Run `npx expo-doctor` once the app exists.
 - [ ] Does Node strip types for workspace packages reached via pnpm symlinks (realpath outside `node_modules`)? **Dev: yes (§4.2, #37).** Still to check in a `turbo prune --docker` + pnpm 12 image (#34).
 - [x] Does `openapi-typescript` (and any other codegen) need the TS JS API? **Yes; TS 6 is scoped to `packages/api-client` (§8.4, #41).**
-- [ ] Which packages need `allowBuilds` entries on first install?
-- [ ] Does `erasableSyntaxOnly`/`allowImportingTsExtensions` in the app tsconfig cause friction with Expo templates or generated route types?
+- [x] Which packages need `allowBuilds` entries on first install? **None so far (§10).**
+- [x] Does `erasableSyntaxOnly`/`allowImportingTsExtensions` in the app tsconfig cause friction with Expo templates or generated route types? **No (§10).**
 - [ ] When TS 7.1 goes stable (expected around December 2026 per the 7.1 Beta post), re-evaluate `tsc -b` and the tsrs backend.
 - [ ] Turborepo's Docker and GitHub Actions examples use old Node, pnpm and action versions; confirm the current equivalents.
+
+## 10. Findings under #18's toolchain (#29, 2026-11-29)
+
+Found while setting up ESLint 9, Prettier and `tsc` 6 [run].
+
+- **`allowBuilds`:** none needed. Installing TypeScript 6.0.3, ESLint 9.39.5, `eslint-config-expo` 58.0.4, typescript-eslint 8.72.2, Prettier 3.10.1, Husky and lint-staged reported no blocked build scripts, so `allowBuilds` stays `{}`.
+- **`allowImportingTsExtensions` and erasable-only syntax with typed routes:** no friction. The app's tsconfig sets `allowImportingTsExtensions` (for `domain`'s `.ts` imports) over `expo/tsconfig.base`. `erasableSyntaxOnly` lives only in `tsconfig.node.json` (domain, db, server, api-client, infra), not the app's. The generated `.expo/types/router.d.ts` type-checks under both, and a link to a missing route fails `tsc` as expected.
+- **Generating route types without Metro:** `expo customize tsconfig.json` runs Expo's type generation and exits. It is the app's `generate` script. Three side effects:
+  - When `experiments.typedRoutes` is off, it rewrites `tsconfig.json` without the typed-routes `include` entries and drops its comments.
+  - When it is on, it adds `.expo/types/**/*.ts` and `expo-env.d.ts` to `include` only if they're missing. They're committed, so it leaves the file alone.
+  - It writes `apps/mobile/.gitignore` with `expo-env.d.ts`, which is committed. Prettier reads only the root `.gitignore`, so `.prettierignore` lists the file too.
+- **`eslint-config-expo` beside typescript-eslint:** Expo depends on its own copy of `@typescript-eslint/eslint-plugin`, and ESLint refuses two copies ("Cannot redefine plugin"). `expoApp()` in `packages/config/eslint.js` swaps typescript-eslint's plugin and parser into Expo's blocks. It also scopes every block to `apps/mobile/**`, apart from the Node-only Playwright harness.
+- **Expo's config uses `warn`,** and sets `eqeqeq` to `"smart"`. `noWarnings()` promotes every `warn` to `error`. The shared rules come after Expo's layer and restate options (`["error", "always"]`), because a later severity-only entry keeps the earlier options.
+- **`expo install --check`** no longer flags `typescript` once the exclusion is gone. On 2026-11-29 it still reports `expo` 58.1.0 and `expo-router` 58.0.33 (released 2026-11-26), which is an SDK patch bump outside #29.
