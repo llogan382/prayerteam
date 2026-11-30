@@ -1,0 +1,12 @@
+# Prettier also skips everything in .gitignore.
+pnpm-lock.yaml
+
+# Generated: pnpm generate and drizzle-kit generate write these.
+apps/server/openapi.json
+packages/api-client/src/schema.ts
+packages/db/migrations/
+
+# Agent tooling and vendored skills, not repo code (as in .fallowrc.jsonc).
+.agents/
+.claude/skills/
+skills-lock.json

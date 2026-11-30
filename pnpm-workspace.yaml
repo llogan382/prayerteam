@@ -15,7 +15,9 @@ catalog:
   turbo: 2.11.13
   # Dead code, duplication, health and import boundaries (docs/research/fallow-ruleset.md)
   fallow: 3.50.0
-  typescript: ^7.0.2
+  # Pinned by Expo SDK 58. typescript-eslint and openapi-typescript need the
+  # TS JS API, which TS 7 does not ship; move to 7 once Expo supports it (#29).
+  typescript: ~6.0.3
   "@playwright/test": 1.65.1
   "@types/node": ^24.0.0
   zod: 4.6.7
@@ -70,13 +72,20 @@ catalog:
   aws-cdk: 2.1149.0
   constructs: 10.8.1
   vitest: 5.1.2
-
-# openapi-typescript needs the TypeScript JS API, which TS 7 doesn't ship
-# (research doc §8.4). Only packages/api-client uses this catalog, so the
-# rest of the repo stays on TS 7.
-catalogs:
-  ts6:
-    typescript: npm:@typescript/typescript6@6.0.2
+  # Lint and format (#18, #29): ESLint 9 flat config with Prettier run
+  # through it. ESLint 10 waits on eslint-plugin-react, which Expo's config uses.
+  eslint: 9.39.5
+  eslint-config-expo: 58.0.4
+  typescript-eslint: 8.72.2
+  prettier: 3.10.1
+  eslint-config-prettier: 10.1.8
+  eslint-plugin-prettier: 5.5.7
+  eslint-plugin-drizzle: 0.2.3
+  "@vitest/eslint-plugin": 1.6.28
+  globals: 17.14.0
+  # Pre-commit hook
+  husky: 9.1.7
+  lint-staged: 17.6.0
 
 # openapi-typescript 7.13 declares typescript ^5 but generates correctly on 6.
 peerDependencyRules:

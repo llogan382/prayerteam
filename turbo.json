@@ -56,10 +56,43 @@
         "src/schema.ts"
       ]
     },
+    "@prayerteam/mobile#generate": {
+      "dependsOn": [
+        "topo"
+      ],
+      "inputs": [
+        "src/app/**",
+        "app.json",
+        "tsconfig.json"
+      ],
+      "outputs": [
+        ".expo/types/**",
+        "expo-env.d.ts"
+      ]
+    },
     "typecheck": {
       "dependsOn": [
         "topo",
         "generate"
+      ]
+    },
+    "lint": {
+      "dependsOn": [
+        "topo",
+        "generate"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/eslint.config.js",
+        "$TURBO_ROOT$/.prettierrc",
+        "$TURBO_ROOT$/.prettierignore"
+      ]
+    },
+    "//#lint:root": {
+      "inputs": [
+        "eslint.config.js",
+        ".prettierrc",
+        "packages/config/eslint.js"
       ]
     },
     "test": {

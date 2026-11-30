@@ -8,8 +8,9 @@
   },
   "scripts": {
     "generate": "openapi-typescript ../../apps/server/openapi.json --output src/schema.ts",
-    "typecheck": "tsc6 --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "@prayerteam/domain": "workspace:*",
@@ -18,8 +19,10 @@
     "openapi-react-query": "catalog:"
   },
   "devDependencies": {
+    "@prayerteam/config": "workspace:*",
+    "eslint": "catalog:",
     "openapi-typescript": "catalog:",
-    "typescript": "catalog:ts6",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   }
 }

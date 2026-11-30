@@ -1,0 +1,9 @@
+{
+  // Erasable-only syntax and explicit .ts imports, so Node can strip types
+  // when the API imports this package as source (research doc §4.3).
+  "extends": "@prayerteam/config/tsconfig.node.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

@@ -52,7 +52,10 @@
       // otherwise match.
       { "name": "mobile-e2e", "root": "apps/mobile", "patterns": ["e2e/**", "playwright.config.mts"] },
       { "name": "mobile", "root": "apps/mobile", "patterns": ["**"] },
-      { "name": "infra", "root": "infra", "patterns": ["**"] }
+      { "name": "infra", "root": "infra", "patterns": ["**"] },
+      // Shared tsconfigs and ESLint pieces, used by the root eslint.config.js.
+      { "name": "config", "root": "packages/config", "patterns": ["**"], "publicFiles": ["eslint.js"] },
+      { "name": "root", "root": ".", "patterns": ["eslint.config.js"] }
     ],
     "rules": [
       { "from": "domain", "allow": [] },
@@ -61,7 +64,9 @@
       { "from": "server", "allow": ["domain", "db"] },
       { "from": "mobile", "allow": ["domain", "api-client"] },
       { "from": "mobile-e2e", "allow": ["mobile", "domain", "db", "server"] },
-      { "from": "infra", "allow": [] }
+      { "from": "infra", "allow": [] },
+      { "from": "config", "allow": [] },
+      { "from": "root", "allow": ["config"] }
     ],
     // A new workspace must get a zone.
     "coverage": { "requireAllFiles": true }
