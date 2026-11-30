@@ -26,6 +26,9 @@ export interface JobRunner {
   enqueue: Enqueue;
   // Tests only: runs queued, due jobs until none are left.
   drain(): Promise<{ completed: JobRun[]; failed: JobRun[] }>;
+  // False once stop() begins: readiness (GET /api/health/ready) fails, so
+  // deploy.sh never switches traffic to a closing server. True while off.
+  running(): boolean;
   stop(): Promise<void>;
 }
 
@@ -80,11 +83,25 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
     });
     if (job.cron) await boss.schedule(job.name, job.cron, {});
   }
+  // Schedules live in the database, so one dropped from the code would keep
+  // firing; only the declared ones stay.
+  if (poll) {
+    const declared = new Set(deps.jobs.filter((job) => job.cron).map((job) => job.name));
+    for (const schedule of await boss.getSchedules()) {
+      if (!declared.has(schedule.name)) await boss.unschedule(schedule.name, schedule.key);
+    }
+  }
 
+  let running = true;
   return {
     enqueue,
     drain: () => drainJobs(boss, runDeps),
-    stop: () => boss.stop({ graceful: true, timeout: config.gracePeriodMs ?? 20_000 }),
+    running: () => running,
+    async stop() {
+      if (!running) return;
+      running = false;
+      await boss.stop({ graceful: true, timeout: config.gracePeriodMs ?? 20_000 });
+    },
   };
 }
 
@@ -92,5 +109,6 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
 export const stoppedJobRunner: JobRunner = {
   enqueue: (job) => Promise.reject(new Error(`The job runner is off, so ${job.name} cannot be enqueued`)),
   drain: () => Promise.reject(new Error("The job runner is off")),
+  running: () => true,
   async stop() {},
 };

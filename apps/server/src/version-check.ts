@@ -9,9 +9,10 @@ import {
 import type { FastifyRequest } from "fastify";
 import { ProblemError } from "./problems.ts";
 
-// Routes the check never applies to: the liveness probe must answer
-// whatever is calling it. openapi.ts leaves the headers off these too.
-export const unversionedRoutes: readonly string[] = ["/api/health"];
+// Routes the check never applies to: the liveness and readiness probes
+// must answer whatever is calling them. openapi.ts leaves the headers off
+// these too.
+export const unversionedRoutes: readonly string[] = ["/api/health", "/api/health/ready"];
 
 // Returns the current minimums. Production will read them from SSM and
 // refresh them every few minutes (#34); locally and in tests it returns

@@ -53,7 +53,8 @@
               "invite_for_another_account",
               "account_exists_sign_in",
               "terms_not_accepted",
-              "rate_limited"
+              "rate_limited",
+              "not_ready"
             ]
           },
           "detail": {
@@ -130,6 +131,44 @@
                       "type": "string",
                       "enum": [
                         "ok"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error, as RFC 9457 problem+json. Branch on `code`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ready"
                       ]
                     }
                   },
