@@ -2,7 +2,6 @@
 // Postgres). Run `pnpm db:migrate` first. Safe to run again: it does nothing
 // once the demo Account exists. Later specs extend it into the reviewer
 // demo Church (#15). Every text is clearly placeholder (#33).
-/* eslint-disable no-console -- a CLI: the console is its output */
 import { createDatabase, localDatabaseUrl } from "@prayerteam/db";
 import { AccountEmailTakenError, createAccounts, offlineAuthConfig } from "./auth/accounts.ts";
 import { createFixtureBuilder } from "./fixtures.ts";
@@ -64,16 +63,20 @@ try {
       ...("archived" in sample && { archivedAt: ago(sample.days - 10) }),
     });
   }
+  // eslint-disable-next-line no-console -- a CLI: the console is its output
   console.log(`Created Demo Church. Sign in as any of these (password: ${demoPassword}):`);
+  // eslint-disable-next-line no-console -- a CLI: the console is its output
   for (const { email, displayName } of Object.values(church.members)) console.log(`  ${email} (${displayName})`);
   // One pending Email Invite (#43), to walk the joining flow locally.
   const token = await builder.emailInvite(church, {
     email: "invited@prayerteam.example",
     senderMemberId: built(church.members.sam, "sam").id,
   });
+  // eslint-disable-next-line no-console -- a CLI: the console is its output
   console.log(`Email Invite for invited@prayerteam.example: http://localhost:8081/invite/${token}`);
 } catch (error) {
   if (!(error instanceof AccountEmailTakenError)) throw error;
+  // eslint-disable-next-line no-console -- a CLI: the console is its output
   console.log("Demo Church already exists");
 } finally {
   await database.close();

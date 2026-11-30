@@ -102,7 +102,7 @@ export function drizzleWhere(files) {
   };
 }
 
-const testFiles = ["**/test/**/*.ts", "**/*.test.ts", "apps/mobile/e2e/**"];
+const testFiles = ["**/test/**/*.ts", "**/*.test.{ts,tsx}", "apps/mobile/e2e/**"];
 
 export const vitestRules = {
   files: testFiles,
