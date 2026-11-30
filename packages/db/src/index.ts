@@ -21,6 +21,7 @@ export { blockMember, listBlocks, unblockMember } from "./queries/blocks.ts";
 export { leaveChurch } from "./queries/member-exit.ts";
 export { listChurchMembers, removeFromChurch, type RemoveRefusal } from "./queries/church-members.ts";
 export { liftRejoinBar, listRejoinBars } from "./queries/rejoin-bars.ts";
+export { removeFromTeam, type TeamRemovalRefusal } from "./queries/team-removal.ts";
 export { sendEmailInvite, type SendRefusal } from "./queries/email-invites.ts";
 export { resendEmailInvite } from "./queries/email-invite-resend.ts";
 export type { SendLimits } from "./queries/email-invite-rows.ts";

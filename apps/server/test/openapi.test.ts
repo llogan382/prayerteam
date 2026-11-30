@@ -15,6 +15,7 @@ describe("OpenAPI document", () => {
       "/api/church/email-invites/{inviteId}/resend",
       "/api/church/members",
       "/api/church/members/{memberId}",
+      "/api/church/members/{memberId}/teams/{teamId}",
       "/api/church/membership",
       "/api/church/rejoin-bars",
       "/api/church/rejoin-bars/{barId}",

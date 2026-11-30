@@ -5,9 +5,10 @@ import { api } from "../api";
 import { useConfirm } from "../confirm";
 import { refreshAll } from "../prayer";
 import { Notice } from "../ui";
+import { MemberTeams } from "./teams";
 
-// The Church's Members, each with Remove from Church (#23), apart from
-// Church Admins, whom only the Platform Admin can remove.
+// The Church's Members, each with their Teams and Remove from Church (#23),
+// apart from Church Admins, whom only the Platform Admin can remove.
 export function ChurchMembers({ churchName, members, onChange }: { churchName: string; members: ChurchMember[]; onChange: () => void }) {
   const remove = api.query.useMutation("delete", "/api/church/members/{memberId}");
   const confirm = useConfirm();
@@ -34,16 +35,19 @@ export function ChurchMembers({ churchName, members, onChange }: { churchName: s
   return (
     <View style={styles.list}>
       {members.map((member) => (
-        <View key={member.id} testID={`member-${member.id}`} style={styles.row}>
-          <Text style={styles.name}>
-            {member.displayName}
-            {member.isChurchAdmin ? <Text style={styles.role}> · Church Admin</Text> : null}
-          </Text>
-          {member.isChurchAdmin ? null : (
-            <Pressable testID={`member-remove-${member.id}`} accessibilityRole="button" disabled={remove.isPending} onPress={() => onRemove(member)}>
-              <Text style={styles.action}>Remove</Text>
-            </Pressable>
-          )}
+        <View key={member.id} testID={`member-${member.id}`} style={styles.member}>
+          <View style={styles.row}>
+            <Text style={styles.name}>
+              {member.displayName}
+              {member.isChurchAdmin ? <Text style={styles.role}> · Church Admin</Text> : null}
+            </Text>
+            {member.isChurchAdmin ? null : (
+              <Pressable testID={`member-remove-${member.id}`} accessibilityRole="button" disabled={remove.isPending} onPress={() => onRemove(member)}>
+                <Text style={styles.action}>Remove</Text>
+              </Pressable>
+            )}
+          </View>
+          <MemberTeams member={member} onChange={onChange} />
         </View>
       ))}
       {failed ? (
@@ -56,7 +60,8 @@ export function ChurchMembers({ churchName, members, onChange }: { churchName: s
 }
 
 export const styles = StyleSheet.create({
-  list: { gap: 8 },
+  list: { gap: 12 },
+  member: { gap: 2 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 4, gap: 12 },
   name: { fontSize: 16, flexShrink: 1 },
   role: { fontSize: 14, opacity: 0.7 },

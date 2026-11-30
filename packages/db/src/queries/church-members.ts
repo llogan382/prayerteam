@@ -6,7 +6,7 @@ import type { ChurchMember } from "@prayerteam/domain";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { account, session } from "../schema/auth.ts";
-import { member } from "../schema/church.ts";
+import { member, team, teamMembership } from "../schema/church.ts";
 import { emailInvite } from "../schema/email-invite.ts";
 import { rejoinBar } from "../schema/rejoin-bar.ts";
 import type { MemberViewer } from "../viewer.ts";
@@ -15,10 +15,17 @@ import { departChurch } from "./member-exit.ts";
 import { refused, type Written } from "./outcome.ts";
 
 // Members with an Account, by name: a departed row has none (ADR 0010).
+// Each with their Teams, the default Team first, then by name.
+const memberTeams = sql<ChurchMember["teams"]>`coalesce((
+  select json_agg(json_build_object('id', ${team.id}, 'name', ${team.name}) order by ${team.isDefault} desc, ${team.name}, ${team.id})
+  from ${teamMembership} join ${team} on ${team.id} = ${teamMembership.teamId}
+  where ${teamMembership.memberId} = ${member.id}
+), '[]')`;
+
 export async function listChurchMembers(db: Database, viewer: MemberViewer): Promise<Written<ChurchMember[], "not_church_admin">> {
   if (!viewer.member.isChurchAdmin) return refused("not_church_admin");
   const value = await db
-    .select({ id: member.id, displayName: account.name, isChurchAdmin: member.isChurchAdmin })
+    .select({ id: member.id, displayName: account.name, isChurchAdmin: member.isChurchAdmin, teams: memberTeams })
     .from(member)
     .innerJoin(account, eq(account.id, member.accountId))
     .where(eq(member.churchId, viewer.member.churchId))

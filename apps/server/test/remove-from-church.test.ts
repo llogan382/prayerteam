@@ -24,10 +24,11 @@ describe("the Members list", () => {
     const { church } = await setUp();
     await church.as.cat.delete("/api/church/membership");
     const response = await church.as.pat.get("/api/church/members");
+    const teams = [{ id: church.teams.Everyone, name: "Everyone" }];
     expect((response.json() as ChurchMemberList).items).toEqual([
-      { id: church.members.amy.id, displayName: "Amy", isChurchAdmin: true },
-      { id: church.members.bob.id, displayName: "Bob", isChurchAdmin: false },
-      { id: church.members.pat.id, displayName: "Pat", isChurchAdmin: true },
+      { id: church.members.amy.id, displayName: "Amy", isChurchAdmin: true, teams },
+      { id: church.members.bob.id, displayName: "Bob", isChurchAdmin: false, teams },
+      { id: church.members.pat.id, displayName: "Pat", isChurchAdmin: true, teams },
     ]);
     expect(response.body).not.toContain("@");
     expectProblem(await church.as.bob.get("/api/church/members"), "not_church_admin");
