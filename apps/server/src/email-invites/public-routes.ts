@@ -5,7 +5,7 @@
 import { acceptEmailInvite, type Accepter, inviteRefusals } from "@prayerteam/db/public";
 import type { Transaction } from "@prayerteam/db";
 import { AcceptedEmailInvite, AcceptNewEmailInvite, EmailInviteView, termsVersion } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { AccountEmailTakenError } from "../auth/accounts.ts";
@@ -22,8 +22,12 @@ const url = "/email-invites/by-token/:token";
 // lets everything through until then.
 const passesPrePostFilter = (_text: string) => true;
 
-export function emailInvitePublicRoutes({ db, clock, rateLimit }: EmailInviteDeps & { rateLimit: boolean }): FastifyPluginAsync {
-  return async (plugin) => {
+export function emailInvitePublicRoutes({
+  db,
+  clock,
+  rateLimit,
+}: EmailInviteDeps & { rateLimit: boolean }): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const now = () => new Date(clock.now());
     const guard = byTokenGuard(db, { enabled: rateLimit, now });
@@ -36,12 +40,26 @@ export function emailInvitePublicRoutes({ db, clock, rateLimit }: EmailInviteDep
         return accepted;
       });
 
-    api.get(url, { config: { public: true }, preHandler: guard("view", 30), schema: { params: TokenParams, response: { 200: EmailInviteView } } }, async (request) => {
-      const lookup = await findInviteByToken(db, request.params.token, now());
-      if (lookup.status !== "pending") throw new ProblemError(inviteRefusals[lookup.status]);
-      const { churchName, inviterName, email, carriesChurchAdmin, accountExists } = lookup.invite;
-      return { church: { name: churchName }, inviterName: inviterName ?? "Prayer Team", email, carriesChurchAdmin, accountExists };
-    });
+    api.get(
+      url,
+      {
+        config: { public: true },
+        preHandler: guard("view", 30),
+        schema: { params: TokenParams, response: { 200: EmailInviteView } },
+      },
+      async (request) => {
+        const lookup = await findInviteByToken(db, request.params.token, now());
+        if (lookup.status !== "pending") throw new ProblemError(inviteRefusals[lookup.status]);
+        const { churchName, inviterName, email, carriesChurchAdmin, accountExists } = lookup.invite;
+        return {
+          church: { name: churchName },
+          inviterName: inviterName ?? "Prayer Team",
+          email,
+          carriesChurchAdmin,
+          accountExists,
+        };
+      },
+    );
 
     api.post(
       `${url}/accept-new`,
@@ -57,7 +75,10 @@ export function emailInvitePublicRoutes({ db, clock, rateLimit }: EmailInviteDep
         const accepted = await accept(request.params.token, (tx) => ({
           createAccount: (email) =>
             api.accounts
-              .create({ email, password, displayName }, { tx, emailProven: true, terms: { version: termsVersion, acceptedAt: now() } })
+              .create(
+                { email, password, displayName },
+                { tx, emailProven: true, terms: { version: termsVersion, acceptedAt: now() } },
+              )
               .catch((error: unknown) => {
                 if (error instanceof AccountEmailTakenError) return "taken" as const;
                 throw error;
@@ -68,9 +89,16 @@ export function emailInvitePublicRoutes({ db, clock, rateLimit }: EmailInviteDep
       },
     );
 
-    api.post(`${url}/accept`, { preHandler: guard("accept", 10), schema: { params: TokenParams, response: { 200: AcceptedEmailInvite } } }, async (request) => {
-      const { church, defaultTeamId } = await accept(request.params.token, () => ({ account: request.viewer.account }));
-      return { church, defaultTeamId };
-    });
+    api.post(
+      `${url}/accept`,
+      { preHandler: guard("accept", 10), schema: { params: TokenParams, response: { 200: AcceptedEmailInvite } } },
+      async (request) => {
+        const { church, defaultTeamId } = await accept(request.params.token, () => ({
+          account: request.viewer.account,
+        }));
+        return { church, defaultTeamId };
+      },
+    );
+    done();
   };
 }

@@ -10,7 +10,8 @@
     "seed": "node src/seed.ts",
     "auth:generate": "auth generate --config src/auth/schema.config.ts --output .better-auth/schema.ts --yes",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "catalog:",
@@ -27,8 +28,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@prayerteam/config": "workspace:*",
     "@types/node": "catalog:",
     "auth": "catalog:",
+    "eslint": "catalog:",
     "openapi-types": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

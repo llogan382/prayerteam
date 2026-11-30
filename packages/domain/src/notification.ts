@@ -6,7 +6,14 @@ import { PrayerRequestAuthor } from "./prayer-request.ts";
 // an extra layer the Member controls. Kinds arrive with the features that
 // produce them (Reports, moderation, Team assignment, auto-archive): adding
 // one is additive.
-export const notificationKinds = ["new_prayer_request", "update", "comment", "answered", "prayed", "member_joined"] as const;
+export const notificationKinds = [
+  "new_prayer_request",
+  "update",
+  "comment",
+  "answered",
+  "prayed",
+  "member_joined",
+] as const;
 export const NotificationKind = z.enum(notificationKinds);
 export type NotificationKind = z.infer<typeof NotificationKind>;
 
@@ -72,7 +79,12 @@ export const PushToken = z.string().regex(/^Expo(nent)?PushToken\[[^\]]{1,200}\]
 // What a notification says, without the target's text (#22): who did what
 // and where. Push sends exactly this; the list shows it with the snippet.
 // A null actor is a Former member.
-export function notificationText(entry: { kind: NotificationKind; actorName: string | null; teamName: string | null; people: number | null }): string {
+export function notificationText(entry: {
+  kind: NotificationKind;
+  actorName: string | null;
+  teamName: string | null;
+  people: number | null;
+}): string {
   const actor = entry.actorName ?? "Former member";
   const team = entry.teamName ?? "your Team";
   switch (entry.kind) {

@@ -10,10 +10,14 @@ function isApiPath(url) {
 
 // Streams the request to `origin` unchanged and the answer back.
 function proxyApi(req, res, origin) {
-  const upstream = http.request(new URL(req.url ?? "/", origin), { method: req.method, headers: req.headers }, (answer) => {
-    res.writeHead(answer.statusCode ?? 502, answer.headers);
-    answer.pipe(res);
-  });
+  const upstream = http.request(
+    new URL(req.url ?? "/", origin),
+    { method: req.method, headers: req.headers },
+    (answer) => {
+      res.writeHead(answer.statusCode ?? 502, answer.headers);
+      answer.pipe(res);
+    },
+  );
   upstream.on("error", () => {
     res.writeHead(502, { "content-type": "text/plain" });
     res.end(`API not reachable at ${origin}`);

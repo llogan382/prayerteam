@@ -18,7 +18,12 @@ export async function followAutomatically(db: Database, memberId: string, prayer
 
 // Follow or unfollow by hand: any request the viewer can see, checked in
 // the same statement. Idempotent.
-export async function setFollowing(db: Database, viewer: MemberViewer, id: string, isFollowing: boolean): Promise<PrayerRequest | null> {
+export async function setFollowing(
+  db: Database,
+  viewer: MemberViewer,
+  id: string,
+  isFollowing: boolean,
+): Promise<PrayerRequest | null> {
   await db
     .insert(following)
     .select(
@@ -30,7 +35,9 @@ export async function setFollowing(db: Database, viewer: MemberViewer, id: strin
         })
         .from(prayerRequest)
         .innerJoin(team, eq(team.id, prayerRequest.teamId))
-        .where(and(eq(prayerRequest.id, id), teamVisibleTo(viewer), notBlockedBy(viewer, prayerRequest.requesterMemberId))),
+        .where(
+          and(eq(prayerRequest.id, id), teamVisibleTo(viewer), notBlockedBy(viewer, prayerRequest.requesterMemberId)),
+        ),
     )
     .onConflictDoUpdate({ target: [following.memberId, following.prayerRequestId], set: { isFollowing } });
   return getPrayerRequest(db, viewer, id);

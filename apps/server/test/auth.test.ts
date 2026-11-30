@@ -55,12 +55,11 @@ describe("protected routes", () => {
 
   it("check the session before the input, so a signed-out request gets 401, not 400", async () => {
     const app = await testApp({
-      testRoutes: async (api) => {
-        api.withTypeProvider<ZodTypeProvider>().post(
-          "/test/protected",
-          { schema: { body: z.object({ text: z.string().min(1) }) } },
-          async () => ({}),
-        );
+      testRoutes: (api, _options, done) => {
+        api
+          .withTypeProvider<ZodTypeProvider>()
+          .post("/test/protected", { schema: { body: z.object({ text: z.string().min(1) }) } }, () => ({}));
+        done();
       },
     });
     const response = await app.inject({ method: "POST", url: "/api/test/protected", payload: { text: "" } });

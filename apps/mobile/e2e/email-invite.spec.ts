@@ -14,7 +14,12 @@ async function sendFromInvitesScreen(page: Page, email: string) {
   await expect(page.getByTestId("invites-send-success")).toBeVisible();
 }
 
-test("a Church Admin's invite reaches Mailpit, and a new person joins the default Team from its link", async ({ page, browser, baseURL, fixtures }) => {
+test("a Church Admin's invite reaches Mailpit, and a new person joins the default Team from its link", async ({
+  page,
+  browser,
+  baseURL,
+  fixtures,
+}) => {
   const church = await fixtures.church({ name: `Grace ${unique()}`, members: { pat: { churchAdmin: true } } });
   const email = `nia-${unique()}@example.org`;
   await signInToFeed(page, church.members.pat!);
@@ -51,7 +56,12 @@ test("an existing Account, signed out, signs in on the invite page and joins", a
   await expect(page.getByTestId("feed")).toBeVisible();
 });
 
-test("after a resend the first link says a newer invite was sent, and after cancelling the link says so", async ({ page, browser, baseURL, fixtures }) => {
+test("after a resend the first link says a newer invite was sent, and after cancelling the link says so", async ({
+  page,
+  browser,
+  baseURL,
+  fixtures,
+}) => {
   const church = await fixtures.church({ name: `Grace ${unique()}`, members: { pat: { churchAdmin: true } } });
   const email = `nia-${unique()}@example.org`;
   await signInToFeed(page, church.members.pat!);

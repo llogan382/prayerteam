@@ -9,6 +9,7 @@ import { emailInvite } from "../schema/email-invite.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { asChurchAdmin } from "./email-invite-rows.ts";
 import { refused, type Written } from "./outcome.ts";
+import { allOf } from "./expect.ts";
 
 // Where a page of invites starts: after this one, newest first.
 export interface InvitePosition {
@@ -23,7 +24,7 @@ const senderAccount = alias(account, "sender_account");
 // Admin.
 function pendingInViewersChurch(db: Database, viewer: MemberViewer) {
   const isAdmin = db.select({ id: member.id }).from(member).where(asChurchAdmin(viewer));
-  return and(eq(emailInvite.churchId, viewer.member.churchId), eq(emailInvite.status, "pending"), exists(isAdmin))!;
+  return allOf(eq(emailInvite.churchId, viewer.member.churchId), eq(emailInvite.status, "pending"), exists(isAdmin));
 }
 
 // Every Church Admin's pending invites, so two don't invite one person.
@@ -71,7 +72,12 @@ export async function listEmailInvites(
 }
 
 // Cancel: a pending invite in the viewer's Church; its link then says so.
-export async function cancelEmailInvite(db: Database, viewer: MemberViewer, inviteId: string, now: Date): Promise<Written<void>> {
+export async function cancelEmailInvite(
+  db: Database,
+  viewer: MemberViewer,
+  inviteId: string,
+  now: Date,
+): Promise<Written<void>> {
   const updated = await db
     .update(emailInvite)
     .set({ status: "cancelled", cancelledAt: now })

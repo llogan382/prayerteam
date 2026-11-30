@@ -14,7 +14,12 @@ describe("the thread", () => {
     const same = new Date("2026-03-01T12:00:00.123456Z");
     for (let i = 0; i < 12; i++) {
       const createdAt = i < 5 ? same : new Date(Date.UTC(2026, 2, 2 + i));
-      await builder.comment({ prayerRequestId: request.id, authorMemberId: church.members.bob.id, body: `Comment ${i}`, createdAt });
+      await builder.comment({
+        prayerRequestId: request.id,
+        authorMemberId: church.members.bob.id,
+        body: `Comment ${i}`,
+        createdAt,
+      });
     }
     const all = bodies(await church.as.ann.get(threadUrl(request.id, "?limit=100")));
     expect(all).toHaveLength(12);
@@ -23,7 +28,9 @@ describe("the thread", () => {
     const walked: string[] = [];
     let cursor: string | null = null;
     do {
-      const page: ThreadPage = (await church.as.ann.get(threadUrl(request.id, `?limit=4${cursor ? `&cursor=${cursor}` : ""}`))).json();
+      const page: ThreadPage = (
+        await church.as.ann.get(threadUrl(request.id, `?limit=4${cursor ? `&cursor=${cursor}` : ""}`))
+      ).json();
       walked.push(...page.items.map((entry) => entry.body));
       cursor = page.nextCursor;
     } while (cursor);
@@ -37,7 +44,8 @@ describe("the thread", () => {
     const by = { prayerRequestId: request.id };
     for (let i = 0; i < 8; i++) {
       const createdAt = i < 4 ? same : new Date(Date.UTC(2026, 2, 2 + i));
-      if (i % 2 === 0) await builder.update({ ...by, authorMemberId: church.members.ann.id, body: `Entry ${i}`, createdAt });
+      if (i % 2 === 0)
+        await builder.update({ ...by, authorMemberId: church.members.ann.id, body: `Entry ${i}`, createdAt });
       else await builder.comment({ ...by, authorMemberId: church.members.bob.id, body: `Entry ${i}`, createdAt });
     }
     const all: ThreadPage = (await church.as.cat.get(threadUrl(request.id, "?limit=100"))).json();
@@ -47,7 +55,9 @@ describe("the thread", () => {
     const walked: string[] = [];
     let cursor: string | null = null;
     do {
-      const page: ThreadPage = (await church.as.cat.get(threadUrl(request.id, `?limit=3${cursor ? `&cursor=${cursor}` : ""}`))).json();
+      const page: ThreadPage = (
+        await church.as.cat.get(threadUrl(request.id, `?limit=3${cursor ? `&cursor=${cursor}` : ""}`))
+      ).json();
       walked.push(...page.items.map((entry) => entry.id));
       cursor = page.nextCursor;
     } while (cursor);

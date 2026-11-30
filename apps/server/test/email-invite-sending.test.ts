@@ -44,13 +44,18 @@ describe("sending an Email Invite", () => {
   test("an address that isn't an email is refused", async () => {
     const { church } = await setUp();
 
-    expectProblem(await church.as.pat.post("/api/church/email-invites", { email: "not an email" }), "validation_failed");
+    expectProblem(
+      await church.as.pat.post("/api/church/email-invites", { email: "not an email" }),
+      "validation_failed",
+    );
   });
 
   test("a Member of the same Church is already a member", async () => {
     const { church } = await setUp();
 
-    const response = await church.as.pat.post("/api/church/email-invites", { email: church.members.ann.email.toUpperCase() });
+    const response = await church.as.pat.post("/api/church/email-invites", {
+      email: church.members.ann.email.toUpperCase(),
+    });
 
     expectProblem(response, "already_a_member");
   });
@@ -59,7 +64,10 @@ describe("sending an Email Invite", () => {
     const { app, church } = await setUp();
     await sendInvite(app, church.as.pat, "new@example.org");
 
-    expectProblem(await church.as.pat.post("/api/church/email-invites", { email: "NEW@example.org" }), "invite_already_pending");
+    expectProblem(
+      await church.as.pat.post("/api/church/email-invites", { email: "NEW@example.org" }),
+      "invite_already_pending",
+    );
   });
 
   test("an address with an Account in another Church gets the same answer as a fresh one", async () => {
@@ -89,12 +97,16 @@ describe("sending an Email Invite", () => {
     const app = await testApp({ jobs: true, clock });
     const church = await testChurch(app, { members: { pat: { churchAdmin: true } } });
     await sendInvite(app, church.as.pat, "new@example.org");
-    const pending = async () => ((await church.as.pat.get("/api/church/email-invites")).json() as EmailInvitePage).items[0]!;
+    const pending = async () =>
+      (await church.as.pat.get("/api/church/email-invites")).json<EmailInvitePage>().items[0]!;
 
     await clock.setTime("2027-01-15T12:00:00Z");
     await church.as.pat.post(`/api/church/email-invites/${(await pending()).id}/resend`);
     await newestToken(app, "new@example.org");
 
-    expect(await pending()).toMatchObject({ sentAt: "2027-01-15T12:00:00.000Z", expiresAt: "2027-01-29T12:00:00.000Z" });
+    expect(await pending()).toMatchObject({
+      sentAt: "2027-01-15T12:00:00.000Z",
+      expiresAt: "2027-01-29T12:00:00.000Z",
+    });
   });
 });

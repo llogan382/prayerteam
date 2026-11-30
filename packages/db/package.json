@@ -15,7 +15,8 @@
     "db:check": "drizzle-kit check",
     "db:migrate": "node src/migrate-cli.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "@prayerteam/domain": "workspace:*",
@@ -24,9 +25,11 @@
     "pg-boss": "catalog:"
   },
   "devDependencies": {
+    "@prayerteam/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "drizzle-kit": "catalog:",
+    "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

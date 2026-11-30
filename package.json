@@ -1,11 +1,13 @@
 {
   "name": "prayerteam",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": ">=24.12"
   },
   "scripts": {
+    "prepare": "husky",
     "dev": "docker compose up --detach --wait && turbo run dev",
     "db:migrate": "pnpm --filter @prayerteam/db db:migrate",
     "db:seed": "pnpm --filter @prayerteam/server seed",
@@ -13,12 +15,26 @@
     "generate": "turbo run generate",
     "test:e2e": "turbo run test:e2e",
     "fallow": "fallow --quiet",
-    "ci": "fallow --quiet && turbo run typecheck test db:check synth:check test:e2e",
+    "ci": "fallow --quiet && prettier --check . && turbo run lint lint:root typecheck test db:check synth:check test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "turbo run lint lint:root",
+    "lint:root": "eslint eslint.config.js --max-warnings 0",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
+  "lint-staged": {
+    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": "eslint --fix --max-warnings 0 --no-warn-ignored",
+    "!(*.{ts,tsx,mts,cts,js,jsx,mjs,cjs})": "prettier --write --ignore-unknown"
+  },
   "devDependencies": {
+    "@prayerteam/config": "workspace:*",
+    "eslint": "catalog:",
     "fallow": "catalog:",
-    "turbo": "catalog:"
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
   }
 }

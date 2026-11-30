@@ -39,6 +39,10 @@ export function prayerColumns(viewer: MemberViewer) {
   };
 }
 
-export function toPrayers(row: { prayedPeople: number; prayedBy: string[]; viewerHasPrayed: boolean }): PrayerRequestPrayers {
+export function toPrayers(row: {
+  prayedPeople: number;
+  prayedBy: string[];
+  viewerHasPrayed: boolean;
+}): PrayerRequestPrayers {
   return { people: row.prayedPeople, prayedBy: row.prayedBy, viewerHasPrayed: row.viewerHasPrayed };
 }

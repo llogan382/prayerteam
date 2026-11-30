@@ -36,7 +36,9 @@ export const team = pgTable(
   },
   (table) => [
     index("team_church_id_idx").on(table.churchId),
-    uniqueIndex("team_one_default_per_church").on(table.churchId).where(sql`${table.isDefault}`),
+    uniqueIndex("team_one_default_per_church")
+      .on(table.churchId)
+      .where(sql`${table.isDefault}`),
   ],
 );
 
@@ -78,5 +80,8 @@ export const teamMembership = pgTable(
       .references(() => team.id, { onDelete: "cascade" }),
     createdAt: createdAt(),
   },
-  (table) => [primaryKey({ columns: [table.memberId, table.teamId] }), index("team_membership_team_id_idx").on(table.teamId)],
+  (table) => [
+    primaryKey({ columns: [table.memberId, table.teamId] }),
+    index("team_membership_team_id_idx").on(table.teamId),
+  ],
 );

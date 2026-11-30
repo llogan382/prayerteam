@@ -12,7 +12,8 @@ import { rateLimitedApp, untilRefused } from "./rate-limits.ts";
 // they opt in to delete it all.
 const deleteAccount = (client: Client, password: string, deleteContent?: boolean) =>
   client.post("/api/me/deletion", { password, ...(deleteContent !== undefined && { deleteContent }) });
-const detail = async (client: Client, id: string): Promise<PrayerRequest> => (await client.get(`/api/prayer-requests/${id}`)).json();
+const detail = async (client: Client, id: string): Promise<PrayerRequest> =>
+  (await client.get(`/api/prayer-requests/${id}`)).json();
 
 async function setUp() {
   const app = await testApp();
@@ -33,7 +34,7 @@ describe("deleting my Account", () => {
     const { church, anns } = await setUp();
     expectProblem(await deleteAccount(church.as.ann, "not my password"), "incorrect_password");
     expectProblem(await church.as.ann.post("/api/me/deletion", {}), "validation_failed");
-    expect(((await church.as.ann.get("/api/me")).json() as MeResponse).member).not.toBeNull();
+    expect((await church.as.ann.get("/api/me")).json<MeResponse>().member).not.toBeNull();
     expect(await detail(church.as.bob, anns.id)).toMatchObject({ state: "active", requester: { displayName: "Ann" } });
   });
 
@@ -47,9 +48,22 @@ describe("deleting my Account", () => {
     expectProblem(await church.as.ann.get("/api/me"), "unauthenticated");
     expectProblem(await me(app, laptop.cookie), "unauthenticated");
     expect((await signIn(app, ann.email, ann.password)).cookie).toBeUndefined();
-    expect(await detail(church.as.bob, anns.id)).toMatchObject({ requester: { kind: "former_member" }, state: "archived", commentCount: 1 });
-    expect(await detail(church.as.bob, bobs.id)).toMatchObject({ commentCount: 2, prayers: { people: 1, prayedBy: [] } });
-    for (const url of [feedUrl(everyone, "?tab=archived"), `/api/prayer-requests/${anns.id}`, threadUrl(anns.id), threadUrl(bobs.id), "/api/church/members"]) {
+    expect(await detail(church.as.bob, anns.id)).toMatchObject({
+      requester: { kind: "former_member" },
+      state: "archived",
+      commentCount: 1,
+    });
+    expect(await detail(church.as.bob, bobs.id)).toMatchObject({
+      commentCount: 2,
+      prayers: { people: 1, prayedBy: [] },
+    });
+    for (const url of [
+      feedUrl(everyone, "?tab=archived"),
+      `/api/prayer-requests/${anns.id}`,
+      threadUrl(anns.id),
+      threadUrl(bobs.id),
+      "/api/church/members",
+    ]) {
       const body = (await church.as.pat.get(url)).body;
       expect(body).not.toContain("Ann");
       expect(body).not.toContain(ann.id);
@@ -62,13 +76,21 @@ describe("deleting my Account", () => {
 
     expectProblem(await church.as.bob.get(`/api/prayer-requests/${anns.id}`), "not_found");
     expect((await church.as.bob.get(feedUrl(everyone, "?tab=archived"))).json().items).toEqual([]);
-    expect(await detail(church.as.bob, bobs.id)).toMatchObject({ state: "active", commentCount: 1, prayers: { people: 1 } });
-    expect((await church.as.bob.get(threadUrl(bobs.id))).json().items.map((entry: { body: string }) => entry.body)).toEqual(["Me too"]);
+    expect(await detail(church.as.bob, bobs.id)).toMatchObject({
+      state: "active",
+      commentCount: 1,
+      prayers: { people: 1 },
+    });
+    expect(
+      (await church.as.bob.get(threadUrl(bobs.id))).json().items.map((entry: { body: string }) => entry.body),
+    ).toEqual(["Me too"]);
   });
 
   it("deletes their requests for a Submitter too, with deleteContent", async () => {
     const { church, everyone } = await setUp();
-    const forRuth: PrayerRequest = (await church.as.ann.post(feedUrl(everyone), { title: "Ruth", submitter: { kind: "named", name: "Ruth" } })).json();
+    const forRuth: PrayerRequest = (
+      await church.as.ann.post(feedUrl(everyone), { title: "Ruth", submitter: { kind: "named", name: "Ruth" } })
+    ).json();
     await deleteAccount(church.as.ann, church.members.ann.password, true);
     expectProblem(await church.as.pat.get(`/api/prayer-requests/${forRuth.id}`), "not_found");
   });

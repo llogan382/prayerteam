@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authClient } from "./auth";
 import { createFlag } from "./flag";
 import { queryClient } from "./query-client";
@@ -75,7 +75,9 @@ export function useSessionState(): SessionState {
   // Only the first check is "loading". Better Auth is pending again on
   // every re-check while signed out, and showing the loading screen then
   // would unmount the screen being used.
-  const state: SessionState = data ? "signed-in" : isPending && previous.current === "loading" ? "loading" : "signed-out";
+  const [checked, setChecked] = useState(false);
+  const state: SessionState = data ? "signed-in" : isPending && !checked ? "loading" : "signed-out";
+  if (state !== "loading" && !checked) setChecked(true);
   useEffect(() => {
     sessionChanged(previous.current, state);
     previous.current = state;

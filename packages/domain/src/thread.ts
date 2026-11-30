@@ -24,7 +24,11 @@ export const commentLimits = { body: 2000 } as const;
 
 // POST /api/prayer-requests/{id}/comments. Surrounding spaces are trimmed.
 export const NewComment = z.object({
-  body: z.string().trim().min(1, "Write your Comment.").max(commentLimits.body, `Keep your Comment to ${commentLimits.body} characters.`),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Write your Comment.")
+    .max(commentLimits.body, `Keep your Comment to ${commentLimits.body} characters.`),
 });
 export type NewComment = z.infer<typeof NewComment>;
 
@@ -33,6 +37,10 @@ export const updateLimits = { body: 4000 } as const;
 // POST /api/prayer-requests/{id}/updates: the requester only. Surrounding
 // spaces are trimmed.
 export const NewUpdate = z.object({
-  body: z.string().trim().min(1, "Write your Update.").max(updateLimits.body, `Keep your Update to ${updateLimits.body} characters.`),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Write your Update.")
+    .max(updateLimits.body, `Keep your Update to ${updateLimits.body} characters.`),
 });
 export type NewUpdate = z.infer<typeof NewUpdate>;

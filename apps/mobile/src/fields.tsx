@@ -37,7 +37,12 @@ export function TextField({
         onChangeText={onChangeText}
         placeholder={placeholder}
         multiline={multiline}
-        {...(keyboard === "email" && { keyboardType: "email-address", autoCapitalize: "none", autoCorrect: false, autoComplete: "off" })}
+        {...(keyboard === "email" && {
+          keyboardType: "email-address",
+          autoCapitalize: "none",
+          autoCorrect: false,
+          autoComplete: "off",
+        })}
         style={[styles.input, multiline && styles.multiline]}
       />
       {error ? (

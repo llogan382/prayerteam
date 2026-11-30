@@ -1,7 +1,7 @@
 import type { PrayerRequestState } from "@prayerteam/domain";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { api } from "../api";
+import { api, throwProblem } from "../api";
 
 // One Team tab's Prayer Requests, a page at a time, with a refresh that
 // reports while it runs.
@@ -16,7 +16,7 @@ export function useFeedPages(teamId: string, tab: PrayerRequestState) {
         params: { path: { teamId }, query: { tab, ...(pageParam !== undefined && { cursor: pageParam }) } },
         signal,
       });
-      if (error) throw error;
+      if (error) throwProblem(error);
       return data;
     },
     getNextPageParam: (page) => page.nextCursor ?? undefined,

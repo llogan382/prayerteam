@@ -1,4 +1,10 @@
 {
-  "extends": "expo/tsconfig.base",
-  "include": ["**/*.ts", "**/*.tsx"]
+  "extends": ["expo/tsconfig.base", "@prayerteam/config/tsconfig.base.json"],
+  "compilerOptions": {
+    // packages/domain imports its own files with .ts extensions (Node type stripping).
+    "allowImportingTsExtensions": true
+  },
+  // .expo/types and expo-env.d.ts are the typed routes, written by `generate`
+  // (expo customize tsconfig.json) and git-ignored.
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mts", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

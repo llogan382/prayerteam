@@ -4,6 +4,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { notification } from "../schema/notification.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { one } from "./expect.ts";
 import { refused, type Written } from "./outcome.ts";
 import type { FeedPosition } from "./prayer-request-rows.ts";
 import { toNotification, visibleEntries } from "./notification-rows.ts";
@@ -27,8 +28,7 @@ export async function listNotifications(
 // can see.
 export async function unreadNotificationCount(db: Database, viewer: MemberViewer): Promise<number> {
   const unread = visibleEntries(db, viewer, isNull(notification.readAt)).as("unread");
-  const [row] = await db.select({ count: sql<number>`count(*)::int` }).from(unread);
-  return row!.count;
+  return one(await db.select({ count: sql<number>`count(*)::int` }).from(unread)).count;
 }
 
 // Idempotent: an entry already read stays as it was. Anyone else's, or one

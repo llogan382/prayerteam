@@ -14,7 +14,12 @@ test("the sign-in screen shows an error when the API fails", async ({ page }) =>
     route.fulfill({
       status: 500,
       contentType: "application/problem+json",
-      body: JSON.stringify({ type: "about:blank", title: "Internal Server Error", status: 500, code: "internal_error" }),
+      body: JSON.stringify({
+        type: "about:blank",
+        title: "Internal Server Error",
+        status: 500,
+        code: "internal_error",
+      }),
     }),
   );
   await page.goto("/");

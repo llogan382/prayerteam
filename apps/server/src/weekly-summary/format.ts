@@ -12,7 +12,9 @@ function dateIn(timeZone: string, options: Intl.DateTimeFormatOptions) {
 
 function entryText(entry: WeeklySummaryEntry, day: (date: Date) => string): string {
   const requester = entry.requester.kind === "member" ? entry.requester.displayName : "Former member";
-  const forWhom = entry.submitter ? ` for ${entry.submitter.kind === "named" ? entry.submitter.name : "Anonymous"}` : "";
+  const forWhom = entry.submitter
+    ? ` for ${entry.submitter.kind === "named" ? entry.submitter.name : "Anonymous"}`
+    : "";
   const answered = entry.answeredAt ? ` Answered on ${day(entry.answeredAt)}.` : "";
   const lines = [
     entry.answeredAt ? `ANSWERED: ${entry.title}` : entry.title,

@@ -38,10 +38,7 @@ export function parameterName(name: string): string {
 
 const required = ["domain", "originDomain", "hostedZoneId", "hostedZoneName", "githubRepo"] as const;
 
-export function settingsFromContext(
-  getContext: (key: string) => unknown,
-  account: string | undefined,
-): Settings {
+export function settingsFromContext(getContext: (key: string) => unknown, account: string | undefined): Settings {
   const missing: string[] = required.filter((key) => typeof getContext(key) !== "string");
   if (!account) missing.push("account (set CDK_DEFAULT_ACCOUNT or sign in to AWS)");
   // `-c originSecretVersion=2` arrives as a string, cdk.json as a number.

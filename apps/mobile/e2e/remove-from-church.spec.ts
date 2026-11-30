@@ -3,7 +3,12 @@
 // invited back until the bar is lifted under Removed Members.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Church Admin removes a Member, then lifts the bar so they can be invited again", async ({ page, fixtures, browser, baseURL }) => {
+test("a Church Admin removes a Member, then lifts the bar so they can be invited again", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ name: "Grace Fellowship", members: { pat: { churchAdmin: true }, bob: {} } });
   const bob = church.members.bob!;
   const bobsDevice = await otherDevice(browser, baseURL);

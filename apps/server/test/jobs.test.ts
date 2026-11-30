@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import { defineJob } from "../src/jobs/define.ts";
@@ -11,28 +11,34 @@ function recordingJob(name = "test-record") {
   const job = defineJob({
     name,
     payload: z.object({ value: z.string() }),
-    async run(payload) {
+    run(payload) {
       ran.push(payload);
+      return Promise.resolve();
     },
   });
   return { job, ran };
 }
 
 // Enqueues inside a transaction that writes, then commits or rolls back.
-function enqueueRoute(job: ReturnType<typeof recordingJob>["job"]): FastifyPluginAsync {
-  return async (api) => {
-    api.post<{ Body: { value: unknown; rollback?: boolean } }>("/test/enqueue", { config: { public: true } }, async (request) => {
-      await testDatabase.db
-        .transaction(async (tx) => {
-          await tx.execute(sql`select 1`);
-          await api.jobs.enqueue(job, { value: request.body.value as string }, { tx });
-          if (request.body.rollback) throw new Error("rolled back on purpose");
-        })
-        .catch((error: Error) => {
-          if (error.message !== "rolled back on purpose") throw error;
-        });
-      return { ok: true };
-    });
+function enqueueRoute(job: ReturnType<typeof recordingJob>["job"]): FastifyPluginCallback {
+  return (api, _options, done) => {
+    api.post<{ Body: { value: unknown; rollback?: boolean } }>(
+      "/test/enqueue",
+      { config: { public: true } },
+      async (request) => {
+        await testDatabase.db
+          .transaction(async (tx) => {
+            await tx.execute(sql`select 1`);
+            await api.jobs.enqueue(job, { value: request.body.value as string }, { tx });
+            if (request.body.rollback) throw new Error("rolled back on purpose");
+          })
+          .catch((error: Error) => {
+            if (error.message !== "rolled back on purpose") throw error;
+          });
+        return { ok: true };
+      },
+    );
+    done();
   };
 }
 

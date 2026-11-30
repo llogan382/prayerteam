@@ -3,9 +3,18 @@
 // Comment, and an Archived request takes neither.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("the requester posts an Update, highlighted in the thread and on the card", async ({ page, fixtures, browser, baseURL }) => {
+test("the requester posts an Update, highlighted in the thread and on the card", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: church.members.ann!.id, title: "Ann's surgery" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: church.members.ann!.id,
+    title: "Ann's surgery",
+  });
   await signInToFeed(page, church.members.ann!);
   await expect(page.getByTestId(`prayer-request-${id}`).getByTestId("prayer-request-card-update")).toHaveCount(0);
 
@@ -21,7 +30,10 @@ test("the requester posts an Update, highlighted in the thread and on the card",
   await page.getByTestId("composer-kind-comment").click();
   await page.getByTestId("composer-body").fill("Thank you all!");
   await page.getByTestId("composer-post").click();
-  await expect(page.getByTestId("thread-entry-body")).toHaveText(["Surgery went well. Home on Friday.", "Thank you all!"]);
+  await expect(page.getByTestId("thread-entry-body")).toHaveText([
+    "Surgery went well. Home on Friday.",
+    "Thank you all!",
+  ]);
   await expect(page.getByTestId("thread-entry-author").nth(1)).not.toContainText("UPDATE");
 
   const bob = await otherDevice(browser, baseURL);

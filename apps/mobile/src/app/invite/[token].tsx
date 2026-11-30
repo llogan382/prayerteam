@@ -1,4 +1,4 @@
-import type { EmailInviteView, Problem } from "@prayerteam/domain";
+import type { EmailInviteView } from "@prayerteam/domain";
 import { useLocalSearchParams } from "expo-router";
 import { api } from "../../api";
 import { authClient } from "../../auth";
@@ -14,10 +14,15 @@ import { Body, Loading, Notice, Screen, TextLink, Title } from "../../ui";
 export default function Invite() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const session = authClient.useSession();
-  const view = api.query.useQuery("get", "/api/email-invites/by-token/{token}", { params: { path: { token } } }, { retry: false });
+  const view = api.query.useQuery(
+    "get",
+    "/api/email-invites/by-token/{token}",
+    { params: { path: { token } } },
+    { retry: false },
+  );
 
   if (view.isPending || (session.isPending && !session.data)) return <Loading testID="invite-loading" />;
-  if (view.isError) return <Refused code={(view.error as Problem).code} />;
+  if (view.isError) return <Refused code={view.error.code} />;
   const invite = view.data;
   return (
     <Screen testID="invite">
@@ -26,12 +31,22 @@ export default function Invite() {
         {invite.inviterName} invited you to join {invite.church.name} on Prayer Team
         {invite.carriesChurchAdmin ? " as a Church Admin" : ""}.
       </Body>
-      <NextStep token={token} invite={invite} signedInAs={session.data?.user.email} onAccountExists={() => void view.refetch()} />
+      <NextStep
+        token={token}
+        invite={invite}
+        signedInAs={session.data?.user.email}
+        onAccountExists={() => void view.refetch()}
+      />
     </Screen>
   );
 }
 
-function NextStep(props: { token: string; invite: EmailInviteView; signedInAs: string | undefined; onAccountExists: () => void }) {
+function NextStep(props: {
+  token: string;
+  invite: EmailInviteView;
+  signedInAs: string | undefined;
+  onAccountExists: () => void;
+}) {
   const { token, invite, signedInAs } = props;
   if (signedInAs === invite.email) return <JoinAsSignedIn token={token} invite={invite} />;
   if (signedInAs) return <OtherAccount invite={invite} />;

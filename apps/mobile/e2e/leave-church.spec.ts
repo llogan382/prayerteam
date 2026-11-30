@@ -3,9 +3,18 @@
 // Archived.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Member leaves their Church, and their request stays with the Team as Former member", async ({ page, fixtures, browser, baseURL }) => {
+test("a Member leaves their Church, and their request stays with the Team as Former member", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ name: "Grace Fellowship", members: { ann: {}, bob: {} } });
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: church.members.ann!.id, title: "Ann's exam" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: church.members.ann!.id,
+    title: "Ann's exam",
+  });
   await signInToFeed(page, church.members.ann!);
 
   await page.goto("/settings");

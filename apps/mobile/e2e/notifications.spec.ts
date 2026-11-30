@@ -3,9 +3,18 @@
 // has no push; the list is the same as on mobile.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a follower hears about a Comment through the bell, opens it, and unfollows", async ({ page, fixtures, browser, baseURL }) => {
+test("a follower hears about a Comment through the bell, opens it, and unfollows", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: church.members.bob!.id, title: "Bob's interview" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: church.members.bob!.id,
+    title: "Bob's interview",
+  });
   await signInToFeed(page, church.members.bob!);
   await expect(page.getByTestId("notifications-unread-count")).toHaveCount(0);
   await page.getByTestId(`prayer-request-${id}`).click();

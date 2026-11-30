@@ -3,6 +3,7 @@
 import { emailInviteExpiry } from "@prayerteam/domain";
 import type { Database } from "./database.ts";
 import { emailInvite } from "./schema/email-invite.ts";
+import { one } from "./queries/expect.ts";
 
 export interface EmailInviteFixture {
   churchId: string;
@@ -16,17 +17,19 @@ export interface EmailInviteFixture {
 
 export async function addEmailInvite(db: Database, input: EmailInviteFixture) {
   const sentAt = input.sentAt ?? new Date();
-  const [created] = await db
-    .insert(emailInvite)
-    .values({
-      churchId: input.churchId,
-      email: input.email,
-      tokenHash: input.tokenHash,
-      senderMemberId: input.senderMemberId ?? null,
-      carriesChurchAdmin: input.carriesChurchAdmin ?? false,
-      sentAt,
-      expiresAt: emailInviteExpiry(sentAt),
-    })
-    .returning({ id: emailInvite.id });
-  return { id: created!.id };
+  const created = one(
+    await db
+      .insert(emailInvite)
+      .values({
+        churchId: input.churchId,
+        email: input.email,
+        tokenHash: input.tokenHash,
+        senderMemberId: input.senderMemberId ?? null,
+        carriesChurchAdmin: input.carriesChurchAdmin ?? false,
+        sentAt,
+        expiresAt: emailInviteExpiry(sentAt),
+      })
+      .returning({ id: emailInvite.id }),
+  );
+  return { id: created.id };
 }

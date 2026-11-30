@@ -8,7 +8,7 @@ import { Body, Notice } from "../ui";
 // Members: an Account with no Church has no one to Block.
 export function BlockedMembers() {
   const me = api.query.useQuery("get", "/api/me");
-  const member = me.data?.member != null;
+  const member = Boolean(me.data?.member);
   const blocks = api.query.useQuery("get", "/api/blocks", {}, { enabled: member });
   const unblock = api.query.useMutation("delete", "/api/blocks/{memberId}");
   const [failed, setFailed] = useState(false);

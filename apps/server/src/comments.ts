@@ -1,6 +1,6 @@
 import { type Database, deleteComment, type FeedPosition, postComment, requestThread } from "@prayerteam/db";
 import { ListQuery, NewComment, ThreadEntry, ThreadPage } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { writeAndNotify } from "./notifications/write.ts";
@@ -19,8 +19,8 @@ const threadPagination = keysetPagination({
 
 // A Prayer Request's thread and its Comments (#57). The rules are in the
 // viewer-scoped queries (ADR 0004).
-export function commentRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function commentRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const config = { member: true };
 
@@ -60,5 +60,6 @@ export function commentRoutes(db: Database): FastifyPluginAsync {
         return reply.code(204).send(null);
       },
     );
+    done();
   };
 }

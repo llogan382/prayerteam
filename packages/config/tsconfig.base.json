@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  // Strictness every package shares. The app layers it over expo/tsconfig.base;
+  // Node packages go through tsconfig.node.json. No baseUrl and no node10
+  // resolution, so the move to TypeScript 7 stays painless (#29).
+  // exactOptionalPropertyTypes is deliberately off.
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "target": "esnext"
+  }
+}

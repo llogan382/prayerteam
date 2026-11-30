@@ -41,7 +41,12 @@ describe("Following", () => {
     await church.as.ann.put(`/api/prayer-requests/${request.id}/answered`);
     await settle(app);
     const [answered, updated] = await inbox(church.as.cat);
-    expect(updated).toMatchObject({ kind: "update", actor: { displayName: "Ann" }, snippet: "Passed!", prayerRequestId: request.id });
+    expect(updated).toMatchObject({
+      kind: "update",
+      actor: { displayName: "Ann" },
+      snippet: "Passed!",
+      prayerRequestId: request.id,
+    });
     expect(answered).toMatchObject({ kind: "answered", snippet: "Pray for my exam" });
     expect(kinds(await inbox(church.as.bob)).slice(0, 2)).toEqual(["answered", "update"]);
     expect(kinds(await inbox(church.as.ann))).toEqual(["comment", "prayed"]);

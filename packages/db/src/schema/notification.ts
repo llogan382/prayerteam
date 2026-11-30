@@ -26,7 +26,10 @@ export const notification = pgTable(
     commentId: uuid("comment_id").references(() => comment.id, { onDelete: "cascade" }),
     updateId: uuid("update_id").references(() => prayerRequestUpdate.id, { onDelete: "cascade" }),
     // Prayed Marks: the people counted in this entry, each once.
-    prayedMemberIds: uuid("prayed_member_ids").array().notNull().default(sql`'{}'`),
+    prayedMemberIds: uuid("prayed_member_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
     // When a push went out for this entry, for the Prayed Mark throttle.
     pushedAt: timestamptz("pushed_at"),
     // The latest activity: a combined Prayed Mark entry moves forward.
@@ -90,5 +93,8 @@ export const pushToken = pgTable(
     lastSeenAt: timestamptz("last_seen_at").notNull(),
     createdAt: createdAt(),
   },
-  (table) => [index("push_token_account_id_idx").on(table.accountId), index("push_token_session_id_idx").on(table.sessionId)],
+  (table) => [
+    index("push_token_account_id_idx").on(table.accountId),
+    index("push_token_session_id_idx").on(table.sessionId),
+  ],
 );

@@ -21,6 +21,8 @@ export function passwordResetEmail(to: string, link: string): Email {
     to,
     subject: "Reset your Prayer Team password",
     text: [...lines, link, ignore].join("\n\n"),
-    html: [...lines.map((line) => `<p>${line}</p>`), `<p><a href="${link}">${link}</a></p>`, `<p>${ignore}</p>`].join("\n"),
+    html: [...lines.map((line) => `<p>${line}</p>`), `<p><a href="${link}">${link}</a></p>`, `<p>${ignore}</p>`].join(
+      "\n",
+    ),
   };
 }

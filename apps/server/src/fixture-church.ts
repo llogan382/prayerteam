@@ -42,7 +42,9 @@ export interface BuiltChurch {
   members: Record<string, BuiltMember>;
 }
 
-export type CreateFixtureAccount = (input?: Pick<MemberSpec, "email" | "displayName" | "password">) => Promise<Account & { password: string }>;
+export type CreateFixtureAccount = (
+  input?: Pick<MemberSpec, "email" | "displayName" | "password">,
+) => Promise<Account & { password: string }>;
 
 export function teamIds(church: { teams: Record<string, string> }, names: readonly string[]): string[] {
   return names.map((name) => {
@@ -58,7 +60,7 @@ async function memberAccounts(account: CreateFixtureAccount, members: Record<str
   const byKey: Record<string, Account & { password: string }> = {};
   for (const [key, { displayName, email, password }] of Object.entries(members)) {
     byKey[key] = await account({
-      displayName: displayName ?? key[0]!.toUpperCase() + key.slice(1),
+      displayName: displayName ?? key.charAt(0).toUpperCase() + key.slice(1),
       ...(email && { email }),
       ...(password && { password }),
     });
@@ -82,7 +84,9 @@ export async function buildChurch(
   });
   const members: Record<string, BuiltMember> = {};
   for (const [key, memberSpec] of Object.entries(specs)) {
-    const { id: accountId, email, password, displayName } = accounts[key]!;
+    const built = accounts[key];
+    if (!built) throw new Error(`No Account for ${key}`);
+    const { id: accountId, email, password, displayName } = built;
     const { id } = await fixtures.addMember({
       accountId,
       churchId: church.id,

@@ -11,7 +11,9 @@ const unreadKey = ["get", "/api/notifications/unread-count"];
 
 // Every screen that shows notifications refetches: the bell, the list.
 export function refreshNotifications(): Promise<void> {
-  return queryClient.invalidateQueries({ predicate: (query) => String(query.queryKey[1]).startsWith("/api/notifications") });
+  return queryClient.invalidateQueries({
+    predicate: (query) => String(query.queryKey[1]).startsWith("/api/notifications"),
+  });
 }
 
 // The bell's number. No realtime in v1 (#22): it refreshes when the app
@@ -32,7 +34,9 @@ export function useUnreadCount(): number {
 // Where an entry leads: its Prayer Request, or for a Member joining, the
 // Members list. Opening it marks it read.
 export function openNotification(entry: Pick<Notification, "id" | "prayerRequestId">): void {
-  void api.client.PUT("/api/notifications/{id}/read", { params: { path: { id: entry.id } } }).then(() => refreshNotifications());
+  void api.client
+    .PUT("/api/notifications/{id}/read", { params: { path: { id: entry.id } } })
+    .then(() => refreshNotifications());
   if (entry.prayerRequestId) router.push({ pathname: "/prayer-requests/[id]", params: { id: entry.prayerRequestId } });
   else router.push("/members");
 }
@@ -45,7 +49,10 @@ function openFromPush(response: Notifications.NotificationResponse): void {
   const tap = response.notification.request.identifier;
   if (opened.has(tap)) return;
   opened.add(tap);
-  const data = response.notification.request.content.data as { notificationId?: string; prayerRequestId?: string | null };
+  const data = response.notification.request.content.data as {
+    notificationId?: string;
+    prayerRequestId?: string | null;
+  };
   if (data.notificationId) openNotification({ id: data.notificationId, prayerRequestId: data.prayerRequestId ?? null });
 }
 

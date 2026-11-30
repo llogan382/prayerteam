@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  // Packages that Node runs as TypeScript source with type stripping
+  // (research doc §4). erasableSyntaxOnly and verbatimModuleSyntax turn the
+  // erasable-only rule into a type error instead of a convention.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true,
+    "types": ["node"]
+  }
+}

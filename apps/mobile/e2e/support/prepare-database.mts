@@ -8,4 +8,5 @@ import { prepareDatabase } from "@prayerteam/db/testing";
 const database = process.argv[2];
 if (!database) throw new Error("Pass the database name");
 await prepareDatabase(database);
+// eslint-disable-next-line no-console -- a CLI: this is its output
 console.log(`Prepared ${database}`);

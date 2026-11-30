@@ -31,7 +31,12 @@ export function Detail({ request }: { request: PrayerRequest }) {
           <Text style={styles.link}>‹ Back</Text>
         </Pressable>
         {actions.length > 0 ? (
-          <Pressable testID="prayer-request-menu" accessibilityRole="button" accessibilityLabel="Actions" onPress={() => setMenuOpen(!menuOpen)}>
+          <Pressable
+            testID="prayer-request-menu"
+            accessibilityRole="button"
+            accessibilityLabel="Actions"
+            onPress={() => setMenuOpen(!menuOpen)}
+          >
             <Text style={styles.menuButton}>⋯</Text>
           </Pressable>
         ) : null}
@@ -43,7 +48,7 @@ export function Detail({ request }: { request: PrayerRequest }) {
         </Text>
         <Text testID="prayer-request-requester" style={styles.meta}>
           {authorName(request.requester)}
-        {forLine(request.submitter)} · {timeAgo(request.createdAt)}
+          {forLine(request.submitter)} · {timeAgo(request.createdAt)}
         </Text>
         {request.submitter?.kind === "named" && request.submitter.email ? (
           <Text testID="prayer-request-submitter-email" selectable style={styles.meta}>
@@ -75,7 +80,13 @@ function ActionMenu({ actions }: { actions: Action[] }) {
   return (
     <View testID="prayer-request-actions" style={styles.menu}>
       {actions.map((action) => (
-        <Pressable key={action.testID} testID={action.testID} accessibilityRole="menuitem" onPress={action.onPress} style={styles.menuItem}>
+        <Pressable
+          key={action.testID}
+          testID={action.testID}
+          accessibilityRole="menuitem"
+          onPress={action.onPress}
+          style={styles.menuItem}
+        >
           <Text style={action.testID === "action-block" ? styles.destructive : styles.menuText}>{action.label}</Text>
         </Pressable>
       ))}
@@ -85,10 +96,25 @@ function ActionMenu({ actions }: { actions: Action[] }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "white" },
-  bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderColor: "#e7e5e4", paddingHorizontal: 16, paddingVertical: 12 },
+  bar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    borderColor: "#e7e5e4",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
   link: { color: "#4f46e5" },
   menuButton: { fontSize: 22, color: "#44403c", paddingHorizontal: 8 },
-  menu: { alignSelf: "flex-end", marginRight: 12, borderRadius: 12, borderWidth: 1, borderColor: "#e7e5e4", backgroundColor: "white" },
+  menu: {
+    alignSelf: "flex-end",
+    marginRight: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e7e5e4",
+    backgroundColor: "white",
+  },
   menuItem: { paddingHorizontal: 16, paddingVertical: 12 },
   menuText: { color: "#1c1917" },
   destructive: { color: "#dc2626" },

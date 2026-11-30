@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "expo start",
     "export:web": "expo export --platform web --output-dir dist",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "generate": "expo customize tsconfig.json",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "@expo/metro-runtime": "catalog:",
@@ -32,17 +35,12 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
+    "@prayerteam/config": "workspace:*",
     "@prayerteam/db": "workspace:*",
     "@prayerteam/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "eslint": "catalog:",
     "typescript": "catalog:"
-  },
-  "expo": {
-    "install": {
-      "exclude": [
-        "typescript"
-      ]
-    }
   }
 }

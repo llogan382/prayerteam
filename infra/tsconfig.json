@@ -1,16 +1,4 @@
 {
-  "compilerOptions": {
-    "strict": true,
-    "module": "nodenext",
-    "target": "esnext",
-    "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true,
-    "isolatedModules": true,
-    "noUncheckedIndexedAccess": true,
-    "rewriteRelativeImportExtensions": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "types": ["node"]
-  },
+  "extends": "@prayerteam/config/tsconfig.node.json",
   "include": ["bin/**/*.ts", "src/**/*.ts", "test/**/*.ts"]
 }

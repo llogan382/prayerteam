@@ -1,5 +1,5 @@
 import { ListQuery, PlaceholderItemPage, type PlaceholderItem } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { keysetPagination } from "./pagination.ts";
@@ -18,13 +18,16 @@ const pagination = keysetPagination({
   keyOf: (item: PlaceholderItem) => ({ afterId: item.id }),
 });
 
-export const placeholderRoutes: FastifyPluginAsync = async (api) => {
-  api.withTypeProvider<ZodTypeProvider>().get(
-    "/placeholder-items",
-    { config: { public: true }, schema: { querystring: ListQuery, response: { 200: PlaceholderItemPage } } },
-    (request) =>
-      pagination.page(request.query, (after, limit) =>
-        items.filter((item) => after === undefined || item.id > after.afterId).slice(0, limit),
-      ),
-  );
+export const placeholderRoutes: FastifyPluginCallback = (api, _options, done) => {
+  api
+    .withTypeProvider<ZodTypeProvider>()
+    .get(
+      "/placeholder-items",
+      { config: { public: true }, schema: { querystring: ListQuery, response: { 200: PlaceholderItemPage } } },
+      (request) =>
+        pagination.page(request.query, (after, limit) =>
+          items.filter((item) => after === undefined || item.id > after.afterId).slice(0, limit),
+        ),
+    );
+  done();
 };

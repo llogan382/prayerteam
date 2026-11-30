@@ -47,7 +47,12 @@ export default function ForgotPassword() {
               {failureMessage(failure)}
             </Notice>
           ) : null}
-          <Button testID="forgot-password-submit" label="Send reset link" busy={busy} onPress={() => void requestReset()} />
+          <Button
+            testID="forgot-password-submit"
+            label="Send reset link"
+            busy={busy}
+            onPress={() => void requestReset()}
+          />
         </>
       )}
       <TextLink testID="forgot-password-sign-in" href="/sign-in">

@@ -56,7 +56,9 @@ describe("CloudFront", () => {
   it("sends /api/* uncached to the origin over HTTPS with every method, cookie, query and header but Host", () => {
     const config = distributionConfig();
     const api = config.CacheBehaviors.find((b: { PathPattern: string }) => b.PathPattern === "/api/*");
-    expect(api.AllowedMethods).toEqual(expect.arrayContaining(["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"]));
+    expect(api.AllowedMethods).toEqual(
+      expect.arrayContaining(["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"]),
+    );
     // AWS managed policies: CachingDisabled and AllViewerExceptHostHeader.
     expect(api.CachePolicyId).toBe("4135ea2d-6df8-44a3-9df3-4b5a84be39ad");
     expect(api.OriginRequestPolicyId).toBe("b689b0a8-53d0-40ab-baf2-68738e2966ac");

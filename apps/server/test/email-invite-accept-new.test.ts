@@ -10,12 +10,24 @@ const newPerson = { displayName: "Nia New", password: "correct horse battery", a
 
 async function setUp() {
   const app = await testApp();
-  const church = await testChurch(app, { name: "Grace Fellowship", teams: ["Youth"], members: { pat: { churchAdmin: true, displayName: "Pat" } } });
+  const church = await testChurch(app, {
+    name: "Grace Fellowship",
+    teams: ["Youth"],
+    members: { pat: { churchAdmin: true, displayName: "Pat" } },
+  });
   // Unique, because the file's tests share one database.
   const email = `nia-${randomUUID()}@example.org`;
-  const token = await fixtures(app).emailInvite(church, { email: email.toUpperCase(), senderMemberId: church.members.pat.id });
+  const token = await fixtures(app).emailInvite(church, {
+    email: email.toUpperCase(),
+    senderMemberId: church.members.pat.id,
+  });
   const accept = (body: object = newPerson) =>
-    app.inject({ method: "POST", url: `/api/email-invites/by-token/${token}/accept-new`, headers: { origin }, payload: body });
+    app.inject({
+      method: "POST",
+      url: `/api/email-invites/by-token/${token}/accept-new`,
+      headers: { origin },
+      payload: body,
+    });
   return { app, church, token, email, accept };
 }
 
@@ -49,9 +61,12 @@ describe("accepting as someone new", () => {
     const response = await accept();
 
     expect(response.statusCode).toBe(201);
-    expect(response.json()).toEqual({ church: { id: church.id, name: "Grace Fellowship" }, defaultTeamId: church.teams.Everyone });
+    expect(response.json()).toEqual({
+      church: { id: church.id, name: "Grace Fellowship" },
+      defaultTeamId: church.teams.Everyone,
+    });
     const { cookie } = sessionCookie(response);
-    const signedIn = (await me(app, cookie)).json() as MeResponse;
+    const signedIn = (await me(app, cookie)).json<MeResponse>();
     expect(signedIn).toMatchObject({ email, displayName: "Nia New", member: { isChurchAdmin: false } });
     expect(signedIn.member!.teams.filter((team) => team.isMember).map((team) => team.name)).toEqual(["Everyone"]);
     expectProblem(await viewInvite(app, token), "invite_used");
@@ -61,7 +76,12 @@ describe("accepting as someone new", () => {
     const { app, email, accept } = await setUp();
     await accept();
 
-    await app.inject({ method: "POST", url: "/api/auth/request-password-reset", headers: { origin }, payload: { email } });
+    await app.inject({
+      method: "POST",
+      url: "/api/auth/request-password-reset",
+      headers: { origin },
+      payload: { email },
+    });
     await app.close();
 
     expect(sentEmails(app).map((sent) => sent.to)).toEqual([email]);

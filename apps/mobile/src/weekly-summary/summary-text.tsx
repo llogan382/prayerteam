@@ -18,7 +18,9 @@ export function SummaryText({ teamId, text }: { teamId: string; text: string }) 
       <Button testID="weekly-summary-download" label="Download" onPress={() => void downloadSummary(teamId, text)} />
       {copied === undefined ? null : (
         <Notice testID="weekly-summary-copied" tone={copied ? "success" : "error"}>
-          {copied ? "Copied. Paste it into an email or a message." : "Couldn't copy it. Select the text and copy it instead."}
+          {copied
+            ? "Copied. Paste it into an email or a message."
+            : "Couldn't copy it. Select the text and copy it instead."}
         </Notice>
       )}
     </>

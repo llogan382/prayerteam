@@ -12,7 +12,10 @@ import { Button, Notice } from "../ui";
 
 type Kind = "comment" | "update";
 
-const words: Record<Kind, { schema: typeof NewComment | typeof NewUpdate; label: string; post: string; noun: string; plural: string }> = {
+const words: Record<
+  Kind,
+  { schema: typeof NewComment | typeof NewUpdate; label: string; post: string; noun: string; plural: string }
+> = {
   comment: { schema: NewComment, label: "Add a Comment", post: "Post Comment", noun: "Comment", plural: "Comments" },
   update: { schema: NewUpdate, label: "Share an Update", post: "Post Update", noun: "Update", plural: "Updates" },
 };
@@ -36,7 +39,7 @@ function refusal(thrown: unknown): { error?: string; problem?: Problem } {
 export function Composer({ requestId, kinds }: { requestId: string; kinds: readonly Kind[] }) {
   const postComment = api.query.useMutation("post", "/api/prayer-requests/{id}/comments");
   const postUpdate = api.query.useMutation("post", "/api/prayer-requests/{id}/updates");
-  const [kind, setKind] = useState<Kind>(kinds[0]!);
+  const [kind, setKind] = useState<Kind>(kinds[0] ?? "comment"); // Thread passes at least one
   const [body, setBody] = useState("");
   const [error, setError] = useState<string>();
   const [problem, setProblem] = useState<Problem>();

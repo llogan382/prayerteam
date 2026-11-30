@@ -12,7 +12,9 @@ export interface AuthFailure {
 export async function attempt(call: () => Promise<{ error: { status: number; code?: string } | null }>) {
   try {
     const { error } = await call();
-    return error ? ({ status: error.status, ...(error.code && { code: error.code }) } satisfies AuthFailure) : undefined;
+    return error
+      ? ({ status: error.status, ...(error.code && { code: error.code }) } satisfies AuthFailure)
+      : undefined;
   } catch {
     return { status: 0 } satisfies AuthFailure;
   }

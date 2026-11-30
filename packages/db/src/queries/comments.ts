@@ -12,6 +12,7 @@ import { followAutomatically } from "./following.ts";
 import { refused, type Written } from "./outcome.ts";
 import { threadRequests, toEntry, visibleComments } from "./thread-rows.ts";
 import { writableByTeamMember } from "./visibility.ts";
+import { one } from "./expect.ts";
 
 // Comment: the insert runs only if a Member of the Team may write on the
 // request, checked in the same statement.
@@ -37,8 +38,8 @@ export async function postComment(
     .returning({ id: comment.id });
   if (inserted.length > 0) {
     await followAutomatically(db, viewer.member.id, prayerRequestId);
-    const [row] = await visibleComments(db, viewer, eq(comment.id, inserted[0]!.id));
-    return { ok: true, value: toEntry(viewer, row!) };
+    const row = one(await visibleComments(db, viewer, eq(comment.id, one(inserted).id)));
+    return { ok: true, value: toEntry(viewer, row) };
   }
   // Zero rows: the follow-up read, itself viewer-scoped, picks the reason.
   const [request] = await threadRequests(db, viewer, eq(prayerRequest.id, prayerRequestId));
@@ -48,7 +49,11 @@ export async function postComment(
 
 // Delete Comment: only its author, on a request they can still see that
 // isn't Archived. Anyone else's, or a missing one, is not_found.
-export async function deleteComment(db: Database, viewer: MemberViewer, id: string): Promise<Written<null, "prayer_request_archived">> {
+export async function deleteComment(
+  db: Database,
+  viewer: MemberViewer,
+  id: string,
+): Promise<Written<null, "prayer_request_archived">> {
   const own = and(eq(comment.id, id), eq(comment.authorMemberId, viewer.member.id));
   const writable = threadRequests(db, viewer, isNull(prayerRequest.archivedAt)).as("writable");
   const deleted = await db

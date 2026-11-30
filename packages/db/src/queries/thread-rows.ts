@@ -24,7 +24,12 @@ export function threadRequests(db: Database, viewer: MemberViewer, where: SQL | 
 
 // The two tables share their columns, so one select serves both and their
 // rows can be merged with UNION ALL.
-function entries(db: Database, table: typeof comment | typeof prayerRequestUpdate, kind: ThreadEntry["kind"], where: SQL | undefined) {
+function entries(
+  db: Database,
+  table: typeof comment | typeof prayerRequestUpdate,
+  kind: ThreadEntry["kind"],
+  where: SQL | undefined,
+) {
   return db
     .select({
       kind: sql<ThreadEntry["kind"]>`${kind}::text`.as("kind"),

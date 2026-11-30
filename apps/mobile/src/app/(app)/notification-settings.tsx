@@ -50,13 +50,30 @@ export default function NotificationSettings() {
       <Title>Notifications</Title>
       <Body>Turning these off stops push notifications only. Everything still appears in your notification list.</Body>
       {switches.map(({ key, label }) => (
-        <Row key={key} testID={`notification-setting-${key}`} label={label} value={current.push[key]}
-          onChange={(value) => void change({ ...current, push: { ...current.push, [key]: value } })} />
+        <Row
+          key={key}
+          testID={`notification-setting-${key}`}
+          label={label}
+          value={current.push[key]}
+          onChange={(value) => void change({ ...current, push: { ...current.push, [key]: value } })}
+        />
       ))}
       <Text style={styles.heading}>New Prayer Requests by Team</Text>
       {ownTeams.map((team) => (
-        <Row key={team.id} testID={`notification-team-${team.id}`} label={team.name} value={!muted.has(team.id)}
-          onChange={(on) => void change({ ...current, mutedTeamIds: on ? current.mutedTeamIds.filter((id) => id !== team.id) : [...current.mutedTeamIds, team.id] })} />
+        <Row
+          key={team.id}
+          testID={`notification-team-${team.id}`}
+          label={team.name}
+          value={!muted.has(team.id)}
+          onChange={(on) =>
+            void change({
+              ...current,
+              mutedTeamIds: on
+                ? current.mutedTeamIds.filter((id) => id !== team.id)
+                : [...current.mutedTeamIds, team.id],
+            })
+          }
+        />
       ))}
       {failed ? (
         <Notice testID="notification-settings-save-error" tone="error">
@@ -70,7 +87,17 @@ export default function NotificationSettings() {
   );
 }
 
-function Row({ testID, label, value, onChange }: { testID: string; label: string; value: boolean; onChange: (value: boolean) => void }) {
+function Row({
+  testID,
+  label,
+  value,
+  onChange,
+}: {
+  testID: string;
+  label: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>

@@ -8,7 +8,7 @@ import type { Dependencies } from "./runner.ts";
 export async function drainJobs(boss: PgBoss, deps: Dependencies & { enqueue: Enqueue }) {
   const completed: JobRun[] = [];
   const failed: JobRun[] = [];
-  for (let ran = true; ran; ) {
+  for (let ran = true; ran;) {
     ran = false;
     for (const job of deps.jobs) {
       const [fetched] = await boss.fetch<unknown>(job.name);

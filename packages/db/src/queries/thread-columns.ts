@@ -20,10 +20,10 @@ export function threadColumns(viewer: MemberViewer) {
   };
 }
 
-export function toThread(row: {
+export function toThread(row: { commentCount: number; latestUpdate: { body: string; createdAt: string } | null }): {
   commentCount: number;
-  latestUpdate: { body: string; createdAt: string } | null;
-}): { commentCount: number; latestUpdate: PrayerRequestLatestUpdate | null } {
+  latestUpdate: PrayerRequestLatestUpdate | null;
+} {
   const latest = row.latestUpdate;
   return {
     commentCount: row.commentCount,

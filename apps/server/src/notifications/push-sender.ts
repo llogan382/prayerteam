@@ -34,7 +34,11 @@ export function expoPushSender(accessToken: string): PushSender {
   async function call<T>(path: string, body: unknown): Promise<T> {
     const response = await fetch(`${expoApi}/${path}`, {
       method: "POST",
-      headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json", accept: "application/json" },
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
       body: JSON.stringify(body),
     });
     if (!response.ok) throw new Error(`Expo push ${path} answered ${response.status}`);
@@ -42,13 +46,21 @@ export function expoPushSender(accessToken: string): PushSender {
   }
   return {
     async send(messages) {
-      const tickets = await call<({ status: "ok"; id: string } | ExpoError)[]>("send", messages.map((message) => ({ ...message, sound: "default" })));
-      return tickets.map((ticket) => (ticket.status === "ok" ? ticket : { status: "error", error: ticket.details?.error }));
+      const tickets = await call<({ status: "ok"; id: string } | ExpoError)[]>(
+        "send",
+        messages.map((message) => ({ ...message, sound: "default" })),
+      );
+      return tickets.map((ticket) =>
+        ticket.status === "ok" ? ticket : { status: "error", error: ticket.details?.error },
+      );
     },
     async receipts(ticketIds) {
       const receipts = await call<Record<string, { status: "ok" } | ExpoError>>("getReceipts", { ids: ticketIds });
       return Object.fromEntries(
-        Object.entries(receipts).map(([id, receipt]) => [id, receipt.status === "ok" ? receipt : { status: "error", error: receipt.details?.error }]),
+        Object.entries(receipts).map(([id, receipt]) => [
+          id,
+          receipt.status === "ok" ? receipt : { status: "error", error: receipt.details?.error },
+        ]),
       );
     },
   };
@@ -58,11 +70,7 @@ export function expoPushSender(accessToken: string): PushSender {
 // sent, and each ticket says so, which the send job logs.
 export function unconfiguredPushSender(): PushSender {
   return {
-    async send(messages) {
-      return messages.map(() => ({ status: "error", error: "NoAccessToken" }));
-    },
-    async receipts() {
-      return {};
-    },
+    send: (messages) => Promise.resolve(messages.map(() => ({ status: "error", error: "NoAccessToken" }))),
+    receipts: () => Promise.resolve({}),
   };
 }

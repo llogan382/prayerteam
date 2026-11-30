@@ -2,9 +2,18 @@
 // not marks. The requester and Archived requests get no button.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Member prays twice and is counted once; the requester sees who prayed", async ({ page, fixtures, browser, baseURL }) => {
+test("a Member prays twice and is counted once; the requester sees who prayed", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: church.members.ann!.id, title: "Ann's exam" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: church.members.ann!.id,
+    title: "Ann's exam",
+  });
   await signInToFeed(page, church.members.bob!);
   await expect(page.getByTestId(`prayer-request-${id}`).getByTestId("prayer-request-card-prayers")).toHaveText("🙏 0");
 

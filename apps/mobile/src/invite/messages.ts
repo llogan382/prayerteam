@@ -3,7 +3,8 @@ import { productName, type ProblemCode } from "@prayerteam/domain";
 // What the invite page says for each refusal (#43). It branches on the
 // problem code, never on its text.
 const messages: Partial<Record<ProblemCode, string>> = {
-  already_in_another_church: "You already belong to a Church. Each Member belongs to one Church, so you can't join another.",
+  already_in_another_church:
+    "You already belong to a Church. Each Member belongs to one Church, so you can't join another.",
   rejoin_barred: "This invite can't be used to join this Church.",
   platform_admin_cannot_join: "This Account can't join a Church.",
   invite_expired: "This invite has expired. Ask the Church for a new one.",

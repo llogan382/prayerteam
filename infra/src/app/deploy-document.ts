@@ -26,8 +26,7 @@ export function deployDocument(parts: AppParts): ssm.CfnDocument {
     ORIGIN_DOMAIN: parts.settings.originDomain,
     SERVER_ENV_FILE,
   };
-  const assignments = (env: Record<string, string>) =>
-    Object.entries(env).map(([key, value]) => `${key}=${value}`);
+  const assignments = (env: Record<string, string>) => Object.entries(env).map(([key, value]) => `${key}=${value}`);
 
   return new ssm.CfnDocument(stack, "DeployDocument", {
     documentType: "Command",

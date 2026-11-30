@@ -15,7 +15,7 @@ import {
   PrayerRequestFeedQuery,
   PrayerRequestPage,
 } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { writeAndNotify } from "./notifications/write.ts";
@@ -35,14 +35,17 @@ const feedPagination = keysetPagination({
 
 // Prayer Requests (#33). Every route is for Members; all permission rules
 // are in the viewer-scoped queries (ADR 0004).
-export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function prayerRequestRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const config = { member: true };
 
     api.get(
       "/teams/:teamId/prayer-requests",
-      { config, schema: { params: TeamParams, querystring: PrayerRequestFeedQuery, response: { 200: PrayerRequestPage } } },
+      {
+        config,
+        schema: { params: TeamParams, querystring: PrayerRequestFeedQuery, response: { 200: PrayerRequestPage } },
+      },
       async (request) => {
         const viewer = memberViewer(request);
         const { teamId } = request.params;
@@ -100,11 +103,14 @@ export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
             api.notify,
             (tx) => changePrayerRequest(tx, viewer, request.params.id, change),
             ({ newlyAnswered }) =>
-              newlyAnswered ? { kind: "answered", actorMemberId: viewer.member.id, prayerRequestId: request.params.id } : null,
+              newlyAnswered
+                ? { kind: "answered", actorMemberId: viewer.member.id, prayerRequestId: request.params.id }
+                : null,
           );
           return written(outcome).request;
         },
       );
     }
+    done();
   };
 }

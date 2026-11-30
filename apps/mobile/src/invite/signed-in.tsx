@@ -21,7 +21,9 @@ export function JoinAsSignedIn({ token, invite }: { token: string; invite: Email
     }
   }
 
-  const label = invite.carriesChurchAdmin ? `Become Church Admin of ${invite.church.name}` : `Join ${invite.church.name}`;
+  const label = invite.carriesChurchAdmin
+    ? `Become Church Admin of ${invite.church.name}`
+    : `Join ${invite.church.name}`;
   return (
     <>
       {problem ? (
@@ -39,7 +41,9 @@ export function OtherAccount({ invite }: { invite: EmailInviteView }) {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <Body testID="invite-other-account">This invite is for {invite.email}. Sign out to accept it with that address.</Body>
+      <Body testID="invite-other-account">
+        This invite is for {invite.email}. Sign out to accept it with that address.
+      </Body>
       <Button
         testID="invite-sign-out"
         label="Sign out"

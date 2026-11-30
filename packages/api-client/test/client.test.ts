@@ -63,7 +63,7 @@ describe("API client", () => {
 
   it("sends the session headers it is given, read afresh for each request", async () => {
     let cookie = "better-auth.session_token=first";
-    const { api, requests } = clientAnswering(() => Response.json({}), { headers: async () => ({ cookie }) });
+    const { api, requests } = clientAnswering(() => Response.json({}), { headers: () => Promise.resolve({ cookie }) });
     await api.client.GET("/api/me");
     cookie = "better-auth.session_token=second";
     await api.client.GET("/api/me");
@@ -80,7 +80,9 @@ describe("API client", () => {
     [403, "internal_error", 502],
     [418, "internal_error", 502],
   ])("turns a %i that isn't a problem into %s %i", async (status, code, problemStatus) => {
-    const { api } = clientAnswering(() => new Response("<html>proxy</html>", { status, headers: { "content-type": "text/html" } }));
+    const { api } = clientAnswering(
+      () => new Response("<html>proxy</html>", { status, headers: { "content-type": "text/html" } }),
+    );
     const { error } = await api.client.GET("/api/meta");
     expect(Problem.strict().parse(error)).toMatchObject({ code, status: problemStatus });
   });

@@ -64,9 +64,6 @@ describe("GitHub deploy role", () => {
     const services = new Set(actions.map((action) => action.split(":")[0]));
     expect([...services].sort()).toEqual(["cloudfront", "ecr", "s3", "ssm", "sts"]);
     // No parameter reads: the workflow gets names from the stack outputs.
-    expect(actions.filter((a) => a.startsWith("ssm:")).sort()).toEqual([
-      "ssm:GetCommandInvocation",
-      "ssm:SendCommand",
-    ]);
+    expect(actions.filter((a) => a.startsWith("ssm:")).sort()).toEqual(["ssm:GetCommandInvocation", "ssm:SendCommand"]);
   });
 });

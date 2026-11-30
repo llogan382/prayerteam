@@ -69,7 +69,17 @@ export function Button({
 
 // `back`: return to `href` if it is already on the stack, as "Back to"
 // links do, rather than push another copy of it.
-export function TextLink({ testID, href, back = false, children }: { testID: string; href: Href; back?: boolean; children: ReactNode }) {
+export function TextLink({
+  testID,
+  href,
+  back = false,
+  children,
+}: {
+  testID: string;
+  href: Href;
+  back?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Link testID={testID} href={href} dismissTo={back} style={styles.link}>
       {children}

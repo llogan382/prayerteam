@@ -2,10 +2,19 @@
 // public deletion page, which signs the person in first.
 import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Member deletes their Account from Settings, and their request stays as Former member", async ({ page, fixtures, browser, baseURL }) => {
+test("a Member deletes their Account from Settings, and their request stays as Former member", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const ann = church.members.ann!;
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: ann.id, title: "My exam" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: ann.id,
+    title: "My exam",
+  });
   await signInToFeed(page, ann);
 
   await page.goto("/settings");
@@ -26,10 +35,19 @@ test("a Member deletes their Account from Settings, and their request stays as F
   await expect(bob.getByTestId(`prayer-request-${id}`)).toContainText("Former member");
 });
 
-test("the public deletion page signs them in first, and full delete removes their request", async ({ page, fixtures, browser, baseURL }) => {
+test("the public deletion page signs them in first, and full delete removes their request", async ({
+  page,
+  fixtures,
+  browser,
+  baseURL,
+}) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const ann = church.members.ann!;
-  const { id } = await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: ann.id, title: "My exam" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: ann.id,
+    title: "My exam",
+  });
 
   await page.goto("/delete-account");
   await expect(page.getByTestId("delete-account-sign-in-first")).toBeVisible();

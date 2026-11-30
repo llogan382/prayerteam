@@ -62,7 +62,10 @@ export async function loadViewer(db: Database, account: Account): Promise<Viewer
 export async function loadMemberViewers(db: Database, memberIds: readonly string[]): Promise<MemberViewer[]> {
   if (memberIds.length === 0) return [];
   const rows = await db
-    .select({ ...memberColumns, account: { id: accountTable.id, email: accountTable.email, displayName: accountTable.name } })
+    .select({
+      ...memberColumns,
+      account: { id: accountTable.id, email: accountTable.email, displayName: accountTable.name },
+    })
     .from(member)
     .innerJoin(church, eq(church.id, member.churchId))
     .innerJoin(accountTable, eq(accountTable.id, member.accountId))

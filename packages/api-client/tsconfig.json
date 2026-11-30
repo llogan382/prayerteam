@@ -1,23 +1,8 @@
 {
+  "extends": "@prayerteam/config/tsconfig.node.json",
   "compilerOptions": {
-    "strict": true,
-    "module": "nodenext",
-    "target": "esnext",
-    "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true,
-    "isolatedModules": true,
-    "noUncheckedIndexedAccess": true,
-    "rewriteRelativeImportExtensions": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "lib": [
-      "esnext",
-      "dom"
-    ],
+    "lib": ["esnext", "dom"],
     "types": []
   },
-  "include": [
-    "src/**/*.ts",
-    "test/**/*.ts"
-  ]
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }

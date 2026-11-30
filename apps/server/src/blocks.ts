@@ -1,6 +1,6 @@
 import { blockMember, type Database, listBlocks, unblockMember } from "@prayerteam/db";
 import { BlockList } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { written } from "./outcome.ts";
@@ -10,8 +10,8 @@ const BlockParams = z.object({ memberId: z.uuid() });
 const config = { member: true };
 
 // Blocks (#33): the viewer's own, in their Church only.
-export function blockRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function blockRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
 
     api.get("/blocks", { config, schema: { response: { 200: BlockList } } }, async (request) => ({
@@ -35,5 +35,6 @@ export function blockRoutes(db: Database): FastifyPluginAsync {
         return reply.code(204).send(null);
       },
     );
+    done();
   };
 }

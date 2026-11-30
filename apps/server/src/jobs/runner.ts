@@ -20,7 +20,6 @@ export interface JobRunnerConfig {
   gracePeriodMs?: number;
 }
 
-
 export interface JobRunner {
   // Validates the payload, then queues the job, inside `tx` when given: it
   // commits or rolls back with the caller's write.
@@ -73,9 +72,11 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
   for (const job of deps.jobs) {
     await registerQueue(boss, job);
     if (!poll) continue;
-    await boss.work(job.name, async ([fetched]) => {
-      const outcome = await runAttempt(job, fetched!, runDeps);
-      if (outcome.error) throw outcome.error;
+    await boss.work(job.name, async (batch) => {
+      for (const fetched of batch) {
+        const outcome = await runAttempt(job, fetched, runDeps);
+        if (outcome.error) throw outcome.error;
+      }
     });
     if (job.cron) await boss.schedule(job.name, job.cron, {});
   }
@@ -89,11 +90,7 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
 
 // For an app with the runner switched off: enqueueing fails loudly.
 export const stoppedJobRunner: JobRunner = {
-  async enqueue(job) {
-    throw new Error(`The job runner is off, so ${job.name} cannot be enqueued`);
-  },
-  async drain() {
-    throw new Error("The job runner is off");
-  },
+  enqueue: (job) => Promise.reject(new Error(`The job runner is off, so ${job.name} cannot be enqueued`)),
+  drain: () => Promise.reject(new Error("The job runner is off")),
   async stop() {},
 };

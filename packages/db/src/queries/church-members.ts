@@ -22,7 +22,10 @@ const memberTeams = sql<ChurchMember["teams"]>`coalesce((
   where ${teamMembership.memberId} = ${member.id}
 ), '[]')`;
 
-export async function listChurchMembers(db: Database, viewer: MemberViewer): Promise<Written<ChurchMember[], "not_church_admin">> {
+export async function listChurchMembers(
+  db: Database,
+  viewer: MemberViewer,
+): Promise<Written<ChurchMember[], "not_church_admin">> {
   if (!viewer.member.isChurchAdmin) return refused("not_church_admin");
   const value = await db
     .select({ id: member.id, displayName: account.name, isChurchAdmin: member.isChurchAdmin, teams: memberTeams })
@@ -39,7 +42,11 @@ export type RemoveRefusal = "not_church_admin" | "cannot_remove_church_admin";
 // Admin, yourself included (#23's interim rule); anyone not in the Church
 // is not_found. Sessions are deleted outright, so the next request from
 // any of their devices gets 401 (ADR 0003).
-export async function removeFromChurch(db: Database, viewer: MemberViewer, memberId: string): Promise<Written<null, RemoveRefusal>> {
+export async function removeFromChurch(
+  db: Database,
+  viewer: MemberViewer,
+  memberId: string,
+): Promise<Written<null, RemoveRefusal>> {
   return db.transaction(async (tx) => {
     const [admin] = await tx.select({ id: member.id }).from(member).where(asChurchAdmin(viewer));
     if (!admin) return refused("not_church_admin");
@@ -57,11 +64,25 @@ export async function removeFromChurch(db: Database, viewer: MemberViewer, membe
     await tx
       .update(emailInvite)
       .set({ status: "cancelled", cancelledAt: sql`now()` })
-      .where(and(eq(emailInvite.churchId, viewer.member.churchId), eq(emailInvite.email, target.email), eq(emailInvite.status, "pending")));
+      .where(
+        and(
+          eq(emailInvite.churchId, viewer.member.churchId),
+          eq(emailInvite.email, target.email),
+          eq(emailInvite.status, "pending"),
+        ),
+      );
     await tx
       .insert(rejoinBar)
-      .values({ churchId: viewer.member.churchId, email: target.email, removedByMemberId: admin.id, removedAt: sql`now()` })
-      .onConflictDoUpdate({ target: [rejoinBar.churchId, rejoinBar.email], set: { removedByMemberId: admin.id, removedAt: sql`now()` } });
+      .values({
+        churchId: viewer.member.churchId,
+        email: target.email,
+        removedByMemberId: admin.id,
+        removedAt: sql`now()`,
+      })
+      .onConflictDoUpdate({
+        target: [rejoinBar.churchId, rejoinBar.email],
+        set: { removedByMemberId: admin.id, removedAt: sql`now()` },
+      });
     return { ok: true as const, value: null };
   });
 }

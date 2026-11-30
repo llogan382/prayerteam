@@ -67,7 +67,14 @@ export function TeamHeader({
 }
 
 const styles = StyleSheet.create({
-  header: { borderBottomWidth: 1, borderColor: "#e7e5e4", backgroundColor: "white", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
+  header: {
+    borderBottomWidth: 1,
+    borderColor: "#e7e5e4",
+    backgroundColor: "white",
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   church: { fontSize: 12, color: "#a8a29e" },
   teamName: { fontSize: 20, fontWeight: "700", color: "#1c1917" },

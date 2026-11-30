@@ -4,7 +4,6 @@ dist/
 
 # Expo
 .expo/
-expo-env.d.ts
 apps/mobile/ios/
 apps/mobile/android/
 

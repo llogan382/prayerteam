@@ -84,30 +84,53 @@ export async function weeklySummary(
             db
               .select({ id: prayerRequestUpdate.id })
               .from(prayerRequestUpdate)
-              .where(and(eq(prayerRequestUpdate.prayerRequestId, prayerRequest.id), inWindow(prayerRequestUpdate.createdAt))),
+              .where(
+                and(eq(prayerRequestUpdate.prayerRequestId, prayerRequest.id), inWindow(prayerRequestUpdate.createdAt)),
+              ),
           ),
         ),
       ),
     )
     .orderBy(sql`${prayerRequest.answeredAt} is null`, desc(prayerRequest.createdAt), desc(prayerRequest.id));
 
-  const updates = rows.length === 0 ? [] : await db
-    .select({ prayerRequestId: prayerRequestUpdate.prayerRequestId, body: prayerRequestUpdate.body, createdAt: prayerRequestUpdate.createdAt })
-    .from(prayerRequestUpdate)
-    .where(and(inArray(prayerRequestUpdate.prayerRequestId, rows.map((row) => row.id)), lte(prayerRequestUpdate.createdAt, now)))
-    .orderBy(asc(prayerRequestUpdate.createdAt), asc(prayerRequestUpdate.id));
+  const updates =
+    rows.length === 0
+      ? []
+      : await db
+          .select({
+            prayerRequestId: prayerRequestUpdate.prayerRequestId,
+            body: prayerRequestUpdate.body,
+            createdAt: prayerRequestUpdate.createdAt,
+          })
+          .from(prayerRequestUpdate)
+          .where(
+            and(
+              inArray(
+                prayerRequestUpdate.prayerRequestId,
+                rows.map((row) => row.id),
+              ),
+              lte(prayerRequestUpdate.createdAt, now),
+            ),
+          )
+          .orderBy(asc(prayerRequestUpdate.createdAt), asc(prayerRequestUpdate.id));
 
   const entries = rows.map((row): WeeklySummaryEntry => ({
     requester:
       row.requesterMemberId && row.requesterName !== null
         ? { kind: "member", id: row.requesterMemberId, displayName: row.requesterName }
         : { kind: "former_member" },
-    submitter: !row.forSubmitter ? null : row.submitterName === null ? { kind: "anonymous" } : { kind: "named", name: row.submitterName },
+    submitter: !row.forSubmitter
+      ? null
+      : row.submitterName === null
+        ? { kind: "anonymous" }
+        : { kind: "named", name: row.submitterName },
     title: row.title,
     details: row.details,
     createdAt: row.createdAt,
     answeredAt: row.answeredAt,
-    updates: updates.filter((update) => update.prayerRequestId === row.id).map(({ body, createdAt }) => ({ body, createdAt })),
+    updates: updates
+      .filter((update) => update.prayerRequestId === row.id)
+      .map(({ body, createdAt }) => ({ body, createdAt })),
   }));
   return { ok: true, value: { ...header, from, to: now, entries } };
 }

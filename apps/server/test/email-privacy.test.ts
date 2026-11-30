@@ -8,7 +8,9 @@ describe("Members' emails", () => {
     const app = await testApp();
     const church = await testChurch(app, { teams: ["Youth"], members: { ann: { churchAdmin: true }, bob: {} } });
     const team = church.teams.Everyone!;
-    const posted: PrayerRequest = (await church.as.bob.post(`/api/teams/${team}/prayer-requests`, { title: "Hi" })).json();
+    const posted: PrayerRequest = (
+      await church.as.bob.post(`/api/teams/${team}/prayer-requests`, { title: "Hi" })
+    ).json();
     const bobsRequest = `/api/prayer-requests/${posted.id}`;
     await church.as.ann.put(`/api/blocks/${church.members.bob.id}`);
     const bodies = [

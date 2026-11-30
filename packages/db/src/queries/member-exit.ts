@@ -14,6 +14,7 @@ import { prayedMark } from "../schema/prayed-mark.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import { prayerRequestUpdate } from "../schema/prayer-request-update.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { one } from "./expect.ts";
 
 // Every step at the transaction's own now(), so each Archived request's
 // time is the departure time (ADR 0008's clock starts there).
@@ -33,7 +34,10 @@ export async function departChurch(tx: Transaction, memberId: string) {
     .set({ status: "cancelled", cancelledAt: sql`now()` })
     .where(and(eq(emailInvite.senderMemberId, memberId), eq(emailInvite.status, "pending")));
   await tx.delete(teamMembership).where(eq(teamMembership.memberId, memberId));
-  await tx.update(member).set({ accountId: null, isChurchAdmin: false, departedAt: sql`now()` }).where(eq(member.id, memberId));
+  await tx
+    .update(member)
+    .set({ accountId: null, isChurchAdmin: false, departedAt: sql`now()` })
+    .where(eq(member.id, memberId));
 }
 
 // Removal from one Team (#23, ADR 0010): a fresh departed row in the same
@@ -41,12 +45,20 @@ export async function departChurch(tx: Transaction, memberId: string) {
 // member there while their other Teams keep their name. Blocks on them are
 // copied onto it, so they keep hiding that content too.
 export async function departTeam(tx: Transaction, target: { id: string; churchId: string }, teamId: string) {
-  const [former] = await tx.insert(member).values({ churchId: target.churchId, departedAt: sql`now()` }).returning({ id: member.id });
-  const formerId = former!.id;
+  const former = one(
+    await tx
+      .insert(member)
+      .values({ churchId: target.churchId, departedAt: sql`now()` })
+      .returning({ id: member.id }),
+  );
+  const formerId = former.id;
   const onTeamRequest = (column: AnyPgColumn) =>
     inArray(column, tx.select({ id: prayerRequest.id }).from(prayerRequest).where(eq(prayerRequest.teamId, teamId)));
   const theirs = and(eq(prayerRequest.requesterMemberId, target.id), eq(prayerRequest.teamId, teamId));
-  await tx.update(prayerRequest).set({ archivedAt: sql`now()` }).where(and(theirs, eq(prayerRequest.forSubmitter, false)));
+  await tx
+    .update(prayerRequest)
+    .set({ archivedAt: sql`now()` })
+    .where(and(theirs, eq(prayerRequest.forSubmitter, false)));
   await tx.update(prayerRequest).set({ requesterMemberId: formerId }).where(theirs);
   await tx
     .update(prayerRequestUpdate)
@@ -60,14 +72,15 @@ export async function departTeam(tx: Transaction, target: { id: string; churchId
     .update(prayedMark)
     .set({ memberId: null })
     .where(and(eq(prayedMark.memberId, target.id), onTeamRequest(prayedMark.prayerRequestId)));
-  await tx
-    .insert(block)
-    .select(
-      tx
-        .select({ blockerMemberId: block.blockerMemberId, blockedMemberId: sql`${formerId}::uuid`.as("blocked_member_id") })
-        .from(block)
-        .where(eq(block.blockedMemberId, target.id)),
-    );
+  await tx.insert(block).select(
+    tx
+      .select({
+        blockerMemberId: block.blockerMemberId,
+        blockedMemberId: sql`${formerId}::uuid`.as("blocked_member_id"),
+      })
+      .from(block)
+      .where(eq(block.blockedMemberId, target.id)),
+  );
   await tx.delete(teamMembership).where(and(eq(teamMembership.memberId, target.id), eq(teamMembership.teamId, teamId)));
 }
 

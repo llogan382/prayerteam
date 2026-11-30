@@ -10,12 +10,15 @@ import { post } from "./prayer-requests.ts";
 // Removal from the Church by a Church Admin (#23, slice 3): the
 // Church-scope exit, sessions revoked, and the rejoin bar.
 const remove = (client: Client, memberId: string) => client.delete(`/api/church/members/${memberId}`);
-const bars = async (client: Client): Promise<RejoinBarList["items"]> => (await client.get("/api/church/rejoin-bars")).json().items;
+const bars = async (client: Client): Promise<RejoinBarList["items"]> =>
+  (await client.get("/api/church/rejoin-bars")).json().items;
 const accept = (client: Client, token: string) => client.post(`/api/email-invites/by-token/${token}/accept`);
 
 async function setUp() {
   const app = await testApp({ jobs: true });
-  const church = await testChurch(app, { members: { pat: { churchAdmin: true }, amy: { churchAdmin: true }, bob: {}, cat: {} } });
+  const church = await testChurch(app, {
+    members: { pat: { churchAdmin: true }, amy: { churchAdmin: true }, bob: {}, cat: {} },
+  });
   return { app, church };
 }
 
@@ -25,7 +28,7 @@ describe("the Members list", () => {
     await church.as.cat.delete("/api/church/membership");
     const response = await church.as.pat.get("/api/church/members");
     const teams = [{ id: church.teams.Everyone, name: "Everyone" }];
-    expect((response.json() as ChurchMemberList).items).toEqual([
+    expect(response.json<ChurchMemberList>().items).toEqual([
       { id: church.members.amy.id, displayName: "Amy", isChurchAdmin: true, teams },
       { id: church.members.bob.id, displayName: "Bob", isChurchAdmin: false, teams },
       { id: church.members.pat.id, displayName: "Pat", isChurchAdmin: true, teams },
@@ -59,7 +62,7 @@ describe("Remove from Church", () => {
     ]);
     // The Account stays: Bob signs in again, with no Church.
     const bob = await signedIn(app, church.members.bob);
-    expect(((await bob.get("/api/me")).json() as MeResponse).member).toBeNull();
+    expect((await bob.get("/api/me")).json<MeResponse>().member).toBeNull();
   });
 
   it("is refused for a Church Admin, yourself included, and not_found outside the Church", async () => {
@@ -76,7 +79,7 @@ describe("Remove from Church", () => {
   it("is not_church_admin for a Member, and changes nothing", async () => {
     const { church } = await setUp();
     expectProblem(await remove(church.as.bob, church.members.cat.id), "not_church_admin");
-    expect(((await church.as.cat.get("/api/me")).json() as MeResponse).member).not.toBeNull();
+    expect((await church.as.cat.get("/api/me")).json<MeResponse>().member).not.toBeNull();
   });
 });
 
@@ -90,7 +93,10 @@ describe("the rejoin bar", () => {
     expectProblem(await accept(bob, sentBefore), "invite_cancelled");
     const sentAfter = await fixtures(app).emailInvite(church, { email: church.members.bob.email });
     expectProblem(await accept(bob, sentAfter), "rejoin_barred");
-    expectProblem(await church.as.pat.post("/api/church/email-invites", { email: church.members.bob.email.toUpperCase() }), "rejoin_barred");
+    expectProblem(
+      await church.as.pat.post("/api/church/email-invites", { email: church.members.bob.email.toUpperCase() }),
+      "rejoin_barred",
+    );
     // Another Church is free to take them.
     const other = await testChurch(app, { name: "Elsewhere", members: { zed: { churchAdmin: true } } });
     expect((await accept(bob, await sendInvite(app, other.as.zed, church.members.bob.email))).statusCode).toBe(200);
@@ -105,7 +111,10 @@ describe("the rejoin bar", () => {
 
     // Lifted: sending is refused only for the invite already waiting, and
     // that one lets them rejoin, as a new Member.
-    expectProblem(await church.as.pat.post("/api/church/email-invites", { email: church.members.bob.email }), "invite_already_pending");
+    expectProblem(
+      await church.as.pat.post("/api/church/email-invites", { email: church.members.bob.email }),
+      "invite_already_pending",
+    );
     expect((await accept(bob, sentAfter)).statusCode).toBe(200);
     const rejoined: MeResponse = (await bob.get("/api/me")).json();
     expect(rejoined.member).toMatchObject({ church: { id: church.id } });

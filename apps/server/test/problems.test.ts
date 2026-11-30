@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -17,10 +17,11 @@ describe("errors", () => {
     const logs = captureLogs();
     const app = await testApp({
       logger: logs.logger,
-      testRoutes: async (api) => {
-        api.get("/test/crash", { config: { public: true } }, async () => {
+      testRoutes: (api, _options, done) => {
+        api.get("/test/crash", { config: { public: true } }, () => {
           throw new Error("database password is hunter2");
         });
+        done();
       },
     });
     const response = await app.inject({ method: "GET", url: "/api/test/crash" });
@@ -35,7 +36,7 @@ describe("errors", () => {
   });
 
   // A test-only route with a validated query and body.
-  const validated: FastifyPluginAsync = async (api) => {
+  const validated: FastifyPluginCallback = (api, _options, done) => {
     api.withTypeProvider<ZodTypeProvider>().post(
       "/test/validated",
       {
@@ -45,8 +46,9 @@ describe("errors", () => {
           body: z.object({ items: z.array(z.object({ name: z.string().min(1) })) }),
         },
       },
-      async () => ({}),
+      () => ({}),
     );
+    done();
   };
 
   it.each([
@@ -57,16 +59,13 @@ describe("errors", () => {
       { items: [{ name: "ok" }, { name: "" }, {}] },
       ["items.1.name", "items.2.name"],
     ],
-  ])(
-    "invalid %s is a 400 problem with code validation_failed naming each field",
-    async (_, url, payload, paths) => {
-      const app = await testApp({ testRoutes: validated });
-      const response = await app.inject({ method: "POST", url, payload });
-      const problem = expectProblem(response, "validation_failed");
-      expect(problem.title).toBe("Bad Request");
-      expect(problem.errors?.map((error) => error.path)).toEqual(paths);
-    },
-  );
+  ])("invalid %s is a 400 problem with code validation_failed naming each field", async (_, url, payload, paths) => {
+    const app = await testApp({ testRoutes: validated });
+    const response = await app.inject({ method: "POST", url, payload });
+    const problem = expectProblem(response, "validation_failed");
+    expect(problem.title).toBe("Bad Request");
+    expect(problem.errors?.map((error) => error.path)).toEqual(paths);
+  });
 
   it("a malformed JSON body is a 400 problem, not a crash", async () => {
     const app = await testApp({ testRoutes: validated });
@@ -80,7 +79,12 @@ describe("errors", () => {
   });
 
   it.each([
-    ["too large", 413, { "content-type": "application/json" }, JSON.stringify({ items: [{ name: "x".repeat(2_000_000) }] })],
+    [
+      "too large",
+      413,
+      { "content-type": "application/json" },
+      JSON.stringify({ items: [{ name: "x".repeat(2_000_000) }] }),
+    ],
     ["of an unsupported content type", 415, { "content-type": "text/csv" }, "name\nok"],
   ])("a body %s keeps its status as a validation_failed problem", async (_, status, headers, payload) => {
     const app = await testApp({ testRoutes: validated });

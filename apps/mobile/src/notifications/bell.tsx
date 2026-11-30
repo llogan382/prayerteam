@@ -28,6 +28,13 @@ export function Bell() {
 const styles = StyleSheet.create({
   bell: { flexDirection: "row", alignItems: "center" },
   icon: { fontSize: 18 },
-  badge: { marginLeft: 2, minWidth: 18, borderRadius: 9, paddingHorizontal: 5, backgroundColor: "#dc2626", alignItems: "center" },
+  badge: {
+    marginLeft: 2,
+    minWidth: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
+    backgroundColor: "#dc2626",
+    alignItems: "center",
+  },
   badgeText: { fontSize: 11, fontWeight: "700", color: "white" },
 });

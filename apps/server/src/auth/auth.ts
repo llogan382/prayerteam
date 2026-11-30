@@ -69,20 +69,23 @@ export function createAuth(db: Database, config: AuthConfig, runInBackground?: (
     },
     rateLimit: rateLimits(config.rateLimit),
     hooks: {
-      before: createAuthMiddleware(async (ctx) => {
-        const body = ctx.body as { email?: unknown } | undefined;
-        // A password change always signs out every other device, whatever
-        // the client asks (#32). This device gets a new session cookie.
-        if (ctx.path === "/change-password" && body) {
-          return { context: { body: { ...body, revokeOtherSessions: true } } };
-        }
-        if (typeof body?.email === "string") {
-          return { context: { body: { ...body, email: normaliseEmail(body.email) } } };
-        }
-        return undefined;
-      }),
+      before: createAuthMiddleware((ctx) => Promise.resolve(rewriteBody(ctx.path, ctx.body))),
     },
   });
 }
 
 export type Auth = ReturnType<typeof createAuth>;
+
+// Before every Better Auth endpoint.
+function rewriteBody(path: string, rawBody: unknown) {
+  const body = rawBody as { email?: unknown } | undefined;
+  // A password change always signs out every other device, whatever
+  // the client asks (#32). This device gets a new session cookie.
+  if (path === "/change-password" && body) {
+    return { context: { body: { ...body, revokeOtherSessions: true } } };
+  }
+  if (typeof body?.email === "string") {
+    return { context: { body: { ...body, email: normaliseEmail(body.email) } } };
+  }
+  return undefined;
+}

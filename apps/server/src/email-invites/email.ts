@@ -13,7 +13,9 @@ export function inviteLink(baseUrl: string, token: string): string {
 export function emailInviteEmail(invite: EmailInviteToSend, link: string): Email {
   const inviter = invite.inviterName ?? "Prayer Team";
   const role = invite.carriesChurchAdmin ? " as a Church Admin" : "";
-  const expires = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: invite.churchTimeZone }).format(invite.expiresAt);
+  const expires = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: invite.churchTimeZone }).format(
+    invite.expiresAt,
+  );
   const lines = [
     `${inviter} has invited you to join ${invite.churchName} on Prayer Team${role}.`,
     ...(invite.carriesChurchAdmin ? [`Accepting makes you a Church Admin of ${invite.churchName}.`] : []),
@@ -22,7 +24,9 @@ export function emailInviteEmail(invite: EmailInviteToSend, link: string): Email
   return {
     to: invite.email,
     subject: `You're invited to join ${invite.churchName} on Prayer Team${role}`,
-    text: [...lines, "", `Accept the invite: ${link}`, "", "If you weren't expecting this, you can ignore it."].join("\n"),
+    text: [...lines, "", `Accept the invite: ${link}`, "", "If you weren't expecting this, you can ignore it."].join(
+      "\n",
+    ),
     html: [
       ...lines.map((line) => `<p>${escapeHtml(line)}</p>`),
       `<p><a href="${escapeHtml(link)}">Accept the invite</a></p>`,

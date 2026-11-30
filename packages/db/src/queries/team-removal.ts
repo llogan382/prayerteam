@@ -34,7 +34,10 @@ export async function removeFromTeam(
       .for("update");
     if (!target) return refused("not_found");
     if (target.isChurchAdmin) return refused("cannot_remove_church_admin");
-    const teams = await tx.select({ teamId: teamMembership.teamId }).from(teamMembership).where(eq(teamMembership.memberId, target.id));
+    const teams = await tx
+      .select({ teamId: teamMembership.teamId })
+      .from(teamMembership)
+      .where(eq(teamMembership.memberId, target.id));
     if (!teams.some((row) => row.teamId === teamId)) return refused("not_found");
     if (teams.length === 1) return refused("cannot_remove_from_last_team");
     await departTeam(tx, target, teamId);

@@ -21,10 +21,19 @@ export async function isBarred(tx: Transaction, churchId: string, email: string)
 }
 
 // The removed Members list: newest removal first, for Church Admins.
-export async function listRejoinBars(db: Database, viewer: MemberViewer): Promise<Written<RejoinBar[], "not_church_admin">> {
+export async function listRejoinBars(
+  db: Database,
+  viewer: MemberViewer,
+): Promise<Written<RejoinBar[], "not_church_admin">> {
   if (!viewer.member.isChurchAdmin) return refused("not_church_admin");
   const rows = await db
-    .select({ id: rejoinBar.id, email: rejoinBar.email, removedAt: rejoinBar.removedAt, removerId: member.id, removerName: account.name })
+    .select({
+      id: rejoinBar.id,
+      email: rejoinBar.email,
+      removedAt: rejoinBar.removedAt,
+      removerId: member.id,
+      removerName: account.name,
+    })
     .from(rejoinBar)
     .leftJoin(member, eq(member.id, rejoinBar.removedByMemberId))
     .leftJoin(account, eq(account.id, member.accountId))
@@ -44,7 +53,11 @@ export async function listRejoinBars(db: Database, viewer: MemberViewer): Promis
 
 // Lift a bar: the address can be invited and join again. One from another
 // Church, or a missing one, is not_found.
-export async function liftRejoinBar(db: Database, viewer: MemberViewer, barId: string): Promise<Written<null, "not_church_admin">> {
+export async function liftRejoinBar(
+  db: Database,
+  viewer: MemberViewer,
+  barId: string,
+): Promise<Written<null, "not_church_admin">> {
   if (!viewer.member.isChurchAdmin) return refused("not_church_admin");
   const deleted = await db
     .delete(rejoinBar)

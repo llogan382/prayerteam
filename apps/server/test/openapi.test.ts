@@ -1,4 +1,10 @@
-import { appPlatformHeader, appPlatforms, appVersionHeader, problemCodes, problemContentType } from "@prayerteam/domain";
+import {
+  appPlatformHeader,
+  appPlatforms,
+  appVersionHeader,
+  problemCodes,
+  problemContentType,
+} from "@prayerteam/domain";
 import { describe, expect, it } from "vitest";
 import { openApiDocument } from "../src/openapi.ts";
 import { testApp } from "./app.ts";
@@ -92,10 +98,7 @@ describe("OpenAPI document", () => {
       AppVersion: { in: "header", name: appVersionHeader, required: false, schema: { type: "string" } },
       AppPlatform: { in: "header", name: appPlatformHeader, required: false, schema: { enum: [...appPlatforms] } },
     });
-    const refs = [
-      { $ref: "#/components/parameters/AppVersion" },
-      { $ref: "#/components/parameters/AppPlatform" },
-    ];
+    const refs = [{ $ref: "#/components/parameters/AppVersion" }, { $ref: "#/components/parameters/AppPlatform" }];
     for (const [path, item] of Object.entries(document.paths ?? {})) {
       for (const method of ["get", "put", "post", "delete", "patch"] as const) {
         if (!item?.[method]) continue;

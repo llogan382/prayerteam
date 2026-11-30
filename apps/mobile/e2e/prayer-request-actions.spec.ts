@@ -37,7 +37,11 @@ test("the requester marks a request Answered, then Archives and un-archives it",
 test("Blocking a Member hides their requests until they're unblocked in Settings", async ({ page, fixtures }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const team = church.teams.Everyone!;
-  const { id } = await fixtures.prayerRequest({ teamId: team, requesterMemberId: church.members.bob!.id, title: "Bob's request" });
+  const { id } = await fixtures.prayerRequest({
+    teamId: team,
+    requesterMemberId: church.members.bob!.id,
+    title: "Bob's request",
+  });
   await fixtures.prayerRequest({ teamId: team, requesterMemberId: church.members.ann!.id, title: "Ann's request" });
   await signInToFeed(page, church.members.ann!);
   await expect(cardTitles(page)).toHaveText(["Ann's request", "Bob's request"]);

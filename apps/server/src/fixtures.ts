@@ -3,12 +3,23 @@
 // (#32). Vitest helpers, the seed and Playwright's test-only fixture routes
 // share it. There is no joining flow yet; this stands in for one.
 import type { Database } from "@prayerteam/db";
-import { type CommentFixture, createFixtures, type PrayerRequestFixture, type UpdateFixture } from "@prayerteam/db/fixtures";
+import {
+  type CommentFixture,
+  createFixtures,
+  type PrayerRequestFixture,
+  type UpdateFixture,
+} from "@prayerteam/db/fixtures";
 import { normaliseEmail } from "@prayerteam/domain";
 import { randomUUID } from "node:crypto";
 import type { Accounts } from "./auth/accounts.ts";
 import { hashToken, mintToken } from "./email-invites/tokens.ts";
-import { type BuiltChurch, buildChurch, type ChurchSpec, type CreateFixtureAccount, teamIds } from "./fixture-church.ts";
+import {
+  type BuiltChurch,
+  buildChurch,
+  type ChurchSpec,
+  type CreateFixtureAccount,
+  teamIds,
+} from "./fixture-church.ts";
 
 const fixturePassword = "correct horse battery";
 
@@ -35,7 +46,7 @@ export function createFixtureBuilder(db: Database, accounts: Accounts) {
     setTeams: (church: BuiltChurch, memberId: string, names: readonly string[]) =>
       fixtures.setTeams(memberId, teamIds(church, names)),
 
-    setChurchAdmin: fixtures.setChurchAdmin,
+    setChurchAdmin: (memberId: string, isChurchAdmin: boolean) => fixtures.setChurchAdmin(memberId, isChurchAdmin),
 
     prayerRequest: (input: PrayerRequestFixture) => fixtures.addPrayerRequest(input),
 
@@ -45,12 +56,20 @@ export function createFixtureBuilder(db: Database, accounts: Accounts) {
 
     // A pending Email Invite, without the email job (#43). Returns the raw
     // token its link would carry.
-    async emailInvite(church: { id: string }, input: { email: string; carriesChurchAdmin?: boolean; senderMemberId?: string; sentAt?: Date }) {
+    async emailInvite(
+      church: { id: string },
+      input: { email: string; carriesChurchAdmin?: boolean; senderMemberId?: string; sentAt?: Date },
+    ) {
       const token = mintToken();
-      await fixtures.addEmailInvite({ ...input, churchId: church.id, email: normaliseEmail(input.email), tokenHash: hashToken(token) });
+      await fixtures.addEmailInvite({
+        ...input,
+        churchId: church.id,
+        email: normaliseEmail(input.email),
+        tokenHash: hashToken(token),
+      });
       return token;
     },
 
-    removeMember: fixtures.removeMember,
+    removeMember: (memberId: string) => fixtures.removeMember(memberId),
   };
 }

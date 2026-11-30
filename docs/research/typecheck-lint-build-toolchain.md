@@ -1,8 +1,11 @@
 # Type checking, linting and build toolchain for the monorepo
 
+> **Superseded in part (#18, #29).** The type-check, lint, format and editor sections (§1's first three rows, §2, §3, §5.4–5.6, §6 and §7) are superseded by #18's decision: ESLint 9 flat config with `eslint-config-expo` and Prettier run through ESLint, and `tsc` on TypeScript ~6.0.3 as Expo SDK 58 pins it. Oxc (oxlint, oxfmt) is not used. The build and Node sections (§4, and the type-stripping caveats in §8) still apply. What #29 found while setting up #18's toolchain is in §10.
+
 Researched 2026-11-26 against primary sources (official docs, release posts, npm registry metadata, published package source). Context: one Expo Router app on Metro for iOS, Android and web ([ADR 0001](../adr/0001-expo-router-on-metro-for-all-platforms.md)); a Fastify REST/OpenAPI API sharing Zod schemas from `packages/domain` ([ADR 0002](../adr/0002-rest-openapi-code-first-on-fastify.md)); a single EC2 box running Docker ([ADR 0005](../adr/0005-single-ec2-server-with-in-process-jobs.md)); pnpm + Turborepo (ADR 0001). No app code exists yet.
 
 Labels used below:
+
 - **[source]**: stated by the linked primary source.
 - **[pkg]**: read from published npm metadata or package contents (`npm view` / `npm pack`) on 2026-11-26.
 - **[synthesis]**: my recommendation or inference. Verify it before relying on it.
@@ -13,15 +16,15 @@ Versions current on 2026-11-26 [pkg]: `typescript` 7.0.2 (`latest`), 7.1.0-beta 
 
 ## 1. Recommendation summary
 
-| Concern | Pick | Why |
-|---|---|---|
-| Type checking | **TypeScript 7 (`tsc`, native Go)**, run per package as `tsc --noEmit` through Turborepo. No project references. | TS 7.0 is GA (2026-07-08) and typically 8-12x faster on full builds than 6.0 ([TS 7.0 post](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)). Turborepo advises against project references and gives a `check-types` recipe ([Turborepo TS guide](https://turborepo.dev/docs/guides/tools/typescript)). Nothing on the planned stack needs the TS JS API, so we don't need TS 6 at all (see §2.3). |
-| Linting | **oxlint** at the repo root, with the `typescript`, `react`, `import` and `jsx-a11y` plugins. **Type-aware rules via `oxlint-tsgolint`**, with Expo's 3 custom rules loaded as a JS plugin. No ESLint. | 50-100x faster than ESLint ([oxlint docs](https://oxc.rs/docs/guide/usage/linter)). Type-aware linting was declared stable 2026-07-22 and covers 59 of 61 typescript-eslint type-aware rules ([blog](https://oxc.rs/blog/2026-07-22-type-aware-linting-stable)). `eslint-config-expo` is mostly core, React and TS rules that oxlint reimplements natively (§3.3). |
-| Formatting | **oxfmt** (beta), or Prettier if beta is unacceptable. | Passes 100% of Prettier's JS/TS conformance tests and is more than 30x faster ([Oxfmt Beta](https://oxc.rs/blog/2026-02-24-oxfmt-beta)). Same VS Code extension as oxlint. Still pre-1.0 (0.80.0) [pkg]. |
-| App build | **Expo CLI / Metro / EAS** as Expo ships them. Shared packages are consumed as TypeScript source ("just-in-time"). Optionally try the experimental oxc-based "Noxcturnal" transformer. | Metro auto-configures monorepos from SDK 52 ([Expo monorepos](https://docs.expo.dev/guides/monorepos/)). SDK 58's experimental Rust transformer about doubles cold bundling ([SDK 58](https://expo.dev/changelog/sdk-58)). |
-| Server build | **No compile step.** Run `node src/main.ts` with Node's built-in type stripping (Stable since v24.12/v25.2), written in erasable-only syntax. Fall back to a bundler only if packaging forces it (§4.2). | Node docs mark type stripping "Stability: 2 - Stable" ([Node TS docs](https://nodejs.org/api/typescript.html)). This removes a whole build artefact and its CI compute. |
-| Workspace | **pnpm 12** (isolated `node_modules`, the default), with **catalogs** for shared versions, plus **Turborepo** for task graph and caching. | Expo supports isolated installs from SDK 54 ([Expo monorepos](https://docs.expo.dev/guides/monorepos/)). |
-| CI | One job: `pnpm install --frozen-lockfile`, then `turbo run check-types` and root `lint` / `format` in parallel, with `actions/cache` on `.turbo`. | Turborepo documents `actions/cache` on `.turbo` as an alternative to Remote Cache ([Turborepo GH Actions](https://turborepo.dev/docs/guides/ci-vendors/github-actions)). |
+| Concern       | Pick                                                                                                                                                                                                     | Why                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Type checking | **TypeScript 7 (`tsc`, native Go)**, run per package as `tsc --noEmit` through Turborepo. No project references.                                                                                         | TS 7.0 is GA (2026-07-08) and typically 8-12x faster on full builds than 6.0 ([TS 7.0 post](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)). Turborepo advises against project references and gives a `check-types` recipe ([Turborepo TS guide](https://turborepo.dev/docs/guides/tools/typescript)). Nothing on the planned stack needs the TS JS API, so we don't need TS 6 at all (see §2.3). |
+| Linting       | **oxlint** at the repo root, with the `typescript`, `react`, `import` and `jsx-a11y` plugins. **Type-aware rules via `oxlint-tsgolint`**, with Expo's 3 custom rules loaded as a JS plugin. No ESLint.   | 50-100x faster than ESLint ([oxlint docs](https://oxc.rs/docs/guide/usage/linter)). Type-aware linting was declared stable 2026-07-22 and covers 59 of 61 typescript-eslint type-aware rules ([blog](https://oxc.rs/blog/2026-07-22-type-aware-linting-stable)). `eslint-config-expo` is mostly core, React and TS rules that oxlint reimplements natively (§3.3).                                                       |
+| Formatting    | **oxfmt** (beta), or Prettier if beta is unacceptable.                                                                                                                                                   | Passes 100% of Prettier's JS/TS conformance tests and is more than 30x faster ([Oxfmt Beta](https://oxc.rs/blog/2026-02-24-oxfmt-beta)). Same VS Code extension as oxlint. Still pre-1.0 (0.80.0) [pkg].                                                                                                                                                                                                                 |
+| App build     | **Expo CLI / Metro / EAS** as Expo ships them. Shared packages are consumed as TypeScript source ("just-in-time"). Optionally try the experimental oxc-based "Noxcturnal" transformer.                   | Metro auto-configures monorepos from SDK 52 ([Expo monorepos](https://docs.expo.dev/guides/monorepos/)). SDK 58's experimental Rust transformer about doubles cold bundling ([SDK 58](https://expo.dev/changelog/sdk-58)).                                                                                                                                                                                               |
+| Server build  | **No compile step.** Run `node src/main.ts` with Node's built-in type stripping (Stable since v24.12/v25.2), written in erasable-only syntax. Fall back to a bundler only if packaging forces it (§4.2). | Node docs mark type stripping "Stability: 2 - Stable" ([Node TS docs](https://nodejs.org/api/typescript.html)). This removes a whole build artefact and its CI compute.                                                                                                                                                                                                                                                  |
+| Workspace     | **pnpm 12** (isolated `node_modules`, the default), with **catalogs** for shared versions, plus **Turborepo** for task graph and caching.                                                                | Expo supports isolated installs from SDK 54 ([Expo monorepos](https://docs.expo.dev/guides/monorepos/)).                                                                                                                                                                                                                                                                                                                 |
+| CI            | One job: `pnpm install --frozen-lockfile`, then `turbo run check-types` and root `lint` / `format` in parallel, with `actions/cache` on `.turbo`.                                                        | Turborepo documents `actions/cache` on `.turbo` as an alternative to Remote Cache ([Turborepo GH Actions](https://turborepo.dev/docs/guides/ci-vendors/github-actions)).                                                                                                                                                                                                                                                 |
 
 The resulting loop is: oxlint + oxfmt (Rust, seconds) → `tsc` 7 (Go, parallel checkers) → Metro/EAS for the app; no build for the server. The one JS-based tool left in the lint path is Expo's tiny rule plugin, which runs in oxlint's JS plugin host.
 
@@ -130,6 +133,7 @@ If a needed rule is missing, the documented fallback is to run both, `oxlint && 
 ### 4.3 `packages/domain` (shared Zod schemas)
 
 [synthesis] A just-in-time package (`exports` → `./src/index.ts`, no build), written to satisfy both consumers:
+
 - `erasableSyntaxOnly` + `verbatimModuleSyntax`, so Node can strip it.
 - Relative imports with `.ts` extensions, which Node requires and Metro resolves as-is.
 - No `paths` aliases. Use `#` subpath `imports` if needed.
@@ -167,7 +171,7 @@ catalog:
   oxfmt: ^0.80.0
   turbo: ^2.11.13
   zod: <pin when adding>
-  '@types/node': <match Node major>
+  "@types/node": <match Node major>
 
 allowBuilds:
   # fill from the first `pnpm install` failure list (ERR_PNPM_IGNORED_BUILDS)
@@ -192,6 +196,7 @@ turbo.json
 ### 5.4 tsconfigs [synthesis; options cited above]
 
 `packages/tsconfig/base.json`:
+
 ```jsonc
 {
   "compilerOptions": {
@@ -203,27 +208,31 @@ turbo.json
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "incremental": true,                       // verify TS 7 + noEmit behaviour
-    "tsBuildInfoFile": "${configDir}/node_modules/.cache/tsbuildinfo.json"
-  }
+    "incremental": true, // verify TS 7 + noEmit behaviour
+    "tsBuildInfoFile": "${configDir}/node_modules/.cache/tsbuildinfo.json",
+  },
 }
 ```
+
 `${configDir}` is used by Expo's own base [pkg].
 
 `apps/mobile/tsconfig.json`:
+
 ```jsonc
 {
   "extends": ["expo/tsconfig.base", "@prayerteam/tsconfig/base.json"],
   "compilerOptions": {
-    "allowImportingTsExtensions": true,        // needed to check packages/domain sources
-    "paths": { "@/*": ["./src/*"] }            // no baseUrl (TS 7 error)
+    "allowImportingTsExtensions": true, // needed to check packages/domain sources
+    "paths": { "@/*": ["./src/*"] }, // no baseUrl (TS 7 error)
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
 }
 ```
+
 **Check that `erasableSyntaxOnly` doesn't clash with any RN or Expo types the app imports.** It only affects our own source, but verify.
 
 `apps/server/tsconfig.json` (matches Node's recommended settings, [Node TS docs](https://nodejs.org/api/typescript.html)):
+
 ```jsonc
 {
   "extends": "@prayerteam/tsconfig/base.json",
@@ -231,11 +240,12 @@ turbo.json
     "module": "nodenext",
     "target": "esnext",
     "rewriteRelativeImportExtensions": true,
-    "types": ["node"]
+    "types": ["node"],
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
 }
 ```
+
 `packages/domain/tsconfig.json`: same as the server's, but without `types: ["node"]`.
 
 Root `tsconfig.json` (editor/oxlint only): `{ "files": [] }`.
@@ -243,6 +253,7 @@ Root `tsconfig.json` (editor/oxlint only): `{ "files": [] }`.
 ### 5.5 Scripts and `turbo.json` [synthesis, patterned on the Turborepo TS and oxc guides]
 
 Root `package.json`:
+
 ```jsonc
 {
   "packageManager": "pnpm@12.23.0",
@@ -253,13 +264,15 @@ Root `package.json`:
     "format": "oxfmt --check",
     "format:fix": "oxfmt .",
     "check-types": "turbo run check-types",
-    "ci": "turbo run check-types //#lint //#format"
-  }
+    "ci": "turbo run check-types //#lint //#format",
+  },
 }
 ```
+
 Per package: `"check-types": "tsc --noEmit"`, and in `apps/mobile` also `"generate": "expo customize tsconfig.json"` for typed routes. `apps/server`: `"dev": "node --watch src/main.ts"`, `"start": "node src/main.ts"`, plus `"generate": "<emit openapi.json>"` (ADR 0002).
 
 `turbo.json`:
+
 ```jsonc
 {
   "tasks": {
@@ -269,10 +282,11 @@ Per package: `"check-types": "tsc --noEmit"`, and in `apps/mobile` also `"genera
     "//#lint": {},
     "//#lint:fix": { "cache": false },
     "//#format": {},
-    "//#format:fix": { "dependsOn": ["//#lint:fix"], "cache": false }
-  }
+    "//#format:fix": { "dependsOn": ["//#lint:fix"], "cache": false },
+  },
 }
 ```
+
 The Turborepo oxc guide recommends root `//#lint` / `//#format` tasks, but warns that any config or version change misses the cache for the whole root task ([Turborepo oxc guide](https://turborepo.dev/docs/guides/tools/oxc)) [source]. At oxlint speeds that's fine.
 
 ### 5.6 `.oxlintrc.json` [synthesis; keys from oxlint config docs]
@@ -281,22 +295,23 @@ The Turborepo oxc guide recommends root `//#lint` / `//#format` tasks, but warns
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "import", "jsx-a11y", "promise"],
-  "jsPlugins": ["eslint-plugin-expo"],          // alpha host; verify it loads
+  "jsPlugins": ["eslint-plugin-expo"], // alpha host; verify it loads
   "categories": { "correctness": "error", "suspicious": "warn" },
-  "options": { "typeAware": true },             // root-only
+  "options": { "typeAware": true }, // root-only
   "rules": {
     "typescript/no-floating-promises": "error",
     "expo/no-dynamic-env-var": "error",
     "expo/no-env-var-destructuring": "error",
-    "expo/use-dom-exports": "error"
+    "expo/use-dom-exports": "error",
   },
   "overrides": [
     { "files": ["apps/server/**", "packages/domain/**"], "plugins": ["node"], "env": { "node": true } },
-    { "files": ["apps/mobile/**"], "globals": { "__DEV__": "readonly" } }
+    { "files": ["apps/mobile/**"], "globals": { "__DEV__": "readonly" } },
   ],
-  "ignorePatterns": ["**/.expo/**", "**/dist/**", "apps/mobile/android/**", "apps/mobile/ios/**"]
+  "ignorePatterns": ["**/.expo/**", "**/dist/**", "apps/mobile/android/**", "apps/mobile/ios/**"],
 }
 ```
+
 Do **not** enable `options.typeCheck`; `tsc` owns type errors (§2.4). Generate a first draft with `npx @oxlint/migrate` against a scratch `eslint-config-expo` flat config, so the ported rules match Expo's set ([migrate](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.html)).
 
 ---
@@ -304,6 +319,7 @@ Do **not** enable `options.typeCheck`; `tsc` owns type errors (§2.4). Generate 
 ## 6. CI and caching
 
 [source] oxlint's CI guide covers the pnpm setup:
+
 - Use `pnpm install --frozen-lockfile` and `actions/setup-node` with `cache: pnpm`.
 - Pin actions to SHAs.
 - GitHub annotations are automatic when oxlint detects Actions ([oxlint CI](https://oxc.rs/docs/guide/usage/linter/ci.html)).
@@ -311,6 +327,7 @@ Do **not** enable `options.typeCheck`; `tsc` owns type errors (§2.4). Generate 
 Turborepo documents `actions/cache` on `.turbo` (`key: ${{ runner.os }}-turbo-${{ github.sha }}`, `restore-keys: ${{ runner.os }}-turbo-`) as the no-Vercel option. Its example pins old action and pnpm versions, so update them ([Turborepo GH Actions](https://turborepo.dev/docs/guides/ci-vendors/github-actions)).
 
 [synthesis] Minimal-compute pipeline, one job:
+
 1. checkout → pnpm/action-setup (version from `packageManager`) → setup-node (LTS, `cache: pnpm`) → `pnpm install --frozen-lockfile`.
 2. Restore `.turbo` cache.
 3. `pnpm ci`: lint and format run in parallel with `check-types`, which runs `generate` first.
@@ -360,7 +377,22 @@ On a small runner, `tsc`'s default `--checkers 4` is fine, and `--singleThreaded
 - [ ] Is there any official Expo statement on TypeScript 7 support? Run `npx expo-doctor` once the app exists.
 - [ ] Does Node strip types for workspace packages reached via pnpm symlinks (realpath outside `node_modules`)? **Dev: yes (§4.2, #37).** Still to check in a `turbo prune --docker` + pnpm 12 image (#34).
 - [x] Does `openapi-typescript` (and any other codegen) need the TS JS API? **Yes; TS 6 is scoped to `packages/api-client` (§8.4, #41).**
-- [ ] Which packages need `allowBuilds` entries on first install?
-- [ ] Does `erasableSyntaxOnly`/`allowImportingTsExtensions` in the app tsconfig cause friction with Expo templates or generated route types?
+- [x] Which packages need `allowBuilds` entries on first install? **None so far (§10).**
+- [x] Does `erasableSyntaxOnly`/`allowImportingTsExtensions` in the app tsconfig cause friction with Expo templates or generated route types? **No (§10).**
 - [ ] When TS 7.1 goes stable (expected around December 2026 per the 7.1 Beta post), re-evaluate `tsc -b` and the tsrs backend.
 - [ ] Turborepo's Docker and GitHub Actions examples use old Node, pnpm and action versions; confirm the current equivalents.
+
+## 10. Findings under #18's toolchain (#29, 2026-11-29)
+
+Found while setting up ESLint 9, Prettier and `tsc` 6 [run].
+
+- **`allowBuilds`:** none needed. Installing TypeScript 6.0.3, ESLint 9.39.5, `eslint-config-expo` 58.0.4, typescript-eslint 8.72.2, Prettier 3.10.1, Husky and lint-staged reported no blocked build scripts, so `allowBuilds` stays `{}`.
+- **`allowImportingTsExtensions` and erasable-only syntax with typed routes:** no friction. The app's tsconfig sets `allowImportingTsExtensions` (for `domain`'s `.ts` imports) over `expo/tsconfig.base`. `erasableSyntaxOnly` lives only in `tsconfig.node.json` (domain, db, server, api-client, infra), not the app's. The generated `.expo/types/router.d.ts` type-checks under both, and a link to a missing route fails `tsc` as expected.
+- **Generating route types without Metro:** `expo customize tsconfig.json` runs Expo's type generation and exits. It is the app's `generate` script. Three side effects:
+  - When `experiments.typedRoutes` is off, it rewrites `tsconfig.json` without the typed-routes `include` entries and drops its comments.
+  - When it is on, it adds `.expo/types/**/*.ts` and `expo-env.d.ts` to `include` only if they're missing. They're committed, so it leaves the file alone.
+  - It writes `apps/mobile/.gitignore` with `expo-env.d.ts`, which is committed. Prettier reads only the root `.gitignore`, so `.prettierignore` lists the file too.
+- **`eslint-config-expo` beside typescript-eslint:** Expo depends on its own copy of `@typescript-eslint/eslint-plugin`, and ESLint refuses two copies ("Cannot redefine plugin"). `expoApp()` in `packages/config/eslint.js` swaps typescript-eslint's plugin and parser into Expo's blocks. It also scopes every block to `apps/mobile/**`, apart from the Node-only Playwright harness.
+- **Expo's config uses `warn`,** and sets `eqeqeq` to `"smart"`. `noWarnings()` promotes every `warn` to `error`. The shared rules come after Expo's layer and restate options (`["error", "always"]`), because a later severity-only entry keeps the earlier options.
+- **`expo install --check`** no longer flags `typescript` once the exclusion is gone. On 2026-11-29 it still reports `expo` 58.1.0 and `expo-router` 58.0.33 (released 2026-11-26), which is an SDK patch bump outside #29.
+- **NativeWind is not installed yet,** so `.prettierrc` has no `prettier-plugin-tailwindcss`. Add it when NativeWind arrives, set to sort classes inside `cn` too (`tailwindFunctions: ["cn"]`). `.prettierrc` is JSON and can't hold this note.

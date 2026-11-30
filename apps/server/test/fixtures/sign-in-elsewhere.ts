@@ -16,9 +16,22 @@ const app = await buildApp({
   minimumVersions: noMinimumVersions,
   database: database.db,
   clock: systemClock,
-  auth: { secret: "test-secret-at-least-32-characters-long", baseUrl: origin, trustedOrigins: [origin], email: noEmailSender, rateLimit: true },
+  auth: {
+    secret: "test-secret-at-least-32-characters-long",
+    baseUrl: origin,
+    trustedOrigins: [origin],
+    email: noEmailSender,
+    rateLimit: true,
+  },
 });
-const response = await app.inject({ method: "POST", url: "/api/auth/sign-in/email", remoteAddress, headers: { origin }, payload: { email, password } });
+const response = await app.inject({
+  method: "POST",
+  url: "/api/auth/sign-in/email",
+  remoteAddress,
+  headers: { origin },
+  payload: { email, password },
+});
+// eslint-disable-next-line no-console -- the parent test reads the status from stdout
 console.log(response.statusCode);
 await app.close();
 await database.close();

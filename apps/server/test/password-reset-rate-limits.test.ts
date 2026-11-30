@@ -11,7 +11,13 @@ describe("password reset rate limits", () => {
     const account = await testAccount(app);
     const address = clientAddress();
     const request = () =>
-      app.inject({ method: "POST", url: "/api/auth/request-password-reset", remoteAddress: address, headers: { origin }, payload: { email: account.email } });
+      app.inject({
+        method: "POST",
+        url: "/api/auth/request-password-reset",
+        remoteAddress: address,
+        headers: { origin },
+        payload: { email: account.email },
+      });
     expect(await untilRefused(request, 200)).toBe(4);
     vi.setSystemTime(Date.now() + 14 * 60 * 1000);
     expect((await request()).statusCode, "14 minutes later").toBe(429);

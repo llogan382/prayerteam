@@ -25,7 +25,9 @@ describe("sign-in rate limit", () => {
     const account = await testAccount(app);
     const address = clientAddress();
     await exhaustSignIn(app, address, account.email);
-    const spoofed = await signInFrom(app, address, account.email, account.password, { "x-forwarded-for": clientAddress() });
+    const spoofed = await signInFrom(app, address, account.email, account.password, {
+      "x-forwarded-for": clientAddress(),
+    });
     expect(spoofed.statusCode).toBe(429);
   });
 
@@ -40,7 +42,9 @@ describe("sign-in rate limit", () => {
     const client = clientAddress();
     await untilRefused(() => signInFrom(app, caddy, account.email, "not the password", viaProxies(client)), 401);
     // Another client through the same proxies is unaffected...
-    expect((await signInFrom(app, caddy, account.email, account.password, viaProxies(clientAddress()))).statusCode).toBe(200);
+    expect(
+      (await signInFrom(app, caddy, account.email, account.password, viaProxies(clientAddress()))).statusCode,
+    ).toBe(200);
     // ...and the limited one can't escape by claiming another address first.
     const claimed = viaProxies(client, clientAddress());
     expect((await signInFrom(app, caddy, account.email, account.password, claimed)).statusCode).toBe(429);

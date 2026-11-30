@@ -15,7 +15,12 @@ describe("the Team feed", () => {
     const expected: string[] = [];
     for (let i = 0; i < 12; i++) {
       const createdAt = i < 5 ? same : new Date(Date.UTC(2026, 2, 2 + i));
-      await builder.prayerRequest({ teamId: team, requesterMemberId: church.members.ann.id, title: `Request ${i}`, createdAt });
+      await builder.prayerRequest({
+        teamId: team,
+        requesterMemberId: church.members.ann.id,
+        title: `Request ${i}`,
+        createdAt,
+      });
     }
     const all = titles(await church.as.ann.get(feedUrl(team, "?limit=100")));
     expected.push(...all);
@@ -53,7 +58,10 @@ describe("the Team feed", () => {
     });
     expect(titles(await church.as.ann.get(feedUrl(team, "?tab=active")))).toEqual(["Active"]);
     expect(titles(await church.as.ann.get(feedUrl(team, "?tab=answered")))).toEqual(["Answered"]);
-    expect(titles(await church.as.ann.get(feedUrl(team, "?tab=archived")))).toEqual(["Answered, then Archived", "Archived"]);
+    expect(titles(await church.as.ann.get(feedUrl(team, "?tab=archived")))).toEqual([
+      "Answered, then Archived",
+      "Archived",
+    ]);
     expect((await church.as.ann.get(`/api/teams/${team}/prayer-request-counts`)).json()).toEqual({
       active: 1,
       answered: 1,
@@ -64,7 +72,11 @@ describe("the Team feed", () => {
   it("shows a Former member's request as theirs, with no name", async () => {
     const app = await testApp();
     const church = await testChurch(app, { members: { ann: {} } });
-    const { id } = await fixtures(app).prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: null, title: "From someone who left" });
+    const { id } = await fixtures(app).prayerRequest({
+      teamId: church.teams.Everyone!,
+      requesterMemberId: null,
+      title: "From someone who left",
+    });
     expect((await church.as.ann.get(`/api/prayer-requests/${id}`)).json()).toMatchObject({
       requester: { kind: "former_member" },
       isRequester: false,

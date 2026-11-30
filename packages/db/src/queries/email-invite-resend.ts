@@ -21,10 +21,20 @@ export async function resendEmailInvite(
     .insert(emailInviteSend)
     .select(
       tx
-        .select({ inviteId: emailInvite.id, senderMemberId: member.id, requestedAt: sql`${now}::timestamptz`.as("requested_at") })
+        .select({
+          inviteId: emailInvite.id,
+          senderMemberId: member.id,
+          requestedAt: sql`${now}::timestamptz`.as("requested_at"),
+        })
         .from(emailInvite)
         .innerJoin(member, asChurchAdmin(viewer))
-        .where(and(eq(emailInvite.id, inviteId), eq(emailInvite.churchId, member.churchId), eq(emailInvite.status, "pending"))),
+        .where(
+          and(
+            eq(emailInvite.id, inviteId),
+            eq(emailInvite.churchId, member.churchId),
+            eq(emailInvite.status, "pending"),
+          ),
+        ),
     )
     .returning({ id: emailInviteSend.inviteId });
   return inserted.length > 0 ? { ok: true, value: { id: inviteId } } : refused("not_found");

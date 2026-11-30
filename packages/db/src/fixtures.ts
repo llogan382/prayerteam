@@ -10,6 +10,7 @@ import { addEmailInvite, type EmailInviteFixture } from "./email-invite-fixture.
 import { addPrayerRequest, type PrayerRequestFixture } from "./prayer-request-fixture.ts";
 import { church, member, team, teamMembership } from "./schema/church.ts";
 import { addUpdate, type UpdateFixture } from "./update-fixture.ts";
+import { one } from "./queries/expect.ts";
 
 export type { PrayerRequestFixture } from "./prayer-request-fixture.ts";
 export type { EmailInviteFixture } from "./email-invite-fixture.ts";
@@ -39,32 +40,45 @@ export function createFixtures(db: Database) {
     // maps every Team's name, the default's included, to its id.
     async createChurch(input: { name: string; timeZone?: string; defaultTeam: string; teams?: readonly string[] }) {
       return db.transaction(async (tx) => {
-        const [created] = await tx
-          .insert(church)
-          .values({ name: input.name, timeZone: input.timeZone ?? "UTC" })
-          .returning({ id: church.id });
+        const created = one(
+          await tx
+            .insert(church)
+            .values({ name: input.name, timeZone: input.timeZone ?? "UTC" })
+            .returning({ id: church.id }),
+        );
         const rows = await tx
           .insert(team)
           .values([
-            { churchId: created!.id, name: input.defaultTeam, isDefault: true },
-            ...(input.teams ?? []).map((name) => ({ churchId: created!.id, name })),
+            { churchId: created.id, name: input.defaultTeam, isDefault: true },
+            ...(input.teams ?? []).map((name) => ({ churchId: created.id, name })),
           ])
           .returning({ id: team.id, name: team.name });
-        return { id: created!.id, name: input.name, teams: Object.fromEntries(rows.map((row) => [row.name, row.id])) };
+        return { id: created.id, name: input.name, teams: Object.fromEntries(rows.map((row) => [row.name, row.id])) };
       });
     },
 
-    async addMember(input: { accountId: string; churchId: string; teamIds: readonly string[]; isChurchAdmin?: boolean }) {
+    async addMember(input: {
+      accountId: string;
+      churchId: string;
+      teamIds: readonly string[];
+      isChurchAdmin?: boolean;
+    }) {
       await checkTeams(input.churchId, input.teamIds);
       return db.transaction(async (tx) => {
-        const [created] = await tx
-          .insert(member)
-          .values({ accountId: input.accountId, churchId: input.churchId, isChurchAdmin: input.isChurchAdmin ?? false })
-          .returning({ id: member.id });
+        const created = one(
+          await tx
+            .insert(member)
+            .values({
+              accountId: input.accountId,
+              churchId: input.churchId,
+              isChurchAdmin: input.isChurchAdmin ?? false,
+            })
+            .returning({ id: member.id }),
+        );
         if (input.teamIds.length > 0) {
-          await tx.insert(teamMembership).values(input.teamIds.map((teamId) => ({ memberId: created!.id, teamId })));
+          await tx.insert(teamMembership).values(input.teamIds.map((teamId) => ({ memberId: created.id, teamId })));
         }
-        return { id: created!.id };
+        return { id: created.id };
       });
     },
 
