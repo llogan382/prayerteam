@@ -586,6 +586,9 @@
                           "isRequester": {
                             "type": "boolean"
                           },
+                          "canManage": {
+                            "type": "boolean"
+                          },
                           "title": {
                             "type": "string"
                           },
@@ -670,6 +673,7 @@
                           "requester",
                           "submitter",
                           "isRequester",
+                          "canManage",
                           "title",
                           "details",
                           "state",
@@ -907,6 +911,9 @@
                     "isRequester": {
                       "type": "boolean"
                     },
+                    "canManage": {
+                      "type": "boolean"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -991,6 +998,7 @@
                     "requester",
                     "submitter",
                     "isRequester",
+                    "canManage",
                     "title",
                     "details",
                     "state",
@@ -1217,6 +1225,9 @@
                     "isRequester": {
                       "type": "boolean"
                     },
+                    "canManage": {
+                      "type": "boolean"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -1301,6 +1312,7 @@
                     "requester",
                     "submitter",
                     "isRequester",
+                    "canManage",
                     "title",
                     "details",
                     "state",
@@ -1460,6 +1472,9 @@
                     "isRequester": {
                       "type": "boolean"
                     },
+                    "canManage": {
+                      "type": "boolean"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -1544,6 +1559,7 @@
                     "requester",
                     "submitter",
                     "isRequester",
+                    "canManage",
                     "title",
                     "details",
                     "state",
@@ -1701,6 +1717,9 @@
                     "isRequester": {
                       "type": "boolean"
                     },
+                    "canManage": {
+                      "type": "boolean"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -1785,6 +1804,7 @@
                     "requester",
                     "submitter",
                     "isRequester",
+                    "canManage",
                     "title",
                     "details",
                     "state",
@@ -1944,6 +1964,9 @@
                     "isRequester": {
                       "type": "boolean"
                     },
+                    "canManage": {
+                      "type": "boolean"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -2028,6 +2051,7 @@
                     "requester",
                     "submitter",
                     "isRequester",
+                    "canManage",
                     "title",
                     "details",
                     "state",
@@ -2185,6 +2209,9 @@
                     "isRequester": {
                       "type": "boolean"
                     },
+                    "canManage": {
+                      "type": "boolean"
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -2269,6 +2296,7 @@
                     "requester",
                     "submitter",
                     "isRequester",
+                    "canManage",
                     "title",
                     "details",
                     "state",

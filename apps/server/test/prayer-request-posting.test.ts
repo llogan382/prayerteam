@@ -18,6 +18,7 @@ describe("posting a Prayer Request", () => {
       requester: { kind: "member", id: church.members.ann.id, displayName: "Ann" },
       submitter: null,
       isRequester: true,
+      canManage: true,
       title: "Pray for our move",
       details: "We move on Friday.",
       state: "active",
@@ -29,8 +30,8 @@ describe("posting a Prayer Request", () => {
     const bobsFeed = await church.as.bob.get(feedUrl(team));
     expect(bobsFeed.statusCode).toBe(200);
     expect(titles(bobsFeed)).toEqual(["Pray for our move", "Older request"]);
-    expect(bobsFeed.json().items[0]).toEqual({ ...posted, isRequester: false });
-    expect((await church.as.bob.get(`/api/prayer-requests/${posted.id}`)).json()).toEqual({ ...posted, isRequester: false });
+    expect(bobsFeed.json().items[0]).toEqual({ ...posted, isRequester: false, canManage: false });
+    expect((await church.as.bob.get(`/api/prayer-requests/${posted.id}`)).json()).toEqual({ ...posted, isRequester: false, canManage: false });
   });
 
   it("treats empty details as none", async () => {

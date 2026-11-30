@@ -47,6 +47,10 @@ export const PrayerRequest = z.object({
   submitter: PrayerRequestSubmitter.nullable(),
   // Whether the viewer posted it, so the app knows which actions to show.
   isRequester: z.boolean(),
+  // Whether the viewer manages it (Updates, Answered, Archive): its
+  // Requester, or a Church Admin once a Former member's request for a
+  // Submitter has passed to them (ADR 0006, #23).
+  canManage: z.boolean(),
   title: z.string(),
   details: z.string().nullable(),
   state: PrayerRequestState,
