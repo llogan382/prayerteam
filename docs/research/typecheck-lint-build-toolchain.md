@@ -370,11 +370,11 @@ On a small runner, `tsc`'s default `--checkers 4` is fine, and `--singleThreaded
 
 ## 9. Open questions / to verify
 
-- [ ] Does `tsc` 7 with `incremental` + `noEmit` write and reuse `.tsbuildinfo`? If not, drop `incremental` and rely on Turborepo caching.
-- [ ] Does `eslint-plugin-expo` load and report correctly under oxlint `jsPlugins` (alpha)?
-- [ ] Run `@oxlint/migrate` on a stock `eslint-config-expo` flat config and list any rules it can't map.
+- [ ] Does `tsc` 7 with `incremental` + `noEmit` write and reuse `.tsbuildinfo`? If not, drop `incremental` and rely on Turborepo caching. **Deferred (#24):** every package is on TS ~6.0.3 (#29), no tsconfig sets `incremental`, and `turbo typecheck` caching is the only reuse. Revisit when Expo supports TS 7.
+- [x] Does `eslint-plugin-expo` load and report correctly under oxlint `jsPlugins` (alpha)? **Moot (#24):** #18 rejected oxlint. `eslint-plugin-expo` runs under ESLint 9 through `eslint-config-expo` (§10).
+- [x] Run `@oxlint/migrate` on a stock `eslint-config-expo` flat config and list any rules it can't map. **Moot, as above.**
 - [ ] Is TS 7 now the built-in TypeScript in the current VS Code release?
-- [ ] Is there any official Expo statement on TypeScript 7 support? Run `npx expo-doctor` once the app exists.
+- [ ] Is there any official Expo statement on TypeScript 7 support? Run `npx expo-doctor` once the app exists. **`expo-doctor` run (#24, 2026-11-30):** `expo-doctor` 1.21.9 passed 19 of 20 checks and raised nothing about TypeScript 6.0.3. The one failure is the SDK patch drift §10 already notes (`expo` 58.0.26 vs `~58.1.0`, `expo-router` 58.0.32 vs `~58.0.33`). Still open: an official Expo statement on TS 7.
 - [ ] Does Node strip types for workspace packages reached via pnpm symlinks (realpath outside `node_modules`)? **Dev: yes (§4.2, #37).** Still to check in a `turbo prune --docker` + pnpm 12 image (#34).
 - [x] Does `openapi-typescript` (and any other codegen) need the TS JS API? **Yes; TS 6 is scoped to `packages/api-client` (§8.4, #41).**
 - [x] Which packages need `allowBuilds` entries on first install? **None so far (§10).**
