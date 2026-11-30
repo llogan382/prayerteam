@@ -10,6 +10,8 @@ import { block } from "../schema/block.ts";
 import { member, teamMembership } from "../schema/church.ts";
 import { comment } from "../schema/comment.ts";
 import { emailInvite } from "../schema/email-invite.ts";
+import { following } from "../schema/following.ts";
+import { notification, pushToken } from "../schema/notification.ts";
 import { prayedMark } from "../schema/prayed-mark.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import { prayerRequestUpdate } from "../schema/prayer-request-update.ts";
@@ -19,6 +21,14 @@ import { one } from "./expect.ts";
 // Every step at the transaction's own now(), so each Archived request's
 // time is the departure time (ADR 0008's clock starts there).
 export async function departChurch(tx: Transaction, memberId: string) {
+  // The Account's devices stop hearing from this Church (#22). A token
+  // comes back when the app next starts signed in to a Church.
+  await tx
+    .delete(pushToken)
+    .where(
+      inArray(pushToken.accountId, tx.select({ id: member.accountId }).from(member).where(eq(member.id, memberId))),
+    );
+  await tx.delete(following).where(eq(following.memberId, memberId));
   // Archived, including ones that already were: the clock restarts. A
   // request for a Submitter stays active for the Church Admins (ADR 0006).
   await tx
@@ -72,6 +82,20 @@ export async function departTeam(tx: Transaction, target: { id: string; churchId
     .update(prayedMark)
     .set({ memberId: null })
     .where(and(eq(prayedMark.memberId, target.id), onTeamRequest(prayedMark.prayerRequestId)));
+  await tx.delete(following).where(and(eq(following.memberId, target.id), onTeamRequest(following.prayerRequestId)));
+  // Others' notification-list entries about that Team name Former member too (#22).
+  await tx
+    .update(notification)
+    .set({ actorMemberId: formerId })
+    .where(and(eq(notification.actorMemberId, target.id), onTeamRequest(notification.prayerRequestId)));
+  await tx
+    .update(notification)
+    .set({
+      prayedMemberIds: sql`array_replace(${notification.prayedMemberIds}, ${target.id}::uuid, ${formerId}::uuid)`,
+    })
+    .where(
+      and(sql`${target.id}::uuid = any(${notification.prayedMemberIds})`, onTeamRequest(notification.prayerRequestId)),
+    );
   await tx.insert(block).select(
     tx
       .select({
