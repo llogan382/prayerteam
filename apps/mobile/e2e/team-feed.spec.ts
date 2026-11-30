@@ -92,3 +92,18 @@ test("an Account with no Church sees the invitation screen", async ({ page, acco
   await page.goto(`/prayer-requests/${crypto.randomUUID()}`);
   await expect(page.getByTestId("no-church")).toBeVisible();
 });
+
+// The refresh control has a web variant (src/feed/refresh.web.tsx, #26):
+// native pulls to refresh, the web has a Refresh row above the cards.
+test("the web feed has a Refresh row that loads new Prayer Requests", async ({ page, fixtures }) => {
+  const church = await fixtures.church({ members: { ann: { teams: ["Everyone"] } } });
+  const ann = church.members.ann!;
+  await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: ann.id, title: "First" });
+  await signInToFeed(page, ann);
+  await expect(cardTitles(page)).toHaveText(["First"]);
+
+  await fixtures.prayerRequest({ teamId: church.teams.Everyone!, requesterMemberId: ann.id, title: "Second" });
+  await expect(page.getByTestId("feed-refresh")).toHaveText("↻ Refresh");
+  await page.getByTestId("feed-refresh").click();
+  await expect(cardTitles(page)).toHaveText(["Second", "First"]);
+});

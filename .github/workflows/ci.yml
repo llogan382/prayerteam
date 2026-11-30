@@ -62,7 +62,7 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @prayerteam/mobile exec playwright install --with-deps chromium webkit
 
-      - name: Fallow, format check, lint, type check, tests against Postgres, drizzle-kit check, cdk synth, iOS and Android bundle export, web build and end-to-end tests
+      - name: Fallow, lint, type check, tests against Postgres, drizzle-kit check, cdk synth, web build and end-to-end tests, iOS and Android bundle export
         run: pnpm run ci
 
       # `ci` regenerates openapi.json and the client types (typecheck depends

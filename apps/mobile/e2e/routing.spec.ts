@@ -1,67 +1,66 @@
-// The single-page web build behind a host that answers every path with
-// index.html, as CloudFront does (ADR 0001, #28): deep links, reloads, browser
-// history and unknown URLs.
-import { expect, signInToFeed, test } from "./support/fixtures.ts";
+// The single-page web build behind a host that sends every path to
+// index.html, as CloudFront does (#28): deep links, reloads, browser history
+// and unknown URLs.
+import { cardTitles } from "./support/feed.ts";
+import { type FixtureBuilder, expect, signInToFeed, test } from "./support/fixtures.ts";
 
-test.describe("a Prayer Request's own URL", () => {
-  const title = "Ann's exam";
-  let path: string;
-
-  test.beforeEach(async ({ page, fixtures }) => {
-    const church = await fixtures.church({ members: { ann: {} } });
-    const { id } = await fixtures.prayerRequest({
-      teamId: church.teams.Everyone!,
-      requesterMemberId: church.members.ann!.id,
-      title,
-    });
-    path = `/prayer-requests/${id}`;
-    await signInToFeed(page, church.members.ann!);
+async function churchWithOneRequest(fixtures: FixtureBuilder) {
+  const church = await fixtures.church({ members: { ann: { teams: ["Everyone"] } } });
+  const { id } = await fixtures.prayerRequest({
+    teamId: church.teams.Everyone!,
+    requesterMemberId: church.members.ann!.id,
+    title: "For the deep link",
   });
+  return { ann: church.members.ann!, id };
+}
 
-  test("opens on a fresh page load", async ({ page }) => {
-    const newTab = await page.context().newPage();
-    await newTab.goto(path);
-    await expect(newTab.getByTestId("prayer-request-title")).toHaveText(title);
-  });
+test("a Prayer Request's link opens it on a fresh page load, and a reload stays there", async ({ page, fixtures }) => {
+  const { ann, id } = await churchWithOneRequest(fixtures);
+  await signInToFeed(page, ann);
 
-  test("stays open through a reload", async ({ page }) => {
-    await page.getByTestId("prayer-request-card-title").filter({ hasText: title }).click();
-    await expect(page.getByTestId("prayer-request-title")).toHaveText(title);
+  const fresh = await page.context().newPage();
+  await fresh.goto(`/prayer-requests/${id}`);
+  await expect(fresh.getByTestId("prayer-request-title")).toHaveText("For the deep link");
 
-    await page.reload();
-    await expect(page).toHaveURL(path);
-    await expect(page.getByTestId("prayer-request-title")).toHaveText(title);
-  });
+  await fresh.reload();
+  await expect(fresh).toHaveURL(`/prayer-requests/${id}`);
+  await expect(fresh.getByTestId("prayer-request-title")).toHaveText("For the deep link");
+});
 
-  test("browser back goes to the feed, and forward comes back", async ({ page }) => {
-    await page.getByTestId("prayer-request-card-title").filter({ hasText: title }).click();
-    await expect(page.getByTestId("prayer-request-title")).toHaveText(title);
+test("the browser's back and forward buttons move between the feed and a Prayer Request", async ({
+  page,
+  fixtures,
+}) => {
+  const { ann, id } = await churchWithOneRequest(fixtures);
+  await signInToFeed(page, ann);
 
-    await page.goBack();
-    await expect(page).toHaveURL("/");
-    await expect(page.getByTestId("feed")).toBeVisible();
-    await expect(page.getByTestId("prayer-request")).toBeHidden();
+  await cardTitles(page).getByText("For the deep link").click();
+  await expect(page).toHaveURL(`/prayer-requests/${id}`);
+  await expect(page.getByTestId("prayer-request-title")).toHaveText("For the deep link");
 
-    await page.goForward();
-    await expect(page).toHaveURL(path);
-    await expect(page.getByTestId("prayer-request-title")).toHaveText(title);
-  });
+  await page.goBack();
+  await expect(page.getByTestId("feed")).toBeVisible();
+  await expect(page.getByTestId("prayer-request")).toBeHidden();
+
+  await page.goForward();
+  await expect(page).toHaveURL(`/prayer-requests/${id}`);
+  await expect(page.getByTestId("prayer-request-title")).toHaveText("For the deep link");
 });
 
 test("an unknown URL shows the not-found screen, and its link goes home", async ({ page, fixtures }) => {
-  const church = await fixtures.church({ members: { ann: {} } });
-  await signInToFeed(page, church.members.ann!);
+  const { ann } = await churchWithOneRequest(fixtures);
+  await signInToFeed(page, ann);
 
-  await page.goto("/no-such-page/at-all");
+  await page.goto("/no/such/page");
   await expect(page.getByTestId("not-found")).toBeVisible();
   await page.getByTestId("not-found-home").click();
   await expect(page.getByTestId("feed")).toBeVisible();
   await expect(page).toHaveURL("/");
 });
 
-test("signed out, the not-found screen's link goes to sign-in", async ({ page }) => {
-  await page.goto("/no-such-page/at-all");
+test("a signed-out visitor at an unknown URL also gets the not-found screen", async ({ page }) => {
+  await page.goto("/no/such/page");
   await expect(page.getByTestId("not-found")).toBeVisible();
   await page.getByTestId("not-found-home").click();
-  await expect(page.getByTestId("sign-in-email")).toBeVisible();
+  await expect(page.getByTestId("sign-in-tagline")).toBeVisible();
 });

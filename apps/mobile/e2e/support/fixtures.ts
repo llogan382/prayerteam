@@ -25,7 +25,7 @@ function clientAddressHeaders(): Record<string, string> {
   return { "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` };
 }
 
-type FixtureBuilder = ReturnType<typeof createFixtureBuilder>;
+export type FixtureBuilder = ReturnType<typeof createFixtureBuilder>;
 
 export const test = base.extend<
   { account: TestAccount; otherDevice: () => Promise<Page> },

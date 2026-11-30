@@ -1,12 +1,11 @@
 import type { PrayerRequest, PrayerRequestState } from "@prayerteam/domain";
 import { router } from "expo-router";
-import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { authorName, forLine, timeAgo } from "../prayer";
 import { Loading } from "../ui";
 import { FeedError } from "./feed-error";
+import { refreshProps } from "./refresh";
 import { useFeedPages } from "./use-feed-pages";
-
-const web = Platform.OS === "web";
 
 // A tab's newest-first cards, loading more as you scroll.
 export function Cards({ teamId, tab }: { teamId: string; tab: PrayerRequestState }) {
@@ -21,21 +20,11 @@ export function Cards({ teamId, tab }: { teamId: string; tab: PrayerRequestState
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <Card request={item} />}
       onEndReached={loadMore}
-      // The web has no pull-to-refresh, so it gets a Refresh row (#17).
-      refreshControl={web ? undefined : <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}
-      ListHeaderComponent={web ? <RefreshRow refreshing={refreshing} onPress={() => void refresh()} /> : undefined}
+      {...refreshProps({ refreshing, onRefresh: () => void refresh() })}
       ListEmptyComponent={<Text style={styles.empty}>Nothing here yet.</Text>}
       ListFooterComponent={feed.isFetchingNextPage ? <Loading testID="feed-more-loading" /> : undefined}
       contentContainerStyle={styles.cards}
     />
-  );
-}
-
-function RefreshRow({ refreshing, onPress }: { refreshing: boolean; onPress: () => void }) {
-  return (
-    <Pressable testID="feed-refresh" accessibilityRole="button" onPress={onPress} style={styles.refresh}>
-      <Text style={styles.refreshText}>{refreshing ? "Refreshing…" : "↻ Refresh"}</Text>
-    </Pressable>
   );
 }
 
@@ -115,6 +104,4 @@ const styles = StyleSheet.create({
   countRow: { marginTop: 8, flexDirection: "row", gap: 16 },
   counts: { fontSize: 12, color: "#78716c" },
   empty: { padding: 32, textAlign: "center", color: "#a8a29e" },
-  refresh: { alignItems: "center", paddingVertical: 8 },
-  refreshText: { fontSize: 12, color: "#a8a29e" },
 });
