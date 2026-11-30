@@ -1,5 +1,5 @@
 import type { NotificationSettings as Settings } from "@prayerteam/domain";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 import { api } from "../../api";
 import { Body, Loading, Notice, Screen, TextLink, Title } from "../../ui";
@@ -20,6 +20,12 @@ export default function NotificationSettings() {
   const settings = api.query.useQuery("get", "/api/me/notification-settings");
   const save = api.query.useMutation("put", "/api/me/notification-settings");
   const [failed, setFailed] = useState(false);
+  // Each save sends the whole settings, so two quick flips must build on
+  // each other, not on the last fetch, and reach the server in order;
+  // otherwise the second PUT undoes the first.
+  const [draft, setDraft] = useState<Settings | null>(null);
+  const latest = useRef<Settings | null>(null);
+  const saving = useRef(Promise.resolve());
 
   if (settings.isPending || me.isPending) return <Loading testID="notification-settings-loading" />;
   if (settings.isError) {
@@ -31,17 +37,25 @@ export default function NotificationSettings() {
       </Screen>
     );
   }
-  const current = settings.data;
+  const current = draft ?? settings.data;
   const ownTeams = me.data?.member?.teams.filter((team) => team.isMember) ?? [];
 
-  async function change(next: Settings) {
-    try {
-      await save.mutateAsync({ body: next });
-      setFailed(false);
+  function change(update: (settings: Settings) => Settings) {
+    const next = update(latest.current ?? current);
+    latest.current = next;
+    setDraft(next);
+    saving.current = saving.current.then(async () => {
+      try {
+        await save.mutateAsync({ body: next });
+        setFailed(false);
+      } catch {
+        setFailed(true);
+      }
+      if (latest.current !== next) return;
       await settings.refetch();
-    } catch {
-      setFailed(true);
-    }
+      latest.current = null;
+      setDraft(null);
+    });
   }
   const muted = new Set(current.mutedTeamIds);
 
@@ -55,7 +69,7 @@ export default function NotificationSettings() {
           testID={`notification-setting-${key}`}
           label={label}
           value={current.push[key]}
-          onChange={(value) => void change({ ...current, push: { ...current.push, [key]: value } })}
+          onChange={(value) => change((s) => ({ ...s, push: { ...s.push, [key]: value } }))}
         />
       ))}
       <Text style={styles.heading}>New Prayer Requests by Team</Text>
@@ -66,12 +80,10 @@ export default function NotificationSettings() {
           label={team.name}
           value={!muted.has(team.id)}
           onChange={(on) =>
-            void change({
-              ...current,
-              mutedTeamIds: on
-                ? current.mutedTeamIds.filter((id) => id !== team.id)
-                : [...current.mutedTeamIds, team.id],
-            })
+            change((s) => ({
+              ...s,
+              mutedTeamIds: on ? s.mutedTeamIds.filter((id) => id !== team.id) : [...s.mutedTeamIds, team.id],
+            }))
           }
         />
       ))}

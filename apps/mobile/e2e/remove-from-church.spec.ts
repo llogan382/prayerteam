@@ -1,17 +1,16 @@
 // Removal from the Church on the web (#23, slice 3): a Church Admin
 // removes a Member, who is signed out at once; the address can't be
 // invited back until the bar is lifted under Removed Members.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a Church Admin removes a Member, then lifts the bar so they can be invited again", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ name: "Grace Fellowship", members: { pat: { churchAdmin: true }, bob: {} } });
   const bob = church.members.bob!;
-  const bobsDevice = await otherDevice(browser, baseURL);
+  const bobsDevice = await otherDevice();
   await signInToFeed(bobsDevice, bob);
   await signInToFeed(page, church.members.pat!);
 

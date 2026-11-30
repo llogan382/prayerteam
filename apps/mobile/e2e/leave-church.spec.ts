@@ -1,13 +1,12 @@
 // Leaving a Church on the web (#23, slice 1): the Account lands on the
 // invitation screen, and teammates see what they wrote as Former member,
 // Archived.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a Member leaves their Church, and their request stays with the Team as Former member", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ name: "Grace Fellowship", members: { ann: {}, bob: {} } });
   const { id } = await fixtures.prayerRequest({
@@ -26,7 +25,7 @@ test("a Member leaves their Church, and their request stays with the Team as For
   await page.goto("/settings");
   await expect(page.getByTestId("settings-leave-church")).toHaveCount(0);
 
-  const bob = await otherDevice(browser, baseURL);
+  const bob = await otherDevice();
   await signInToFeed(bob, church.members.bob!);
   await expect(bob.getByTestId(`prayer-request-${id}`)).toHaveCount(0);
   await bob.goto(`/?tab=archived`);

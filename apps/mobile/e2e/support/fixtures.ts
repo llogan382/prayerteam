@@ -4,7 +4,7 @@
 // fixture builder, as the server's own tests do. Each test also gets its own
 // client address, so Better Auth's sign-in rate limits never trip across
 // tests.
-import { type Browser, type Page, expect, test as base } from "@playwright/test";
+import { type BrowserContext, type Page, expect, test as base } from "@playwright/test";
 import { createDatabase } from "@prayerteam/db";
 import { type Accounts, createAccounts, offlineAuthConfig } from "@prayerteam/server/src/auth/accounts.ts";
 import { createFixtureBuilder } from "@prayerteam/server/src/fixtures.ts";
@@ -27,7 +27,10 @@ function clientAddressHeaders(): Record<string, string> {
 
 type FixtureBuilder = ReturnType<typeof createFixtureBuilder>;
 
-export const test = base.extend<{ account: TestAccount }, { accounts: Accounts; fixtures: FixtureBuilder }>({
+export const test = base.extend<
+  { account: TestAccount; otherDevice: () => Promise<Page> },
+  { accounts: Accounts; fixtures: FixtureBuilder }
+>({
   accounts: [
     async ({}, use) => {
       const database = createDatabase({ connectionString: e2eDatabaseUrl, maxConnections: 2 });
@@ -55,6 +58,19 @@ export const test = base.extend<{ account: TestAccount }, { accounts: Accounts; 
     await accounts.create(account);
     await use(account);
   },
+  // A second browser, as a second device would be: its own cookies and its
+  // own client address. Closed when the test ends: WebKit slows to a crawl
+  // with signed-in pages left open, so leaking them across a worker's tests
+  // timed later tests out.
+  otherDevice: async ({ browser, baseURL }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use(async () => {
+      const context = await browser.newContext({ baseURL, extraHTTPHeaders: clientAddressHeaders() });
+      contexts.push(context);
+      return context.newPage();
+    });
+    await Promise.all(contexts.map((context) => context.close()));
+  },
   extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
     await use({ ...extraHTTPHeaders, ...clientAddressHeaders() });
   },
@@ -73,11 +89,4 @@ export async function signIn(page: Page, email: string, password: string): Promi
   await page.getByTestId("sign-in-email").fill(email);
   await page.getByTestId("sign-in-password").fill(password);
   await page.getByTestId("sign-in-submit").click();
-}
-
-// A second browser, as a second device would be: its own cookies and its
-// own client address.
-export async function otherDevice(browser: Browser, baseURL: string | undefined): Promise<Page> {
-  const context = await browser.newContext({ baseURL, extraHTTPHeaders: clientAddressHeaders() });
-  return context.newPage();
 }

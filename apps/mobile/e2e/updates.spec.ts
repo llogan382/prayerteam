@@ -1,13 +1,12 @@
 // Updates on the web (#57): the requester posts one, it stands out in the
 // thread and leads the feed card, and they can delete it. Others only
 // Comment, and an Archived request takes neither.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("the requester posts an Update, highlighted in the thread and on the card", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const { id } = await fixtures.prayerRequest({
@@ -36,7 +35,7 @@ test("the requester posts an Update, highlighted in the thread and on the card",
   ]);
   await expect(page.getByTestId("thread-entry-author").nth(1)).not.toContainText("UPDATE");
 
-  const bob = await otherDevice(browser, baseURL);
+  const bob = await otherDevice();
   await signInToFeed(bob, church.members.bob!);
   const card = bob.getByTestId(`prayer-request-${id}`);
   await expect(card.getByTestId("prayer-request-card-update")).toContainText("Surgery went well. Home on Friday.");

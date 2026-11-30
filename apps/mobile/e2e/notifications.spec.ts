@@ -1,13 +1,12 @@
 // Notifications on the web (#22): Follow a request, hear about a Comment
 // through the bell and the list, open it, and change the settings. The web
 // has no push; the list is the same as on mobile.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a follower hears about a Comment through the bell, opens it, and unfollows", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const { id } = await fixtures.prayerRequest({
@@ -22,7 +21,7 @@ test("a follower hears about a Comment through the bell, opens it, and unfollows
   await page.getByTestId("prayer-request-follow").click();
   await expect(page.getByTestId("prayer-request-following")).toHaveText("You're following this request");
 
-  const ann = await otherDevice(browser, baseURL);
+  const ann = await otherDevice();
   await signInToFeed(ann, church.members.ann!);
   await ann.goto(`/prayer-requests/${id}`);
   await ann.getByTestId("composer-body").fill("Praying it goes well");
@@ -56,9 +55,17 @@ test("the settings screen turns push off by switch and by Team", async ({ page, 
   const youth = page.getByRole("switch", { name: "Youth" });
   await expect(followed).toBeChecked();
   await expect(youth).toBeChecked();
+  // Both flips land in one saved state, so wait for it before reloading.
+  const savedBoth = page.waitForResponse((response) => {
+    const request = response.request();
+    if (request.method() !== "PUT" || !response.url().endsWith("/api/me/notification-settings")) return false;
+    const body = request.postDataJSON() as { push: { followedActivity: boolean }; mutedTeamIds: string[] };
+    return !body.push.followedActivity && body.mutedTeamIds.length === 1;
+  });
   await followed.click();
   await youth.click();
   await expect(followed).not.toBeChecked();
+  await savedBoth;
   await page.reload();
   await expect(page.getByRole("switch", { name: "Activity on requests I follow" })).not.toBeChecked();
   await expect(page.getByRole("switch", { name: "Youth" })).not.toBeChecked();
