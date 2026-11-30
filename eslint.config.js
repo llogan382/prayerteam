@@ -19,6 +19,7 @@ export default defineConfig(
   noWarnings([
     globalIgnores([
       "**/dist/",
+      "**/dist-native/",
       "**/.expo/",
       "**/expo-env.d.ts",
       "**/cdk.out/",
