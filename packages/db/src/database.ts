@@ -1,4 +1,6 @@
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
+import type { PgAsyncDatabase } from "drizzle-orm/pg-core/async";
+import type { EmptyRelations } from "drizzle-orm/relations";
 import pg from "pg";
 
 export interface DatabaseOptions {
@@ -17,7 +19,9 @@ export function createDatabase({ connectionString, maxConnections = 10 }: Databa
   return { db, pool, close: () => pool.end() };
 }
 
-export type Database = ReturnType<typeof createDatabase>["db"];
+// What every query takes: the app's database or a transaction on it, so a
+// write can commit together with the caller's other writes and enqueues.
+export type Database = PgAsyncDatabase<NodePgQueryResultHKT, EmptyRelations>;
 
 // The Compose Postgres (compose.yaml): host port 54320, so it never clashes
 // with a Postgres installed on the host.
@@ -27,4 +31,4 @@ export function localDatabaseUrl(database: string): string {
 
 // A Drizzle transaction on a Database, for queries that must run inside the
 // caller's transaction (an enqueue or another write commits with them).
-export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+export type Transaction = Parameters<Parameters<ReturnType<typeof createDatabase>["db"]["transaction"]>[0]>[0];

@@ -18,6 +18,7 @@ import {
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { writeAndNotify } from "./notifications/write.ts";
 import { found, written } from "./outcome.ts";
 import { keysetPagination } from "./pagination.ts";
 import { memberViewer } from "./viewer.ts";
@@ -62,8 +63,14 @@ export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
       "/teams/:teamId/prayer-requests",
       { config, schema: { params: TeamParams, body: NewPrayerRequest, response: { 201: PrayerRequest } } },
       async (request, reply) => {
-        const posted = written(await postPrayerRequest(db, memberViewer(request), request.params.teamId, request.body));
-        return reply.code(201).send(posted);
+        const viewer = memberViewer(request);
+        const outcome = await writeAndNotify(
+          db,
+          api.notify,
+          (tx) => postPrayerRequest(tx, viewer, request.params.teamId, request.body),
+          (posted) => ({ kind: "new_prayer_request", actorMemberId: viewer.member.id, prayerRequestId: posted.id }),
+        );
+        return reply.code(201).send(written(outcome));
       },
     );
 
@@ -84,7 +91,19 @@ export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
       api[method](
         url,
         { config, schema: { params: PrayerRequestParams, response: { 200: PrayerRequest } } },
-        async (request) => written(await changePrayerRequest(db, memberViewer(request), request.params.id, change)),
+        async (request) => {
+          const viewer = memberViewer(request);
+          // Only marking it Answered notifies (#22), and only when it wasn't
+          // Answered already: a repeat PUT is quiet.
+          const outcome = await writeAndNotify(
+            db,
+            api.notify,
+            (tx) => changePrayerRequest(tx, viewer, request.params.id, change),
+            ({ newlyAnswered }) =>
+              newlyAnswered ? { kind: "answered", actorMemberId: viewer.member.id, prayerRequestId: request.params.id } : null,
+          );
+          return written(outcome).request;
+        },
       );
     }
   };

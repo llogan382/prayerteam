@@ -8,7 +8,7 @@ import { fixtures, signIn } from "./app.ts";
 export interface Client {
   get(url: string): Promise<LightMyRequestResponse>;
   post(url: string, payload?: object): Promise<LightMyRequestResponse>;
-  put(url: string): Promise<LightMyRequestResponse>;
+  put(url: string, payload?: object): Promise<LightMyRequestResponse>;
   delete(url: string): Promise<LightMyRequestResponse>;
 }
 
@@ -20,7 +20,7 @@ export async function signedIn(app: App, who: { email: string; password: string 
   return {
     get: (url) => send("GET", url),
     post: (url, payload) => send("POST", url, payload ?? {}),
-    put: (url) => send("PUT", url),
+    put: (url, payload) => send("PUT", url, payload),
     delete: (url) => send("DELETE", url),
   };
 }

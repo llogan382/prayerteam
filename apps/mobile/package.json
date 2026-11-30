@@ -19,6 +19,7 @@
     "expo-clipboard": "catalog:",
     "expo-constants": "catalog:",
     "expo-linking": "catalog:",
+    "expo-notifications": "catalog:",
     "expo-router": "catalog:",
     "expo-secure-store": "catalog:",
     "expo-system-ui": "catalog:",

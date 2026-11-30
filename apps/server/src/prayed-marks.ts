@@ -3,6 +3,7 @@ import { PrayerRequestPrayers } from "@prayerteam/domain";
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { writeAndNotify } from "./notifications/write.ts";
 import { written } from "./outcome.ts";
 import { memberViewer } from "./viewer.ts";
 
@@ -12,12 +13,20 @@ const PrayerRequestParams = z.object({ id: z.uuid() });
 // answers with the request's new prayers summary.
 export function prayedMarkRoutes(db: Database): FastifyPluginAsync {
   return async (plugin) => {
-    plugin.withTypeProvider<ZodTypeProvider>().post(
+    const api = plugin.withTypeProvider<ZodTypeProvider>();
+    api.post(
       "/prayer-requests/:id/prayed-marks",
       { config: { member: true }, schema: { params: PrayerRequestParams, response: { 201: PrayerRequestPrayers } } },
       async (request, reply) => {
-        const prayers = written(await leavePrayedMark(db, memberViewer(request), request.params.id));
-        return reply.code(201).send(prayers);
+        const viewer = memberViewer(request);
+        const prayerRequestId = request.params.id;
+        const outcome = await writeAndNotify(
+          db,
+          api.notify,
+          (tx) => leavePrayedMark(tx, viewer, prayerRequestId),
+          () => ({ kind: "prayed", actorMemberId: viewer.member.id, prayerRequestId }),
+        );
+        return reply.code(201).send(written(outcome));
       },
     );
   };

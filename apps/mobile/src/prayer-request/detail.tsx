@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { authorName, forLine, timeAgo } from "../prayer";
 import { Notice } from "../ui";
+import { Follow } from "./follow";
 import { Prayers } from "./prayers";
 import { Thread } from "./thread";
 import { type Action, backToFeed, useActions } from "./use-actions";
@@ -58,6 +59,7 @@ export function Detail({ request }: { request: PrayerRequest }) {
           </Text>
         ) : null}
         <Prayers request={request} />
+        <Follow request={request} />
         {problem ? (
           <Notice testID="prayer-request-action-error" tone="error">
             {problemMessage(problem)}

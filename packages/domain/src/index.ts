@@ -3,6 +3,7 @@
 export { ProductInfo, productInfo, productName, productTagline } from "./product.ts";
 export { HealthResponse, MetaResponse } from "./meta.ts";
 export { Account, BlockedMember, BlockList, MeResponse, Member, Team, TeamList } from "./church.ts";
+export { AccountDeletion } from "./account-deletion.ts";
 export { ChurchMember, ChurchMemberList, RejoinBar, RejoinBarList } from "./church-members.ts";
 export { FieldError, Problem, problem, problemContentType } from "./problem.ts";
 export { isProblemStatus, ProblemCode, problemCodes } from "./problem-catalogue.ts";
@@ -33,6 +34,17 @@ export {
   prayerRequestLimits,
   prayerRequestStates,
 } from "./prayer-request.ts";
+export {
+  Notification,
+  NotificationEvent,
+  NotificationKind,
+  notificationKinds,
+  NotificationPage,
+  NotificationSettings,
+  notificationText,
+  PushToken,
+  UnreadCount,
+} from "./notification.ts";
 export { commentLimits, NewComment, NewUpdate, ThreadEntry, ThreadPage, updateLimits } from "./thread.ts";
 export {
   AcceptedEmailInvite,

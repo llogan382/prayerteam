@@ -8,6 +8,9 @@ import { church } from "./schema/church.ts";
 import { inviterName } from "./queries/email-invite-rows.ts";
 import { emailInvite, emailInviteSupersededToken } from "./schema/email-invite.ts";
 
+export { recordNotifications, type PushToSend } from "./queries/notification-fanout.ts";
+export { cleanUpNotifications, deletePushTokens, pushTokensOf } from "./queries/notification-upkeep.ts";
+
 export interface EmailInviteToSend {
   email: string;
   churchName: string;

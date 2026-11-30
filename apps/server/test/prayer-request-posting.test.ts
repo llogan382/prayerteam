@@ -25,13 +25,14 @@ describe("posting a Prayer Request", () => {
       prayers: { people: 0, prayedBy: [], viewerHasPrayed: false },
       commentCount: 0,
       latestUpdate: null,
+      isFollowing: true,
       createdAt: expect.any(String),
     });
     const bobsFeed = await church.as.bob.get(feedUrl(team));
     expect(bobsFeed.statusCode).toBe(200);
     expect(titles(bobsFeed)).toEqual(["Pray for our move", "Older request"]);
-    expect(bobsFeed.json().items[0]).toEqual({ ...posted, isRequester: false, canManage: false });
-    expect((await church.as.bob.get(`/api/prayer-requests/${posted.id}`)).json()).toEqual({ ...posted, isRequester: false, canManage: false });
+    expect(bobsFeed.json().items[0]).toEqual({ ...posted, isRequester: false, canManage: false, isFollowing: false });
+    expect((await church.as.bob.get(`/api/prayer-requests/${posted.id}`)).json()).toEqual({ ...posted, isRequester: false, canManage: false, isFollowing: false });
   });
 
   it("treats empty details as none", async () => {

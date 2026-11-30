@@ -28,8 +28,13 @@ export function emailInvitePublicRoutes({ db, clock, rateLimit }: EmailInviteDep
     const now = () => new Date(clock.now());
     const guard = byTokenGuard(db, { enabled: rateLimit, now });
     // One transaction; `accepter` gets it, so a new Account is created in it.
+    // A new Member's joining is news for the Church Admins (#22).
     const accept = (token: string, accepter: (tx: Transaction) => Accepter) =>
-      db.transaction(async (tx) => written(await acceptEmailInvite(tx, hashToken(token), now(), accepter(tx))));
+      db.transaction(async (tx) => {
+        const accepted = written(await acceptEmailInvite(tx, hashToken(token), now(), accepter(tx)));
+        if (accepted.newMemberId) await api.notify(tx, { kind: "member_joined", actorMemberId: accepted.newMemberId });
+        return accepted;
+      });
 
     api.get(url, { config: { public: true }, preHandler: guard("view", 30), schema: { params: TokenParams, response: { 200: EmailInviteView } } }, async (request) => {
       const lookup = await findInviteByToken(db, request.params.token, now());

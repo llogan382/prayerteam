@@ -25,6 +25,8 @@ export interface AcceptedInvite {
   email: string;
   church: { id: string; name: string };
   defaultTeamId: string;
+  // The Member this accept made, if it made one (#22).
+  newMemberId: string | null;
 }
 
 // Who accepts: the signed-in Account, or a new person whose Account is
@@ -43,7 +45,7 @@ export async function acceptEmailInvite(
   if (lookup.status === "accepted" && "account" in accepter && lookup.acceptedAccountId === accepter.account.id) {
     const current = await membershipIn(tx, accepter.account.id, lookup.churchId);
     if (!current) return refused("invite_used");
-    return { ok: true, value: { email: accepter.account.email, church: { id: lookup.churchId, name: lookup.churchName }, defaultTeamId: current.defaultTeamId } };
+    return { ok: true, value: { email: accepter.account.email, church: { id: lookup.churchId, name: lookup.churchName }, defaultTeamId: current.defaultTeamId, newMemberId: null } };
   }
   if (lookup.status !== "pending") return refused(inviteRefusals[lookup.status]);
   const { invite } = lookup;
@@ -60,5 +62,5 @@ export async function acceptEmailInvite(
   const joined = await joinChurch(tx, { accountId, churchId: invite.churchId, asChurchAdmin: invite.carriesChurchAdmin });
   if (!joined.ok) return joined;
   await markEmailInviteAccepted(tx, invite.id, accountId, now);
-  return { ok: true, value: { email: invite.email, church: { id: invite.churchId, name: invite.churchName }, defaultTeamId: joined.value.defaultTeamId } };
+  return { ok: true, value: { email: invite.email, church: { id: invite.churchId, name: invite.churchName }, defaultTeamId: joined.value.defaultTeamId, newMemberId: joined.value.isNew ? joined.value.memberId : null } };
 }

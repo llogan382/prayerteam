@@ -66,6 +66,7 @@ export function requireSession(auth: Auth) {
     // cookie so the browser's copy is extended too.
     forwardCookies(reply, headers);
     request.account = toAccount(session.user);
+    request.sessionId = session.session.id;
   };
 }
 

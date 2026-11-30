@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api } from "../../api";
 import { signOut } from "../../session";
 import { ConfirmProvider } from "../../confirm";
+import { usePushNotifications } from "../../notifications/use-notifications";
 import { Body, Button, Loading, Notice, Screen, TextLink, Title } from "../../ui";
 
 // Settings work for every Account; everything else is for Members.
@@ -14,6 +15,7 @@ const forEveryAccount = ["/settings", "/change-password"];
 export default function AppLayout() {
   const pathname = usePathname();
   const me = api.query.useQuery("get", "/api/me");
+  usePushNotifications();
   const stack = (
     <ConfirmProvider>
       <Stack screenOptions={{ headerShown: false }} />

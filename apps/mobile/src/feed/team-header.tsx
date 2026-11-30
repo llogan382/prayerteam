@@ -1,6 +1,7 @@
 import type { PrayerRequestState, Team } from "@prayerteam/domain";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Bell } from "../notifications/bell";
 import { FeedTabs } from "./tabs";
 
 // The Team feed's header: the Church and Team names, the Team's Weekly
@@ -40,6 +41,7 @@ export function TeamHeader({
               <Text style={styles.link}>Weekly Summary</Text>
             </Pressable>
           ) : null}
+          <Bell />
           <Pressable testID="feed-settings" accessibilityRole="link" onPress={() => router.push("/settings")}>
             <Text style={styles.link}>Settings</Text>
           </Pressable>

@@ -7,6 +7,7 @@ import type { Database } from "../database.ts";
 import { team, teamMembership } from "../schema/church.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { followAutomatically } from "./following.ts";
 import { refused, type Written } from "./outcome.ts";
 import { teamIsVisible } from "./prayer-request-rows.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
@@ -44,6 +45,7 @@ export async function postPrayerRequest(
     // another Team) or one they can't.
     return refused((await teamIsVisible(db, viewer, teamId)) ? "not_team_member" : "not_found");
   }
+  await followAutomatically(db, viewer.member.id, inserted[0]!.id);
   const posted = await getPrayerRequest(db, viewer, inserted[0]!.id);
   return { ok: true, value: posted! };
 }
@@ -65,13 +67,15 @@ const changes: Record<RequesterChange, { set: PgUpdateSetSource<typeof prayerReq
 // it (the requester, or a Church Admin for a Former member's request for a
 // Submitter, #23), only in a Team they can see, and only while not Archived, apart from
 // un-archive. Each is idempotent, except that Archive on an Archived
-// request is refused like every other change to it.
+// request is refused like every other change to it. `newlyAnswered` says
+// this call marked it Answered, which tells its followers (#22); a repeat
+// doesn't.
 export async function changePrayerRequest(
   db: Database,
   viewer: MemberViewer,
   id: string,
   change: RequesterChange,
-): Promise<Written<PrayerRequest, "prayer_request_archived">> {
+): Promise<Written<{ request: PrayerRequest; newlyAnswered: boolean }, "prayer_request_archived">> {
   const { set, where } = changes[change];
   const visibleTeams = db.select({ id: team.id }).from(team).where(teamVisibleTo(viewer));
   const updated = await db
@@ -85,9 +89,12 @@ export async function changePrayerRequest(
         where,
       ),
     )
-    .returning({ id: prayerRequest.id });
+    // Postgres 18's OLD: the row as it was before this statement.
+    .returning({ wasAnswered: sql<boolean>`old.answered_at is not null` });
   const current = await getPrayerRequest(db, viewer, id);
-  if (updated.length > 0) return { ok: true, value: current! };
+  if (updated.length > 0) {
+    return { ok: true, value: { request: current!, newlyAnswered: change === "mark_answered" && !updated[0]!.wasAnswered } };
+  }
   // Zero rows: the viewer's own request that is Archived, or anything else,
   // which is not_found whether it exists or not.
   return refused(current?.canManage && current.state === "archived" ? "prayer_request_archived" : "not_found");

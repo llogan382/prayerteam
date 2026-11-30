@@ -12,6 +12,8 @@ export type JoinRefusal = "already_in_another_church" | "rejoin_barred" | "platf
 export interface Joined {
   memberId: string;
   defaultTeamId: string;
+  // Whether this join made a new Member, which tells the Church Admins (#22).
+  isNew: boolean;
 }
 
 async function defaultTeamOf(tx: Transaction, churchId: string): Promise<string> {
@@ -29,7 +31,7 @@ export async function membershipIn(tx: Transaction, accountId: string, churchId:
     .select({ memberId: member.id })
     .from(member)
     .where(and(eq(member.accountId, accountId), eq(member.churchId, churchId)));
-  return row ? { memberId: row.memberId, defaultTeamId: await defaultTeamOf(tx, churchId) } : null;
+  return row ? { memberId: row.memberId, defaultTeamId: await defaultTeamOf(tx, churchId), isNew: false } : null;
 }
 
 // Join: the Account becomes a Member of the Church in its default Team, or,
@@ -51,7 +53,7 @@ export async function joinChurch(
   if (current && current.churchId !== input.churchId) return refused("already_in_another_church");
   if (current) {
     if (input.asChurchAdmin) await tx.update(member).set({ isChurchAdmin: true }).where(eq(member.id, current.id));
-    return { ok: true, value: { memberId: current.id, defaultTeamId } };
+    return { ok: true, value: { memberId: current.id, defaultTeamId, isNew: false } };
   }
   const [joiner] = await tx.select({ email: account.email }).from(account).where(eq(account.id, input.accountId));
   if (await isBarred(tx, input.churchId, joiner!.email)) return refused("rejoin_barred");
@@ -60,5 +62,5 @@ export async function joinChurch(
     .values({ accountId: input.accountId, churchId: input.churchId, isChurchAdmin: input.asChurchAdmin })
     .returning({ id: member.id });
   await tx.insert(teamMembership).values({ memberId: created!.id, teamId: defaultTeamId });
-  return { ok: true, value: { memberId: created!.id, defaultTeamId } };
+  return { ok: true, value: { memberId: created!.id, defaultTeamId, isNew: true } };
 }

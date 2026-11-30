@@ -58,6 +58,9 @@ export const PrayerRequest = z.object({
   // Comments the viewer can see: a Blocked Member's aren't counted (#20).
   commentCount: z.int(),
   latestUpdate: PrayerRequestLatestUpdate.nullable(),
+  // Whether the viewer is Following it (#22): told of its Updates, Comments
+  // and Answered.
+  isFollowing: z.boolean(),
   createdAt: z.iso.datetime({ offset: true }),
 });
 export type PrayerRequest = z.infer<typeof PrayerRequest>;
