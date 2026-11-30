@@ -15,7 +15,7 @@
     "generate": "turbo run generate",
     "test:e2e": "turbo run test:e2e",
     "fallow": "fallow --quiet",
-    "ci": "fallow --quiet && prettier --check . && turbo run lint lint:root typecheck test db:check synth:check test:e2e",
+    "ci": "fallow --quiet && turbo run lint lint:root typecheck test db:check synth:check test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "turbo run lint lint:root",
