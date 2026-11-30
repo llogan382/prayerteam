@@ -23,12 +23,16 @@ import { z } from "zod";
 // - cannot_pray_own_request: a requester's Prayed Mark on their own request.
 // - cannot_block: a Block on yourself, or on anyone who isn't a Member of
 //   your Church (an unknown id included, so ids can't be probed).
-// - not_church_admin: a Church Admin's action (a Weekly Summary) by a Member.
+// - not_church_admin: a Church Admin's action (a Weekly Summary, the
+//   Members list, removal, the rejoin bars) by a Member.
+// - cannot_remove_church_admin: a Church Admin may remove only Members who
+//   aren't Church Admins; the Platform Admin removes the role (#36).
 // Joining a Church (#43); the accept page branches on these:
 // - already_a_member: an Email Invite to a Member of the same Church.
 // - already_in_another_church: one Church per Member; the invite stays
 //   pending.
-// - rejoin_barred: the address was removed and barred (#23).
+// - rejoin_barred: the address was removed and barred (#23): joining, or
+//   sending it an Email Invite, until a Church Admin lifts the bar.
 // - platform_admin_cannot_join: the Platform Admin is in no Church (#36).
 // - invite_already_pending: offer resend instead.
 // - invite_limit_reached: a sender's daily sends and resends.
@@ -52,6 +56,7 @@ export const problemStatuses = {
   cannot_block: [422],
   cannot_pray_own_request: [422],
   not_church_admin: [403],
+  cannot_remove_church_admin: [403],
   already_a_member: [409],
   already_in_another_church: [409],
   rejoin_barred: [403],
