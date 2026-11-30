@@ -1,12 +1,11 @@
 // Comments on the web (#57): post one, see it in the thread and counted on
 // the card, then delete it. Archived requests take no Comments.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a Member Comments, the requester reads it, and its author deletes it", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const { id } = await fixtures.prayerRequest({
@@ -28,7 +27,7 @@ test("a Member Comments, the requester reads it, and its author deletes it", asy
   await page.getByTestId("prayer-request-back").click();
   await expect(page.getByTestId(`prayer-request-${id}`).getByTestId("prayer-request-card-comments")).toHaveText("💬 1");
 
-  const ann = await otherDevice(browser, baseURL);
+  const ann = await otherDevice();
   await signInToFeed(ann, church.members.ann!);
   await ann.getByTestId(`prayer-request-${id}`).click();
   await expect(ann.getByTestId("thread-entry-body")).toHaveText(["Praying for you, Ann!"]);

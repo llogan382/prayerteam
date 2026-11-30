@@ -1,14 +1,9 @@
 // A Former member's request for a Submitter on the web (#23, slice 2; ADR
 // 0006): a Church Admin posts its Updates and marks it Answered, and a
 // teammate only Comments.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
-test("a Church Admin manages a Former member's request for a Submitter", async ({
-  page,
-  fixtures,
-  browser,
-  baseURL,
-}) => {
+test("a Church Admin manages a Former member's request for a Submitter", async ({ page, fixtures, otherDevice }) => {
   const church = await fixtures.church({ members: { pat: { churchAdmin: true }, bob: {} } });
   const { id } = await fixtures.prayerRequest({
     teamId: church.teams.Everyone!,
@@ -28,7 +23,7 @@ test("a Church Admin manages a Former member's request for a Submitter", async (
   await page.getByTestId("action-mark-answered").click();
   await expect(page.getByTestId("prayer-request-status")).toHaveText("🎉 Answered");
 
-  const bob = await otherDevice(browser, baseURL);
+  const bob = await otherDevice();
   await signInToFeed(bob, church.members.bob!);
   await bob.goto("/?tab=answered");
   await bob.getByTestId(`prayer-request-${id}`).click();

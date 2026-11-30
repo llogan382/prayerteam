@@ -1,12 +1,11 @@
 // Delete my Account on the web (#23, slice 5): from Settings, and on the
 // public deletion page, which signs the person in first.
-import { expect, otherDevice, signInToFeed, test } from "./support/fixtures.ts";
+import { expect, signInToFeed, test } from "./support/fixtures.ts";
 
 test("a Member deletes their Account from Settings, and their request stays as Former member", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const ann = church.members.ann!;
@@ -29,7 +28,7 @@ test("a Member deletes their Account from Settings, and their request stays as F
   await expect(page.getByTestId("delete-account-done")).toBeVisible();
   await expect(page.getByTestId("signed-out-notice")).toHaveCount(0);
 
-  const bob = await otherDevice(browser, baseURL);
+  const bob = await otherDevice();
   await signInToFeed(bob, church.members.bob!);
   await bob.goto("/?tab=archived");
   await expect(bob.getByTestId(`prayer-request-${id}`)).toContainText("Former member");
@@ -38,8 +37,7 @@ test("a Member deletes their Account from Settings, and their request stays as F
 test("the public deletion page signs them in first, and full delete removes their request", async ({
   page,
   fixtures,
-  browser,
-  baseURL,
+  otherDevice,
 }) => {
   const church = await fixtures.church({ members: { ann: {}, bob: {} } });
   const ann = church.members.ann!;
@@ -60,7 +58,7 @@ test("the public deletion page signs them in first, and full delete removes thei
   await page.getByTestId("delete-account-submit").click();
   await expect(page.getByTestId("delete-account-done")).toBeVisible();
 
-  const bob = await otherDevice(browser, baseURL);
+  const bob = await otherDevice();
   await signInToFeed(bob, church.members.bob!);
   await expect(bob.getByTestId("feed")).toBeVisible();
   await bob.goto("/?tab=archived");

@@ -16,8 +16,7 @@ async function sendFromInvitesScreen(page: Page, email: string) {
 
 test("a Church Admin's invite reaches Mailpit, and a new person joins the default Team from its link", async ({
   page,
-  browser,
-  baseURL,
+  otherDevice,
   fixtures,
 }) => {
   const church = await fixtures.church({ name: `Grace ${unique()}`, members: { pat: { churchAdmin: true } } });
@@ -27,7 +26,7 @@ test("a Church Admin's invite reaches Mailpit, and a new person joins the defaul
   await expect(page.getByTestId(`invite-row-${email}`)).toBeVisible();
 
   const [link] = await inviteLinksSentTo(email);
-  const invited = await (await browser.newContext({ baseURL })).newPage();
+  const invited = await otherDevice();
   await invited.goto(link!);
   await expect(invited.getByTestId("invite-church")).toHaveText(`Join ${church.name}`);
   await expect(invited.getByTestId("invite-email")).toContainText(email);
@@ -58,8 +57,7 @@ test("an existing Account, signed out, signs in on the invite page and joins", a
 
 test("after a resend the first link says a newer invite was sent, and after cancelling the link says so", async ({
   page,
-  browser,
-  baseURL,
+  otherDevice,
   fixtures,
 }) => {
   const church = await fixtures.church({ name: `Grace ${unique()}`, members: { pat: { churchAdmin: true } } });
@@ -69,7 +67,7 @@ test("after a resend the first link says a newer invite was sent, and after canc
   const [first] = await inviteLinksSentTo(email);
   await page.getByTestId(`invite-resend-${email}`).click();
   const [, second] = await inviteLinksSentTo(email, 2);
-  const invited = await (await browser.newContext({ baseURL })).newPage();
+  const invited = await otherDevice();
   await invited.goto(first!);
   await expect(invited.getByTestId("invite-refused-invite_superseded")).toBeVisible();
 
