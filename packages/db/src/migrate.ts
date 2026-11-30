@@ -1,7 +1,7 @@
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { fileURLToPath } from "node:url";
 import { PgBoss } from "pg-boss";
-import { createDatabase } from "./database.ts";
+import { type Connection, createDatabase, poolConfig } from "./database.ts";
 
 // The committed SQL migrations (`pnpm --filter @prayerteam/db db:generate`).
 const migrationsFolder = fileURLToPath(new URL("../migrations", import.meta.url));
@@ -13,14 +13,20 @@ const migrationsFolder = fileURLToPath(new URL("../migrations", import.meta.url)
 // production (#34), the template database in tests. It uses drizzle-orm's
 // migrator rather than the drizzle-kit CLI #9 mentions: it applies the same
 // committed SQL, and the production image then needs no dev tooling.
-export async function migrateDatabase(connectionString: string): Promise<void> {
-  const database = createDatabase({ connectionString, maxConnections: 1 });
+export async function migrateDatabase(connection: Connection): Promise<void> {
+  const database = createDatabase({ ...connection, maxConnections: 1 });
   try {
     await migrate(database.db, { migrationsFolder });
   } finally {
     await database.close();
   }
-  const boss = new PgBoss({ connectionString, max: 1, supervise: false, schedule: false, registerInstance: false });
+  const boss = new PgBoss({
+    ...poolConfig(connection),
+    max: 1,
+    supervise: false,
+    schedule: false,
+    registerInstance: false,
+  });
   await boss.start();
   await boss.stop({ graceful: false });
 }

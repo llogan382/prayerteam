@@ -18,6 +18,13 @@ export function deployDocument(parts: AppParts): ssm.CfnDocument {
     DATABASE_PORT: data.database.attrEndpointPort,
     DATABASE_NAME: DB_NAME,
     DATABASE_SECRET_ARN: data.databaseSecretArn,
+    // The web domain: the auth cookie's origin behind CloudFront (ADR 0003).
+    AUTH_BASE_URL: `https://${parts.settings.domain}`,
+    // The SES domain identity (PrayerTeamData) is the hosted zone. Docker's env_file takes
+    // the value as written, spaces and all.
+    EMAIL_FROM: `Prayer Team <no-reply@${parts.settings.hostedZoneName}>`,
+    // CloudFront, then Caddy, append to X-Forwarded-For (deploy/README.md).
+    TRUST_PROXY_HOPS: "2",
   };
   const deployEnvironment: Record<string, string> = {
     AWS_REGION: REGION,

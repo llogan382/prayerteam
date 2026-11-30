@@ -1,6 +1,6 @@
 // The job runner (#34, ADR 0005): pg-boss inside the API process, queued in
 // the app's Postgres. The rest of the server sees only this interface.
-import type { Database } from "@prayerteam/db";
+import { type Connection, type Database, poolConfig } from "@prayerteam/db";
 import { sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 import { fromDrizzle, PgBoss } from "pg-boss";
@@ -9,16 +9,15 @@ import { runAttempt, type JobRun } from "./attempt.ts";
 import { drainJobs } from "./drain.ts";
 import { registerQueue } from "./queues.ts";
 
-export interface JobRunnerConfig {
-  // pg-boss's own pool, next to the app's (#34).
-  connectionString: string;
+// pg-boss's own pool, next to the app's (#34), on the same Connection.
+export type JobRunnerConfig = Connection & {
   maxConnections?: number;
   // Workers poll for jobs, and cron schedules run. Off in tests, which run
   // jobs with drain().
   poll?: boolean;
   // How long in-flight jobs may run on close, in milliseconds.
   gracePeriodMs?: number;
-}
+};
 
 export interface JobRunner {
   // Validates the payload, then queues the job, inside `tx` when given: it
@@ -44,7 +43,7 @@ export interface Dependencies {
 export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies): Promise<JobRunner> {
   const poll = config.poll ?? true;
   const boss = new PgBoss({
-    connectionString: config.connectionString,
+    ...poolConfig(config),
     max: config.maxConnections ?? 4,
     clock: deps.clock,
     migrate: false,

@@ -46,7 +46,7 @@ export async function prepareDatabase(database: string): Promise<void> {
     await client.query(`drop database if exists ${database} with (force)`);
     await client.query(`create database ${database}`);
   });
-  await migrateDatabase(testDatabaseUrl(database));
+  await migrateDatabase({ connectionString: testDatabaseUrl(database) });
 }
 
 // Vitest globalSetup: a freshly migrated template, marked as a template so

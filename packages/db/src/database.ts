@@ -3,18 +3,30 @@ import type { PgAsyncDatabase } from "drizzle-orm/pg-core/async";
 import type { EmptyRelations } from "drizzle-orm/relations";
 import pg from "pg";
 
-export interface DatabaseOptions {
-  connectionString: string;
+// Where to connect: a URL, or pool settings such as rotatingConnection()'s
+// in production (#34).
+export type Connection = { connectionString: string } | { connection: pg.PoolConfig };
+
+export type DatabaseOptions = Connection & {
   // The pool's size. Small: the server runs two of them on a db.t4g.micro
   // during a blue/green deploy (#34).
   maxConnections?: number;
+};
+
+// The `pg` pool settings for a Connection.
+export function poolConfig(connection: Connection): pg.PoolConfig {
+  return "connection" in connection ? connection.connection : { connectionString: connection.connectionString };
 }
 
 // A Drizzle database over its own bounded `pg` pool. Queries import their
 // tables from `schema`; Drizzle v1's `relations` config is added when the
 // first related tables arrive.
-export function createDatabase({ connectionString, maxConnections = 10 }: DatabaseOptions) {
-  const pool = new pg.Pool({ connectionString, max: maxConnections });
+export function createDatabase({ maxConnections = 10, ...connection }: DatabaseOptions) {
+  const pool = new pg.Pool({ ...poolConfig(connection), max: maxConnections });
+  // An idle connection the server closed, such as on an RDS restart: the
+  // pool drops it and the next query opens a new one. Unhandled, the event
+  // would crash the process.
+  pool.on("error", () => {});
   const db = drizzle({ client: pool });
   return { db, pool, close: () => pool.end() };
 }

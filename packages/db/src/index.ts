@@ -4,7 +4,16 @@
 import { account, credential, rateLimit, session, verification } from "./schema/auth.ts";
 
 export const authSchema = { account, credential, rateLimit, session, verification };
-export { createDatabase, localDatabaseUrl, type Database, type DatabaseOptions, type Transaction } from "./database.ts";
+export {
+  type Connection,
+  createDatabase,
+  localDatabaseUrl,
+  poolConfig,
+  type Database,
+  type DatabaseOptions,
+  type Transaction,
+} from "./database.ts";
+export { rotatingConnection, type ConnectionTarget, type SecretLogin } from "./rotating-connection.ts";
 export { migrateDatabase } from "./migrate.ts";
 export { loadViewer, type MemberViewer, type Viewer, type ViewerMember } from "./viewer.ts";
 export { listTeams } from "./queries/teams.ts";
