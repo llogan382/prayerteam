@@ -46,7 +46,7 @@ export function createFixtureBuilder(db: Database, accounts: Accounts) {
     setTeams: (church: BuiltChurch, memberId: string, names: readonly string[]) =>
       fixtures.setTeams(memberId, teamIds(church, names)),
 
-    setChurchAdmin: fixtures.setChurchAdmin,
+    setChurchAdmin: (memberId: string, isChurchAdmin: boolean) => fixtures.setChurchAdmin(memberId, isChurchAdmin),
 
     prayerRequest: (input: PrayerRequestFixture) => fixtures.addPrayerRequest(input),
 
@@ -70,6 +70,6 @@ export function createFixtureBuilder(db: Database, accounts: Accounts) {
       return token;
     },
 
-    removeMember: fixtures.removeMember,
+    removeMember: (memberId: string) => fixtures.removeMember(memberId),
   };
 }

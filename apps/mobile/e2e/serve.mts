@@ -5,7 +5,7 @@
 //   node e2e/serve.mts <dist> <port> [<api origin>]
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 // Plain CommonJS, shared with metro.config.js.
 import { isApiPath, proxyApi } from "../api-proxy.js";
@@ -37,11 +37,18 @@ async function fileFor(url: string | undefined): Promise<string> {
   return indexHtml;
 }
 
-createServer(async (req, res) => {
+async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (apiOrigin && isApiPath(req.url)) return proxyApi(req, res, apiOrigin);
   const file = await fileFor(req.url);
   res.writeHead(200, { "content-type": contentTypes[extname(file)] ?? "application/octet-stream" });
   createReadStream(file).pipe(res);
+}
+
+createServer((req, res) => {
+  serve(req, res).catch((error: unknown) => {
+    res.writeHead(500).end(String(error));
+  });
 }).listen(port, () => {
+  // eslint-disable-next-line no-console -- a CLI: tells whoever started it where to look
   console.log(`Serving ${root} on http://localhost:${port}`);
 });

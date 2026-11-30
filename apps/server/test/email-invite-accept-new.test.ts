@@ -66,7 +66,7 @@ describe("accepting as someone new", () => {
       defaultTeamId: church.teams.Everyone,
     });
     const { cookie } = sessionCookie(response);
-    const signedIn = (await me(app, cookie)).json() as MeResponse;
+    const signedIn = (await me(app, cookie)).json<MeResponse>();
     expect(signedIn).toMatchObject({ email, displayName: "Nia New", member: { isChurchAdmin: false } });
     expect(signedIn.member!.teams.filter((team) => team.isMember).map((team) => team.name)).toEqual(["Everyone"]);
     expectProblem(await viewInvite(app, token), "invite_used");

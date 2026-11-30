@@ -1,5 +1,5 @@
 import { createTestDatabase } from "@prayerteam/db/testing";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import { TestClock } from "pg-boss";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
@@ -20,21 +20,22 @@ function flakyJob(failures: number) {
     // covers the default backoff).
     retryDelaySeconds: 0,
     retryBackoff: false,
-    async run(_payload, { clock }) {
+    run(_payload, { clock }) {
       seen.push(clock.now());
-      if (seen.length <= failures) throw new Error("not this time");
+      return seen.length <= failures ? Promise.reject(new Error("not this time")) : Promise.resolve();
     },
   });
   return { job, seen };
 }
 
 const enqueueOnce =
-  (job: Job<{ secret: string }>): FastifyPluginAsync =>
-  async (api) => {
+  (job: Job<{ secret: string }>): FastifyPluginCallback =>
+  (api, _options, done) => {
     api.post("/test/enqueue", { config: { public: true } }, async () => {
       await api.jobs.enqueue(job, { secret });
       return { ok: true };
     });
+    done();
   };
 
 describe("job attempts", () => {

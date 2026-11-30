@@ -63,7 +63,7 @@ describe("API client", () => {
 
   it("sends the session headers it is given, read afresh for each request", async () => {
     let cookie = "better-auth.session_token=first";
-    const { api, requests } = clientAnswering(() => Response.json({}), { headers: async () => ({ cookie }) });
+    const { api, requests } = clientAnswering(() => Response.json({}), { headers: () => Promise.resolve({ cookie }) });
     await api.client.GET("/api/me");
     cookie = "better-auth.session_token=second";
     await api.client.GET("/api/me");

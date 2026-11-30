@@ -1,6 +1,6 @@
 import { type Database, deleteUpdate, postUpdate } from "@prayerteam/db";
 import { NewUpdate, ThreadEntry } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { writeAndNotify } from "./notifications/write.ts";
@@ -12,8 +12,8 @@ const Params = z.object({ id: z.uuid() });
 // The requester's Updates on their own Prayer Request (#57). They're read
 // with the thread (comments.ts). The rules are in the viewer-scoped queries
 // (ADR 0004).
-export function updateRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function updateRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const config = { member: true };
 
@@ -41,5 +41,6 @@ export function updateRoutes(db: Database): FastifyPluginAsync {
         return reply.code(204).send(null);
       },
     );
+    done();
   };
 }

@@ -42,8 +42,22 @@ export const sharedRules = {
     "@typescript-eslint/consistent-type-imports": "error",
     eqeqeq: ["error", "always"],
     "no-console": "error",
+    // A leading underscore marks a name as deliberately unused.
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      {
+        argsIgnorePattern: "^_",
+        varsIgnorePattern: "^_",
+        caughtErrorsIgnorePattern: "^_",
+        destructuredArrayIgnorePattern: "^_",
+        ignoreRestSiblings: true,
+      },
+    ],
   },
 };
+
+// A disable comment that no longer disables anything fails, like a rule.
+export const linterOptions = { linterOptions: { reportUnusedDisableDirectives: "error" } };
 
 // Prefixes a glob with a workspace directory, so a config written for one
 // project applies only to that workspace of the monorepo.
@@ -54,7 +68,8 @@ const under = (dir, pattern) => (pattern.startsWith("!") ? `!${dir}/${pattern.sl
 // rules), eslint-plugin-expo and eslint-plugin-import.
 // Expo depends on its own copy of typescript-eslint, which ESLint refuses to
 // load next to ours ("Cannot redefine plugin"), so its blocks get ours.
-export function expoApp(dir) {
+// `except` lists the workspace's Node files (globs relative to `dir`).
+export function expoApp(dir, { except = [] } = {}) {
   return expoFlat.map((config) => {
     const isGlobalIgnore = Object.keys(config).every((key) => key === "ignores" || key === "name");
     if (isGlobalIgnore) return { ...config, ignores: config.ignores.map((p) => under(dir, p)) };
@@ -66,7 +81,7 @@ export function expoApp(dir) {
         languageOptions: { ...config.languageOptions, parser: tseslint.parser },
       }),
       files: config.files ? config.files.map((p) => under(dir, p)) : [`${dir}/**`],
-      ...(config.ignores && { ignores: config.ignores.map((p) => under(dir, p)) }),
+      ignores: [...(config.ignores ?? []), ...except].map((p) => under(dir, p)),
     };
   });
 }

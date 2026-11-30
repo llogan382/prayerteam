@@ -31,6 +31,7 @@ const response = await app.inject({
   headers: { origin },
   payload: { email, password },
 });
+// eslint-disable-next-line no-console -- the parent test reads the status from stdout
 console.log(response.statusCode);
 await app.close();
 await database.close();

@@ -11,26 +11,31 @@ const native = Platform.OS !== "web";
 if (native) {
   // A push that arrives while the app is open still shows its banner.
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: true,
-    }),
+    handleNotification: () =>
+      Promise.resolve({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+      }),
   });
 }
 
 // EAS gives the project id once the app is linked to an EAS project.
+// Both are untyped in expo-constants.
+type EasConfig = { projectId?: string } | undefined;
 function projectId(): string | undefined {
-  return Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  const extra = Constants.expoConfig?.extra as { eas?: EasConfig } | undefined;
+  return extra?.eas?.projectId ?? (Constants.easConfig as EasConfig)?.projectId;
 }
 
 async function register(ask: boolean): Promise<void> {
   if (!native) return;
   let { status } = await Notifications.getPermissionsAsync();
-  if (status !== "granted" && ask) status = (await Notifications.requestPermissionsAsync()).status;
+  if (status !== Notifications.PermissionStatus.GRANTED && ask)
+    status = (await Notifications.requestPermissionsAsync()).status;
   const id = projectId();
-  if (status !== "granted" || !id) return;
+  if (status !== Notifications.PermissionStatus.GRANTED || !id) return;
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
   registeredToken = token;
   // Each start signed in marks the token seen, so it isn't pruned.

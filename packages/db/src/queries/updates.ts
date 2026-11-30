@@ -13,6 +13,7 @@ import { refused, type Written } from "./outcome.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
 import { threadRequests, toEntry, visibleUpdates } from "./thread-rows.ts";
 import { managedBy, teamVisibleTo } from "./visibility.ts";
+import { one } from "./expect.ts";
 
 // Post Update: the insert runs only on a request the viewer manages (their
 // own, or a Former member's for a Submitter if a Church Admin), in a Team
@@ -45,8 +46,8 @@ export async function postUpdate(
     )
     .returning({ id: prayerRequestUpdate.id });
   if (inserted.length > 0) {
-    const [row] = await visibleUpdates(db, eq(prayerRequestUpdate.id, inserted[0]!.id));
-    return { ok: true, value: toEntry(viewer, row!) };
+    const row = one(await visibleUpdates(db, eq(prayerRequestUpdate.id, one(inserted).id)));
+    return { ok: true, value: toEntry(viewer, row) };
   }
   // Zero rows: only the requester learns that their request is Archived.
   const current = await getPrayerRequest(db, viewer, prayerRequestId);

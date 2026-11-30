@@ -55,6 +55,9 @@ export interface Job<Payload = unknown> {
 }
 
 // A job of any payload, for lists of definitions; each checks its own.
+// Job is invariant in Payload (its schema produces one, singletonKey takes
+// one), so neither unknown nor never admits every job.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see above
 export type AnyJob = Job<any>;
 
 export function defineJob<Payload>(job: Job<Payload>): Job<Payload> {

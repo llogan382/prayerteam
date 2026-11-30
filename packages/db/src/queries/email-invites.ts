@@ -13,6 +13,7 @@ import type { MemberViewer } from "../viewer.ts";
 import { asChurchAdmin, overDailyLimit, type SendLimits } from "./email-invite-rows.ts";
 import { refused, type Written } from "./outcome.ts";
 import { isBarred } from "./rejoin-bars.ts";
+import { one } from "./expect.ts";
 
 export type SendRefusal = "already_a_member" | "rejoin_barred" | "invite_already_pending" | "invite_limit_reached";
 
@@ -64,7 +65,7 @@ export async function sendEmailInvite(
       );
     return refused(pending ? "invite_already_pending" : "not_found");
   }
-  const id = inserted[0]!.id;
+  const id = one(inserted).id;
   await tx.insert(emailInviteSend).values({ inviteId: id, senderMemberId: viewer.member.id, requestedAt: now });
   return { ok: true, value: { id } };
 }
@@ -84,5 +85,5 @@ export async function sendChurchAdminInvite(
     .values({ churchId, email, carriesChurchAdmin: true, sentAt: now, expiresAt: emailInviteExpiry(now) })
     .onConflictDoNothing()
     .returning({ id: emailInvite.id });
-  return inserted.length > 0 ? { ok: true, value: { id: inserted[0]!.id } } : refused("invite_already_pending");
+  return inserted.length > 0 ? { ok: true, value: { id: one(inserted).id } } : refused("invite_already_pending");
 }

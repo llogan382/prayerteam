@@ -5,12 +5,13 @@ import { testApp } from "./app.ts";
 describe("responses", () => {
   it("contain only the fields their schema declares", async () => {
     const app = await testApp({
-      testRoutes: async (api) => {
-        api.get("/test/leaky", { config: { public: true }, schema: { response: { 200: MetaResponse } } }, async () => ({
+      testRoutes: (api, _options, done) => {
+        api.get("/test/leaky", { config: { public: true }, schema: { response: { 200: MetaResponse } } }, () => ({
           name: "Prayer Team",
           minimumVersions: { ios: "1.0.0", android: "1.0.0" },
           passwordHash: "must not leak",
         }));
+        done();
       },
     });
     const response = await app.inject({ method: "GET", url: "/api/test/leaky" });

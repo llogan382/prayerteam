@@ -5,6 +5,8 @@ pnpm-lock.yaml
 apps/server/openapi.json
 packages/api-client/src/schema.ts
 packages/db/migrations/
+# Typed routes env file; git-ignored in apps/mobile/.gitignore, which Prettier doesn't read.
+**/expo-env.d.ts
 
 # Agent tooling and vendored skills, not repo code (as in .fallowrc.jsonc).
 .agents/

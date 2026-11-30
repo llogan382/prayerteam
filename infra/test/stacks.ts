@@ -1,4 +1,5 @@
-import { App, type CfnElement, Stack } from "aws-cdk-lib";
+import type { Stack } from "aws-cdk-lib";
+import { App, type CfnElement } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { expect } from "vitest";
 import type { Settings } from "../src/settings.ts";

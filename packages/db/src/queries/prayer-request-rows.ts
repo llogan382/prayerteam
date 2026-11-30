@@ -11,6 +11,7 @@ import { isFollowingColumn } from "./following-column.ts";
 import { prayerColumns, toPrayers } from "./prayer-columns.ts";
 import { threadColumns, toThread } from "./thread-columns.ts";
 import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
+import { allOf } from "./expect.ts";
 
 // Where a feed page starts: just after this request in the keyset order.
 // `createdAt` is Postgres's own text for the timestamp, so microseconds
@@ -82,8 +83,8 @@ export function toPrayerRequest(viewer: MemberViewer, row: Row): PrayerRequest {
 }
 
 export const inTab: Record<PrayerRequestState, SQL> = {
-  active: and(isNull(prayerRequest.archivedAt), isNull(prayerRequest.answeredAt))!,
-  answered: and(isNull(prayerRequest.archivedAt), isNotNull(prayerRequest.answeredAt))!,
+  active: allOf(isNull(prayerRequest.archivedAt), isNull(prayerRequest.answeredAt)),
+  answered: allOf(isNull(prayerRequest.archivedAt), isNotNull(prayerRequest.answeredAt)),
   archived: isNotNull(prayerRequest.archivedAt),
 };
 

@@ -25,23 +25,27 @@ function recordingPushSender(): RecordingPushSender {
     sent,
     unregistered,
     unregisteredInReceipt,
-    async send(messages) {
+    send(messages) {
       sent.push(...messages);
-      return messages.map((message) => {
-        if (unregistered.has(message.to)) return { status: "error", error: "DeviceNotRegistered" };
-        const id = crypto.randomUUID();
-        tickets.set(id, message.to);
-        return { status: "ok", id };
-      });
+      return Promise.resolve(
+        messages.map((message) => {
+          if (unregistered.has(message.to)) return { status: "error", error: "DeviceNotRegistered" };
+          const id = crypto.randomUUID();
+          tickets.set(id, message.to);
+          return { status: "ok", id };
+        }),
+      );
     },
-    async receipts(ids) {
-      return Object.fromEntries(
-        ids.map((id) => [
-          id,
-          unregisteredInReceipt.has(tickets.get(id) ?? "")
-            ? { status: "error", error: "DeviceNotRegistered" }
-            : { status: "ok" },
-        ]),
+    receipts(ids) {
+      return Promise.resolve(
+        Object.fromEntries(
+          ids.map((id) => [
+            id,
+            unregisteredInReceipt.has(tickets.get(id) ?? "")
+              ? { status: "error", error: "DeviceNotRegistered" }
+              : { status: "ok" },
+          ]),
+        ),
       );
     },
   };

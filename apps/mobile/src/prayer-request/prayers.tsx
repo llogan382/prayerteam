@@ -15,7 +15,7 @@ function prayedByLine({ people, prayedBy, viewerHasPrayed }: PrayerRequestPrayer
   if (names.length === 0) return people === 1 ? "1 person prayed." : `${people} people prayed.`;
   const more = people - names.length;
   const listed = more > 0 ? [...names, `${more} more`] : names;
-  const last = listed.pop()!;
+  const last = listed.pop() ?? "";
   return `Prayed by ${listed.length > 0 ? `${listed.join(", ")} and ${last}` : last}.`;
 }
 

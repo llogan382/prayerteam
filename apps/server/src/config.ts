@@ -1,5 +1,5 @@
 import type { Database } from "@prayerteam/db";
-import type { FastifyPluginAsync, FastifyServerOptions } from "fastify";
+import type { FastifyPluginCallback, FastifyServerOptions } from "fastify";
 import type { AuthConfig } from "./auth/accounts.ts";
 import type { AnyJob, Clock } from "./jobs/define.ts";
 import type { JobRunnerConfig } from "./jobs/runner.ts";
@@ -36,5 +36,5 @@ export interface AppConfig {
   // Extra routes under /api for tests only, such as a handler that throws
   // or returns undeclared fields. Protected like every route unless they set
   // `config: { public: true }`. Production never sets it.
-  testRoutes?: FastifyPluginAsync;
+  testRoutes?: FastifyPluginCallback;
 }

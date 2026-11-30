@@ -18,7 +18,7 @@ import {
   normaliseEmail,
   type ProblemCode,
 } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Clock, Job } from "../jobs/define.ts";
@@ -42,8 +42,8 @@ const pages = keysetPagination({
   keyOf: (item: EmailInviteSummary & { position: InvitePosition }) => item.position,
 });
 
-export function emailInviteAdminRoutes({ db, clock, dailyLimit, sendJob }: EmailInviteDeps): FastifyPluginAsync {
-  return async (plugin) => {
+export function emailInviteAdminRoutes({ db, clock, dailyLimit, sendJob }: EmailInviteDeps): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const now = () => new Date(clock.now());
     // A send or resend, and its email job, in one transaction.
@@ -99,5 +99,6 @@ export function emailInviteAdminRoutes({ db, clock, dailyLimit, sendJob }: Email
         return reply.code(204).send(null);
       },
     );
+    done();
   };
 }

@@ -6,8 +6,7 @@ import { NewPrayerRequest } from "@prayerteam/domain";
 // or an anonymous one.
 export type ForWhom = "me" | "named" | "anonymous";
 
-const fields = ["title", "details", "submitterName", "submitterEmail"] as const;
-type Field = (typeof fields)[number];
+type Field = "title" | "details" | "submitterName" | "submitterEmail";
 export type FieldErrors = Partial<Record<Field, string>>;
 
 // Where each form field's errors come from, in the schema and the API.

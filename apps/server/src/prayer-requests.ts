@@ -15,7 +15,7 @@ import {
   PrayerRequestFeedQuery,
   PrayerRequestPage,
 } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { writeAndNotify } from "./notifications/write.ts";
@@ -35,8 +35,8 @@ const feedPagination = keysetPagination({
 
 // Prayer Requests (#33). Every route is for Members; all permission rules
 // are in the viewer-scoped queries (ADR 0004).
-export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function prayerRequestRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const config = { member: true };
 
@@ -111,5 +111,6 @@ export function prayerRequestRoutes(db: Database): FastifyPluginAsync {
         },
       );
     }
+    done();
   };
 }

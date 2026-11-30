@@ -8,7 +8,7 @@ import {
   unreadNotificationCount,
 } from "@prayerteam/db";
 import { ListQuery, type Notification, NotificationPage, PrayerRequest, UnreadCount } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { found, written } from "../outcome.ts";
@@ -25,8 +25,8 @@ const listPagination = keysetPagination({
 
 // The notification list and Following (#22). The rules are in the
 // viewer-scoped queries (ADR 0004).
-export function notificationRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function notificationRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const config = { member: true };
 
@@ -71,5 +71,6 @@ export function notificationRoutes(db: Database): FastifyPluginAsync {
         async (request) => found(await setFollowing(db, memberViewer(request), request.params.id, isFollowing)),
       );
     }
+    done();
   };
 }

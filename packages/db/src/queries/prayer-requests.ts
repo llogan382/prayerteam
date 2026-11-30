@@ -12,6 +12,7 @@ import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { type FeedPosition, inTab, teamIsVisible, toPrayerRequest, visibleRequests } from "./prayer-request-rows.ts";
 import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
+import { one } from "./expect.ts";
 
 // Team feed: one tab, newest first, `limit` requests after `after`. Null
 // when the viewer can't see the Team.
@@ -39,18 +40,20 @@ export async function prayerRequestCounts(
 ): Promise<PrayerRequestCounts | null> {
   if (!(await teamIsVisible(db, viewer, teamId))) return null;
   const count = (state: PrayerRequestState) => sql<number>`(count(*) filter (where ${inTab[state]}))::int`;
-  const [counts] = await db
-    .select({ active: count("active"), answered: count("answered"), archived: count("archived") })
-    .from(prayerRequest)
-    .innerJoin(team, eq(team.id, prayerRequest.teamId))
-    .where(
-      and(
-        eq(prayerRequest.teamId, teamId),
-        teamVisibleTo(viewer),
-        notBlockedBy(viewer, prayerRequest.requesterMemberId),
+  const counts = one(
+    await db
+      .select({ active: count("active"), answered: count("answered"), archived: count("archived") })
+      .from(prayerRequest)
+      .innerJoin(team, eq(team.id, prayerRequest.teamId))
+      .where(
+        and(
+          eq(prayerRequest.teamId, teamId),
+          teamVisibleTo(viewer),
+          notBlockedBy(viewer, prayerRequest.requesterMemberId),
+        ),
       ),
-    );
-  return counts!;
+  );
+  return counts;
 }
 
 // Get Prayer Request: null when it is missing or the viewer can't see it.

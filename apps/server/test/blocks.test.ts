@@ -14,9 +14,9 @@ async function setUp() {
   const fromBob = await post(church.as.bob, "Bob's request");
   await post(church.as.ann, "Ann's request");
   const feed = async (client: Client, query = "") =>
-    ((await client.get(`/api/teams/${team}/prayer-requests${query}`)).json() as PrayerRequestPage).items.map(
-      (item) => item.title,
-    );
+    (await client.get(`/api/teams/${team}/prayer-requests${query}`))
+      .json<PrayerRequestPage>()
+      .items.map((item) => item.title);
   const counts = async (client: Client) => (await client.get(`/api/teams/${team}/prayer-request-counts`)).json();
   return { app, church, team, fromBob, feed, counts };
 }

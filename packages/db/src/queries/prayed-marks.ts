@@ -7,6 +7,7 @@ import { team } from "../schema/church.ts";
 import { prayedMark } from "../schema/prayed-mark.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { present } from "./expect.ts";
 import { followAutomatically } from "./following.ts";
 import { refused, type Written } from "./outcome.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
@@ -43,7 +44,7 @@ export async function leavePrayedMark(
     .returning({ id: prayedMark.id });
   if (marked.length > 0) await followAutomatically(db, viewer.member.id, id);
   const current = await getPrayerRequest(db, viewer, id);
-  if (marked.length > 0) return { ok: true, value: current!.prayers };
+  if (marked.length > 0) return { ok: true, value: present(current).prayers };
   // Zero rows: the follow-up read, itself viewer-scoped, picks the reason.
   if (!current) return refused("not_found");
   if (current.state === "archived") return refused("prayer_request_archived");

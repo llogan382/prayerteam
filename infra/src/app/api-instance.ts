@@ -14,10 +14,12 @@ const AL2023_ARM64_AMI = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel
 export function apiInstance(parts: AppParts): ec2.Instance {
   const { stack, data, settings } = parts;
   const role = instanceRole(parts);
+  const [publicSubnet] = data.vpc.publicSubnets;
+  if (!publicSubnet) throw new Error("The VPC has no public subnet");
 
   const instance = new ec2.Instance(stack, "Api", {
     vpc: data.vpc,
-    vpcSubnets: { subnets: [data.vpc.publicSubnets[0]!] },
+    vpcSubnets: { subnets: [publicSubnet] },
     instanceType: ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.MICRO),
     // Resolved by EC2 at launch, so a new AMI release never shows up as an
     // instance replacement in `cdk diff`. Patch Manager keeps it current.

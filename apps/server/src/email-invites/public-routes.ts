@@ -5,7 +5,7 @@
 import { acceptEmailInvite, type Accepter, inviteRefusals } from "@prayerteam/db/public";
 import type { Transaction } from "@prayerteam/db";
 import { AcceptedEmailInvite, AcceptNewEmailInvite, EmailInviteView, termsVersion } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { AccountEmailTakenError } from "../auth/accounts.ts";
@@ -26,8 +26,8 @@ export function emailInvitePublicRoutes({
   db,
   clock,
   rateLimit,
-}: EmailInviteDeps & { rateLimit: boolean }): FastifyPluginAsync {
-  return async (plugin) => {
+}: EmailInviteDeps & { rateLimit: boolean }): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
     const now = () => new Date(clock.now());
     const guard = byTokenGuard(db, { enabled: rateLimit, now });
@@ -99,5 +99,6 @@ export function emailInvitePublicRoutes({
         return { church, defaultTeamId };
       },
     );
+    done();
   };
 }

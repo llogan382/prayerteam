@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import { TestClock } from "pg-boss";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
@@ -8,12 +8,13 @@ import { drainJobs, testApp } from "./app.ts";
 const Payload = z.object({ key: z.string() });
 
 const enqueue =
-  (job: Job<{ key: string }>): FastifyPluginAsync =>
-  async (api) => {
+  (job: Job<{ key: string }>): FastifyPluginCallback =>
+  (api, _options, done) => {
     api.post<{ Body: { key: string } }>("/test/enqueue", { config: { public: true } }, async (request) => {
       await api.jobs.enqueue(job, { key: request.body.key });
       return { ok: true };
     });
+    done();
   };
 
 describe("job options", () => {
@@ -22,9 +23,9 @@ describe("job options", () => {
     const job = defineJob({
       name: "test-backoff",
       payload: Payload,
-      async run() {
+      run() {
         attempts++;
-        if (attempts === 1) throw new Error("not this time");
+        return attempts === 1 ? Promise.reject(new Error("not this time")) : Promise.resolve();
       },
     });
     const clock = new TestClock("2027-02-01T08:00:00Z");
@@ -46,8 +47,9 @@ describe("job options", () => {
       name: "test-singleton",
       payload: Payload,
       singletonKey: (payload) => payload.key,
-      async run(payload) {
+      run(payload) {
         ran.push(payload.key);
+        return Promise.resolve();
       },
     });
     const app = await testApp({ jobs: [job], testRoutes: enqueue(job) });

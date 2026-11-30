@@ -19,7 +19,7 @@ async function setUp() {
 }
 
 const accept = (client: Client, token: string) => client.post(`/api/email-invites/by-token/${token}/accept`);
-const memberOf = async (client: Client) => ((await client.get("/api/me")).json() as MeResponse).member;
+const memberOf = async (client: Client) => (await client.get("/api/me")).json<MeResponse>().member;
 
 async function accountClient(app: App) {
   const account = await fixtures(app).account();

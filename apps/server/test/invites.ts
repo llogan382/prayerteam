@@ -9,7 +9,7 @@ import type { Client } from "./members.ts";
 export function inviteLink(email: Email): { link: string; token: string } {
   const links = email.text.match(/https?:\/\/\S+\/invite\/[\w-]+/g) ?? [];
   if (links.length !== 1) throw new Error(`Expected one invite link, found ${links.length}`);
-  const link = links[0]!;
+  const link = links[0];
   return { link, token: link.slice(link.lastIndexOf("/") + 1) };
 }
 
@@ -18,7 +18,7 @@ export function inviteLink(email: Email): { link: string; token: string } {
 export async function sendInvite(app: App, admin: Client, email: string): Promise<string> {
   const response = await admin.post("/api/church/email-invites", { email });
   if (response.statusCode !== 201) throw new Error(`Send failed: ${response.statusCode} ${response.body}`);
-  return await newestToken(app, email);
+  return newestToken(app, email);
 }
 
 // Runs queued jobs and returns the token in the newest email to `email`.

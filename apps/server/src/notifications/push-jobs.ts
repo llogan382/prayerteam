@@ -36,7 +36,8 @@ export function pushJobs(push: PushSender) {
       const gone: string[] = [];
       for (const ids of chunks([...tokenOf.keys()], receiptChunk)) {
         for (const [id, receipt] of Object.entries(await push.receipts(ids))) {
-          if (receipt.status === "error" && receipt.error === "DeviceNotRegistered") gone.push(tokenOf.get(id)!);
+          const token = tokenOf.get(id);
+          if (token && receipt.status === "error" && receipt.error === "DeviceNotRegistered") gone.push(token);
         }
       }
       await deletePushTokens(db, gone);
@@ -53,7 +54,9 @@ export function pushJobs(push: PushSender) {
       for (const batch of chunks(messages, sendChunk)) {
         const tickets = await push.send(batch);
         tickets.forEach((ticket, index) => {
-          const token = batch[index]!.to;
+          // Expo answers with one ticket per message, in order.
+          const token = batch[index]?.to;
+          if (token === undefined) throw new Error("Expo returned more tickets than messages");
           if (ticket.status === "ok") sent.push({ id: ticket.id, token });
           else if (ticket.error === "DeviceNotRegistered") gone.push(token);
           else errors[ticket.error ?? "unknown"] = (errors[ticket.error ?? "unknown"] ?? 0) + 1;

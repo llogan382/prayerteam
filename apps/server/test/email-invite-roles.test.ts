@@ -46,7 +46,7 @@ describe("role-carrying invites", () => {
     });
 
     const { cookie } = sessionCookie(response);
-    expect(((await me(app, cookie)).json() as MeResponse).member!.isChurchAdmin).toBe(true);
+    expect((await me(app, cookie)).json<MeResponse>().member!.isChurchAdmin).toBe(true);
   });
 
   test("a Member of that Church is promoted and keeps their Teams", async () => {
@@ -55,7 +55,7 @@ describe("role-carrying invites", () => {
 
     await church.as.ann.post(`/api/email-invites/by-token/${token}/accept`);
 
-    const { member } = (await church.as.ann.get("/api/me")).json() as MeResponse;
+    const { member } = (await church.as.ann.get("/api/me")).json<MeResponse>();
     expect(member!.isChurchAdmin).toBe(true);
     expect(member!.teams.filter((team) => team.isMember).map((team) => team.name)).toEqual(["Youth"]);
   });

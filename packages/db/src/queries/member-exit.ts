@@ -14,6 +14,7 @@ import { prayedMark } from "../schema/prayed-mark.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import { prayerRequestUpdate } from "../schema/prayer-request-update.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { one } from "./expect.ts";
 
 // Every step at the transaction's own now(), so each Archived request's
 // time is the departure time (ADR 0008's clock starts there).
@@ -44,11 +45,13 @@ export async function departChurch(tx: Transaction, memberId: string) {
 // member there while their other Teams keep their name. Blocks on them are
 // copied onto it, so they keep hiding that content too.
 export async function departTeam(tx: Transaction, target: { id: string; churchId: string }, teamId: string) {
-  const [former] = await tx
-    .insert(member)
-    .values({ churchId: target.churchId, departedAt: sql`now()` })
-    .returning({ id: member.id });
-  const formerId = former!.id;
+  const former = one(
+    await tx
+      .insert(member)
+      .values({ churchId: target.churchId, departedAt: sql`now()` })
+      .returning({ id: member.id }),
+  );
+  const formerId = former.id;
   const onTeamRequest = (column: AnyPgColumn) =>
     inArray(column, tx.select({ id: prayerRequest.id }).from(prayerRequest).where(eq(prayerRequest.teamId, teamId)));
   const theirs = and(eq(prayerRequest.requesterMemberId, target.id), eq(prayerRequest.teamId, teamId));

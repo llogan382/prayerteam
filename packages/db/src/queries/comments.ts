@@ -12,6 +12,7 @@ import { followAutomatically } from "./following.ts";
 import { refused, type Written } from "./outcome.ts";
 import { threadRequests, toEntry, visibleComments } from "./thread-rows.ts";
 import { writableByTeamMember } from "./visibility.ts";
+import { one } from "./expect.ts";
 
 // Comment: the insert runs only if a Member of the Team may write on the
 // request, checked in the same statement.
@@ -37,8 +38,8 @@ export async function postComment(
     .returning({ id: comment.id });
   if (inserted.length > 0) {
     await followAutomatically(db, viewer.member.id, prayerRequestId);
-    const [row] = await visibleComments(db, viewer, eq(comment.id, inserted[0]!.id));
-    return { ok: true, value: toEntry(viewer, row!) };
+    const row = one(await visibleComments(db, viewer, eq(comment.id, one(inserted).id)));
+    return { ok: true, value: toEntry(viewer, row) };
   }
   // Zero rows: the follow-up read, itself viewer-scoped, picks the reason.
   const [request] = await threadRequests(db, viewer, eq(prayerRequest.id, prayerRequestId));

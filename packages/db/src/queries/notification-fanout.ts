@@ -11,6 +11,7 @@ import { eventContext, recipientCandidates } from "./notification-recipients.ts"
 import { unreadNotificationCount } from "./notifications.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
 import { pushAllowed } from "./push-preferences.ts";
+import { one } from "./expect.ts";
 
 export interface PushToSend {
   accountId: string;
@@ -44,20 +45,22 @@ async function writeEntry(db: Database, recipientMemberId: string, event: Notifi
   const insert = db
     .insert(notification)
     .values({ ...base, ...target, ...(event.kind === "prayed" && { prayedMemberIds: [event.actorMemberId] }) });
-  const [row] = await (
-    event.kind === "prayed"
-      ? insert.onConflictDoUpdate({
-          target: [notification.recipientMemberId, notification.prayerRequestId],
-          targetWhere: sql`${notification.kind} = 'prayed' and ${notification.readAt} is null`,
-          set: {
-            actorMemberId: event.actorMemberId,
-            createdAt: now,
-            prayedMemberIds: sql`case when ${event.actorMemberId}::uuid = any(${notification.prayedMemberIds}) then ${notification.prayedMemberIds} else array_append(${notification.prayedMemberIds}, ${event.actorMemberId}::uuid) end`,
-          },
-        })
-      : insert
-  ).returning({ id: notification.id, people: sql<number>`cardinality(${notification.prayedMemberIds})` });
-  return row!;
+  const row = one(
+    await (
+      event.kind === "prayed"
+        ? insert.onConflictDoUpdate({
+            target: [notification.recipientMemberId, notification.prayerRequestId],
+            targetWhere: sql`${notification.kind} = 'prayed' and ${notification.readAt} is null`,
+            set: {
+              actorMemberId: event.actorMemberId,
+              createdAt: now,
+              prayedMemberIds: sql`case when ${event.actorMemberId}::uuid = any(${notification.prayedMemberIds}) then ${notification.prayedMemberIds} else array_append(${notification.prayedMemberIds}, ${event.actorMemberId}::uuid) end`,
+            },
+          })
+        : insert
+    ).returning({ id: notification.id, people: sql<number>`cardinality(${notification.prayedMemberIds})` }),
+  );
+  return row;
 }
 
 // At most one Prayed Mark push per request every 6 hours.

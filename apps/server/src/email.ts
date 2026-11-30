@@ -51,7 +51,5 @@ export function sesEmailSender(config: { region: string; from: string }): EmailS
 // For instances that must never send email: the OpenAPI generator, the
 // seed, and test processes that only sign in.
 export const noEmailSender: EmailSender = {
-  async send() {
-    throw new Error("This instance cannot send email");
-  },
+  send: () => Promise.reject(new Error("This instance cannot send email")),
 };

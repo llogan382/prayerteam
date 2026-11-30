@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
+// eslint-disable-next-line no-restricted-imports -- the one place Alert belongs: this is the shared confirm dialog
 import { Alert, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 // Asking before a step such as Blocking someone: Alert on native, and an

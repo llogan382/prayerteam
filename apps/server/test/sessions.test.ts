@@ -45,7 +45,7 @@ describe("session expiry", () => {
 describe("revoke all sessions", () => {
   it("ends every session for that Account on its next request, and no one else's", async () => {
     const app = await testApp({
-      testRoutes: async (api) => {
+      testRoutes: (api, _options, done) => {
         api.post<{ Params: { id: string } }>(
           "/test/accounts/:id/revoke",
           { config: { public: true } },
@@ -54,6 +54,7 @@ describe("revoke all sessions", () => {
             return {};
           },
         );
+        done();
       },
     });
     const ann = await testAccount(app);

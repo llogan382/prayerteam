@@ -73,10 +73,11 @@ export async function createAccount(
         termsAcceptedAt: options.terms?.acceptedAt ?? null,
       })
       .returning();
+    if (!user) throw new Error("Inserting the Account returned no row");
     await tx
       .insert(authSchema.credential)
-      .values({ userId: user!.id, providerId: "credential", accountId: user!.id, password });
-    return toAccount(user!);
+      .values({ userId: user.id, providerId: "credential", accountId: user.id, password });
+    return toAccount(user);
   };
   try {
     // A savepoint inside the caller's transaction, so a taken email can be

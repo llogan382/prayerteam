@@ -1,7 +1,7 @@
 import type { PrayerRequest } from "@prayerteam/domain";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { api } from "../api";
+import { api, throwProblem } from "../api";
 import { Loading, Notice } from "../ui";
 import { useCanWrite } from "./can-write";
 import { Composer } from "./composer";
@@ -18,7 +18,7 @@ function useThreadPages(id: string) {
         params: { path: { id }, query: pageParam !== undefined ? { cursor: pageParam } : {} },
         signal,
       });
-      if (error) throw error;
+      if (error) throwProblem(error);
       return data;
     },
     getNextPageParam: (page) => page.nextCursor ?? undefined,

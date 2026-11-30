@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import { defineJob } from "../src/jobs/define.ts";
@@ -11,16 +11,17 @@ function recordingJob(name = "test-record") {
   const job = defineJob({
     name,
     payload: z.object({ value: z.string() }),
-    async run(payload) {
+    run(payload) {
       ran.push(payload);
+      return Promise.resolve();
     },
   });
   return { job, ran };
 }
 
 // Enqueues inside a transaction that writes, then commits or rolls back.
-function enqueueRoute(job: ReturnType<typeof recordingJob>["job"]): FastifyPluginAsync {
-  return async (api) => {
+function enqueueRoute(job: ReturnType<typeof recordingJob>["job"]): FastifyPluginCallback {
+  return (api, _options, done) => {
     api.post<{ Body: { value: unknown; rollback?: boolean } }>(
       "/test/enqueue",
       { config: { public: true } },
@@ -37,6 +38,7 @@ function enqueueRoute(job: ReturnType<typeof recordingJob>["job"]): FastifyPlugi
         return { ok: true };
       },
     );
+    done();
   };
 }
 

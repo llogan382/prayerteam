@@ -15,7 +15,7 @@ async function setUp() {
     members: { pat: { churchAdmin: true, displayName: "Pat" }, sam: { churchAdmin: true }, ann: {} },
   });
   const later = (ms: number) => clock.setTime(clock.now() + ms);
-  const pending = async () => ((await church.as.sam.get("/api/church/email-invites")).json() as EmailInvitePage).items;
+  const pending = async () => (await church.as.sam.get("/api/church/email-invites")).json<EmailInvitePage>().items;
   return { app, church, later, pending };
 }
 

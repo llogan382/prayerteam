@@ -12,6 +12,7 @@ import { refused, type Written } from "./outcome.ts";
 import { teamIsVisible } from "./prayer-request-rows.ts";
 import { getPrayerRequest } from "./prayer-requests.ts";
 import { managedBy, teamVisibleTo } from "./visibility.ts";
+import { one, present } from "./expect.ts";
 
 // Post Prayer Request: the insert happens only if the viewer is a Member of
 // the Team, checked in the same statement.
@@ -48,9 +49,9 @@ export async function postPrayerRequest(
     // another Team) or one they can't.
     return refused((await teamIsVisible(db, viewer, teamId)) ? "not_team_member" : "not_found");
   }
-  await followAutomatically(db, viewer.member.id, inserted[0]!.id);
-  const posted = await getPrayerRequest(db, viewer, inserted[0]!.id);
-  return { ok: true, value: posted! };
+  await followAutomatically(db, viewer.member.id, one(inserted).id);
+  const posted = await getPrayerRequest(db, viewer, one(inserted).id);
+  return { ok: true, value: present(posted) };
 }
 
 // The requester's own actions on their Prayer Request.
@@ -94,7 +95,7 @@ export async function changePrayerRequest(
   if (updated.length > 0) {
     return {
       ok: true,
-      value: { request: current!, newlyAnswered: change === "mark_answered" && !updated[0]!.wasAnswered },
+      value: { request: present(current), newlyAnswered: change === "mark_answered" && !one(updated).wasAnswered },
     };
   }
   // Zero rows: the viewer's own request that is Archived, or anything else,

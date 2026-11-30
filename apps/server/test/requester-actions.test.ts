@@ -15,7 +15,7 @@ async function setUp() {
   const request: PrayerRequest = response.json();
   const url = (action: "answered" | "archived") => `/api/prayer-requests/${request.id}/${action}`;
   const state = async (client: Client = church.as.bob) =>
-    ((await client.get(`/api/prayer-requests/${request.id}`)).json() as PrayerRequest).state;
+    (await client.get(`/api/prayer-requests/${request.id}`)).json<PrayerRequest>().state;
   const counts = async (): Promise<PrayerRequestCounts> =>
     (await church.as.bob.get(`/api/teams/${team}/prayer-request-counts`)).json();
   return { church, request, url, state, counts };
@@ -95,8 +95,6 @@ describe("writes from outside the Team", () => {
         expect(expectProblem(response, "not_found"), `${who} ${method} ${action}`).toEqual(missing);
       }
     }
-    expect(((await church.as.ben.get(`/api/prayer-requests/${request.id}`)).json() as PrayerRequest).state).toBe(
-      "active",
-    );
+    expect((await church.as.ben.get(`/api/prayer-requests/${request.id}`)).json<PrayerRequest>().state).toBe("active");
   });
 });

@@ -7,7 +7,7 @@ import {
   removeFromTeam,
 } from "@prayerteam/db";
 import { ChurchMemberList, RejoinBarList } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { written } from "./outcome.ts";
@@ -21,8 +21,8 @@ const config = { member: true };
 // A Church Admin's Members (#23): the list, Remove from Church or from one
 // Team, and the rejoin bars that removal leaves. Every rule is in the db
 // package.
-export function churchMemberRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function churchMemberRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     const api = plugin.withTypeProvider<ZodTypeProvider>();
 
     api.get("/church/members", { config, schema: { response: { 200: ChurchMemberList } } }, async (request) => ({
@@ -60,5 +60,6 @@ export function churchMemberRoutes(db: Database): FastifyPluginAsync {
         return reply.code(204).send(null);
       },
     );
+    done();
   };
 }

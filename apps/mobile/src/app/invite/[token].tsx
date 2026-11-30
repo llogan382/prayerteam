@@ -1,4 +1,4 @@
-import type { EmailInviteView, Problem } from "@prayerteam/domain";
+import type { EmailInviteView } from "@prayerteam/domain";
 import { useLocalSearchParams } from "expo-router";
 import { api } from "../../api";
 import { authClient } from "../../auth";
@@ -22,7 +22,7 @@ export default function Invite() {
   );
 
   if (view.isPending || (session.isPending && !session.data)) return <Loading testID="invite-loading" />;
-  if (view.isError) return <Refused code={(view.error as Problem).code} />;
+  if (view.isError) return <Refused code={view.error.code} />;
   const invite = view.data;
   return (
     <Screen testID="invite">

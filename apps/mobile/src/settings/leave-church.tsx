@@ -16,10 +16,11 @@ export function LeaveChurch() {
   const [failed, setFailed] = useState(false);
   const church = me.data?.member?.church;
   if (!church) return null;
+  const churchName = church.name;
 
   function onLeave() {
     confirm({
-      title: `Leave ${church!.name}?`,
+      title: `Leave ${churchName}?`,
       message:
         'Your Prayer Requests, Updates and Comments stay with your Teams, credited to "Former member", and your Prayer Requests are Archived. Teammates may still recognise what you wrote. To come back, you\'ll need a new invitation.',
       confirm: "Leave Church",

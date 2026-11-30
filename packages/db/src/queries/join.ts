@@ -6,6 +6,7 @@ import { account } from "../schema/auth.ts";
 import { member, team, teamMembership } from "../schema/church.ts";
 import { refused, type Written } from "./outcome.ts";
 import { isBarred } from "./rejoin-bars.ts";
+import { one } from "./expect.ts";
 
 export type JoinRefusal = "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join";
 
@@ -55,12 +56,14 @@ export async function joinChurch(
     if (input.asChurchAdmin) await tx.update(member).set({ isChurchAdmin: true }).where(eq(member.id, current.id));
     return { ok: true, value: { memberId: current.id, defaultTeamId, isNew: false } };
   }
-  const [joiner] = await tx.select({ email: account.email }).from(account).where(eq(account.id, input.accountId));
-  if (await isBarred(tx, input.churchId, joiner!.email)) return refused("rejoin_barred");
-  const [created] = await tx
-    .insert(member)
-    .values({ accountId: input.accountId, churchId: input.churchId, isChurchAdmin: input.asChurchAdmin })
-    .returning({ id: member.id });
-  await tx.insert(teamMembership).values({ memberId: created!.id, teamId: defaultTeamId });
-  return { ok: true, value: { memberId: created!.id, defaultTeamId, isNew: true } };
+  const joiner = one(await tx.select({ email: account.email }).from(account).where(eq(account.id, input.accountId)));
+  if (await isBarred(tx, input.churchId, joiner.email)) return refused("rejoin_barred");
+  const created = one(
+    await tx
+      .insert(member)
+      .values({ accountId: input.accountId, churchId: input.churchId, isChurchAdmin: input.asChurchAdmin })
+      .returning({ id: member.id }),
+  );
+  await tx.insert(teamMembership).values({ memberId: created.id, teamId: defaultTeamId });
+  return { ok: true, value: { memberId: created.id, defaultTeamId, isNew: true } };
 }

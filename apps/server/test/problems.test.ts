@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -17,10 +17,11 @@ describe("errors", () => {
     const logs = captureLogs();
     const app = await testApp({
       logger: logs.logger,
-      testRoutes: async (api) => {
-        api.get("/test/crash", { config: { public: true } }, async () => {
+      testRoutes: (api, _options, done) => {
+        api.get("/test/crash", { config: { public: true } }, () => {
           throw new Error("database password is hunter2");
         });
+        done();
       },
     });
     const response = await app.inject({ method: "GET", url: "/api/test/crash" });
@@ -35,7 +36,7 @@ describe("errors", () => {
   });
 
   // A test-only route with a validated query and body.
-  const validated: FastifyPluginAsync = async (api) => {
+  const validated: FastifyPluginCallback = (api, _options, done) => {
     api.withTypeProvider<ZodTypeProvider>().post(
       "/test/validated",
       {
@@ -45,8 +46,9 @@ describe("errors", () => {
           body: z.object({ items: z.array(z.object({ name: z.string().min(1) })) }),
         },
       },
-      async () => ({}),
+      () => ({}),
     );
+    done();
   };
 
   it.each([

@@ -70,11 +70,7 @@ export function expoPushSender(accessToken: string): PushSender {
 // sent, and each ticket says so, which the send job logs.
 export function unconfiguredPushSender(): PushSender {
   return {
-    async send(messages) {
-      return messages.map(() => ({ status: "error", error: "NoAccessToken" }));
-    },
-    async receipts() {
-      return {};
-    },
+    send: (messages) => Promise.resolve(messages.map(() => ({ status: "error", error: "NoAccessToken" }))),
+    receipts: () => Promise.resolve({}),
   };
 }

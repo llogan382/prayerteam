@@ -2,11 +2,18 @@
 // Postgres). Run `pnpm db:migrate` first. Safe to run again: it does nothing
 // once the demo Account exists. Later specs extend it into the reviewer
 // demo Church (#15). Every text is clearly placeholder (#33).
+/* eslint-disable no-console -- a CLI: the console is its output */
 import { createDatabase, localDatabaseUrl } from "@prayerteam/db";
 import { AccountEmailTakenError, createAccounts, offlineAuthConfig } from "./auth/accounts.ts";
 import { createFixtureBuilder } from "./fixtures.ts";
 
 const demoPassword = "pray-for-one-another";
+
+// A Team or Member the demo Church below was just built with.
+function built<T>(value: T | undefined, name: string): T {
+  if (value === undefined) throw new Error(`The demo Church has no ${name}`);
+  return value;
+}
 
 const database = createDatabase({ connectionString: process.env.DATABASE_URL ?? localDatabaseUrl("prayerteam") });
 const builder = createFixtureBuilder(database.db, createAccounts(database.db, offlineAuthConfig));
@@ -48,8 +55,8 @@ try {
   ] as const;
   for (const sample of samples) {
     await builder.prayerRequest({
-      teamId: church.teams[sample.team]!,
-      requesterMemberId: church.members[sample.by]!.id,
+      teamId: built(church.teams[sample.team], sample.team),
+      requesterMemberId: built(church.members[sample.by], sample.by).id,
       title: sample.title,
       ...("details" in sample && { details: sample.details }),
       createdAt: ago(sample.days),
@@ -62,7 +69,7 @@ try {
   // One pending Email Invite (#43), to walk the joining flow locally.
   const token = await builder.emailInvite(church, {
     email: "invited@prayerteam.example",
-    senderMemberId: church.members.sam!.id,
+    senderMemberId: built(church.members.sam, "sam").id,
   });
   console.log(`Email Invite for invited@prayerteam.example: http://localhost:8081/invite/${token}`);
 } catch (error) {

@@ -34,7 +34,7 @@ describe("deleting my Account", () => {
     const { church, anns } = await setUp();
     expectProblem(await deleteAccount(church.as.ann, "not my password"), "incorrect_password");
     expectProblem(await church.as.ann.post("/api/me/deletion", {}), "validation_failed");
-    expect(((await church.as.ann.get("/api/me")).json() as MeResponse).member).not.toBeNull();
+    expect((await church.as.ann.get("/api/me")).json<MeResponse>().member).not.toBeNull();
     expect(await detail(church.as.bob, anns.id)).toMatchObject({ state: "active", requester: { displayName: "Ann" } });
   });
 

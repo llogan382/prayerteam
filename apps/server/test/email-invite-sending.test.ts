@@ -98,7 +98,7 @@ describe("sending an Email Invite", () => {
     const church = await testChurch(app, { members: { pat: { churchAdmin: true } } });
     await sendInvite(app, church.as.pat, "new@example.org");
     const pending = async () =>
-      ((await church.as.pat.get("/api/church/email-invites")).json() as EmailInvitePage).items[0]!;
+      (await church.as.pat.get("/api/church/email-invites")).json<EmailInvitePage>().items[0]!;
 
     await clock.setTime("2027-01-15T12:00:00Z");
     await church.as.pat.post(`/api/church/email-invites/${(await pending()).id}/resend`);

@@ -24,7 +24,7 @@ export async function runAttempt(job: AnyJob, fetched: FetchedJob<unknown>, deps
   // The last attempt: no retries left after this one fails.
   const final = fetched.retryCount >= (job.retryLimit ?? 3);
   try {
-    const payload = job.payload.parse(fetched.data);
+    const payload: unknown = job.payload.parse(fetched.data);
     await job.run(payload, {
       jobId: run.id,
       attempt: run.attempt,

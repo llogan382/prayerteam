@@ -1,13 +1,13 @@
 import { type Database, leaveChurch } from "@prayerteam/db";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { memberViewer } from "./viewer.ts";
 
 // The viewer's own membership of their Church (#23). The exit's steps are
 // in the db package (ADR 0006, ADR 0010).
-export function churchMembershipRoutes(db: Database): FastifyPluginAsync {
-  return async (plugin) => {
+export function churchMembershipRoutes(db: Database): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     // Leave my Church: the Account stays signed in, with no Church.
     plugin
       .withTypeProvider<ZodTypeProvider>()
@@ -19,5 +19,6 @@ export function churchMembershipRoutes(db: Database): FastifyPluginAsync {
           return reply.code(204).send(null);
         },
       );
+    done();
   };
 }

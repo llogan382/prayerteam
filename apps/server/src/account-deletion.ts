@@ -1,7 +1,7 @@
 import { type Database, deleteAccount } from "@prayerteam/db";
 import { countRequest } from "@prayerteam/db/public";
 import { AccountDeletion } from "@prayerteam/domain";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Clock } from "./jobs/define.ts";
@@ -13,8 +13,8 @@ const triesPerWindow = 10;
 // Delete my Account (#23), for any Account, with or without a Church: the
 // app's settings and the public web page both call it. It takes effect at
 // once, with no grace period; the steps are in the db package.
-export function accountDeletionRoutes(db: Database, clock: Clock, rateLimit: boolean): FastifyPluginAsync {
-  return async (plugin) => {
+export function accountDeletionRoutes(db: Database, clock: Clock, rateLimit: boolean): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     plugin
       .withTypeProvider<ZodTypeProvider>()
       .post(
@@ -37,5 +37,6 @@ export function accountDeletionRoutes(db: Database, clock: Clock, rateLimit: boo
           return reply.code(204).send(null);
         },
       );
+    done();
   };
 }

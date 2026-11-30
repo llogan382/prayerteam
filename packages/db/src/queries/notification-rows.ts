@@ -14,6 +14,7 @@ import { prayerRequest } from "../schema/prayer-request.ts";
 import { prayerRequestUpdate } from "../schema/prayer-request-update.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
+import { allOf } from "./expect.ts";
 
 const actor = alias(member, "actor");
 const actorAccount = alias(account, "actor_account");
@@ -38,7 +39,7 @@ function visibleTo(viewer: MemberViewer): SQL {
   // A Member joining is news for Church Admins only, while they're still
   // a Member.
   const joinedVisible = viewer.member.isChurchAdmin ? isNotNull(actorAccount.id) : sql`false`;
-  return and(
+  return allOf(
     eq(notification.recipientMemberId, viewer.member.id),
     or(
       isNull(notification.prayerRequestId),
@@ -48,7 +49,7 @@ function visibleTo(viewer: MemberViewer): SQL {
     // latest one doesn't hide it; it never names them.
     or(eq(notification.kind, "prayed"), notBlockedBy(viewer, notification.actorMemberId)),
     or(ne(notification.kind, "member_joined"), joinedVisible),
-  )!;
+  );
 }
 
 export function visibleEntries(db: Database, viewer: MemberViewer, where?: SQL) {

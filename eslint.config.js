@@ -4,6 +4,7 @@
 import {
   drizzleWhere,
   expoApp,
+  linterOptions,
   nodeGlobals,
   noWarnings,
   prettier,
@@ -30,13 +31,15 @@ export default defineConfig(
       "packages/api-client/src/schema.ts",
     ]),
 
+    linterOptions,
+
     // Every package.
     ...typeChecked,
 
-    // The app.
-    ...expoApp("apps/mobile"),
+    // The app. The Playwright harness in e2e/ is Node, not React Native.
+    ...expoApp("apps/mobile", { except: ["e2e/**", "playwright.config.mts"] }),
     {
-      files: ["apps/mobile/**"],
+      files: ["apps/mobile/src/**"],
       rules: {
         // For HTML; React Native's <Text> renders an apostrophe as written.
         "react/no-unescaped-entities": "off",

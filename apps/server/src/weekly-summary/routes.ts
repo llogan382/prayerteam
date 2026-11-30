@@ -1,5 +1,5 @@
 import { type Database, weeklySummary } from "@prayerteam/db";
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Clock } from "../jobs/define.ts";
@@ -13,8 +13,8 @@ const plainText = "text/plain; charset=utf-8";
 
 // A Team's Weekly Summary (ADR 0009, #52), for Church Admins only: plain
 // text, or a .txt attachment with ?download=1.
-export function weeklySummaryRoutes(db: Database, clock: Clock): FastifyPluginAsync {
-  return async (plugin) => {
+export function weeklySummaryRoutes(db: Database, clock: Clock): FastifyPluginCallback {
+  return (plugin, _options, done) => {
     plugin.withTypeProvider<ZodTypeProvider>().get(
       "/teams/:teamId/weekly-summary",
       {
@@ -39,5 +39,6 @@ export function weeklySummaryRoutes(db: Database, clock: Clock): FastifyPluginAs
         return reply.type(plainText).send(formatWeeklySummary(summary));
       },
     );
+    done();
   };
 }

@@ -10,8 +10,9 @@ export function recordingEmailSender(): RecordingEmailSender {
   const outbox: Email[] = [];
   return {
     outbox,
-    async send(email) {
+    send(email) {
       outbox.push(email);
+      return Promise.resolve();
     },
   };
 }

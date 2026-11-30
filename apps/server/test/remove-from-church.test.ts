@@ -28,7 +28,7 @@ describe("the Members list", () => {
     await church.as.cat.delete("/api/church/membership");
     const response = await church.as.pat.get("/api/church/members");
     const teams = [{ id: church.teams.Everyone, name: "Everyone" }];
-    expect((response.json() as ChurchMemberList).items).toEqual([
+    expect(response.json<ChurchMemberList>().items).toEqual([
       { id: church.members.amy.id, displayName: "Amy", isChurchAdmin: true, teams },
       { id: church.members.bob.id, displayName: "Bob", isChurchAdmin: false, teams },
       { id: church.members.pat.id, displayName: "Pat", isChurchAdmin: true, teams },
@@ -62,7 +62,7 @@ describe("Remove from Church", () => {
     ]);
     // The Account stays: Bob signs in again, with no Church.
     const bob = await signedIn(app, church.members.bob);
-    expect(((await bob.get("/api/me")).json() as MeResponse).member).toBeNull();
+    expect((await bob.get("/api/me")).json<MeResponse>().member).toBeNull();
   });
 
   it("is refused for a Church Admin, yourself included, and not_found outside the Church", async () => {
@@ -79,7 +79,7 @@ describe("Remove from Church", () => {
   it("is not_church_admin for a Member, and changes nothing", async () => {
     const { church } = await setUp();
     expectProblem(await remove(church.as.bob, church.members.cat.id), "not_church_admin");
-    expect(((await church.as.cat.get("/api/me")).json() as MeResponse).member).not.toBeNull();
+    expect((await church.as.cat.get("/api/me")).json<MeResponse>().member).not.toBeNull();
   });
 });
 

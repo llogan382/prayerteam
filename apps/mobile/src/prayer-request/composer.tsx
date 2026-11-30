@@ -39,7 +39,7 @@ function refusal(thrown: unknown): { error?: string; problem?: Problem } {
 export function Composer({ requestId, kinds }: { requestId: string; kinds: readonly Kind[] }) {
   const postComment = api.query.useMutation("post", "/api/prayer-requests/{id}/comments");
   const postUpdate = api.query.useMutation("post", "/api/prayer-requests/{id}/updates");
-  const [kind, setKind] = useState<Kind>(kinds[0]!);
+  const [kind, setKind] = useState<Kind>(kinds[0] ?? "comment"); // Thread passes at least one
   const [body, setBody] = useState("");
   const [error, setError] = useState<string>();
   const [problem, setProblem] = useState<Problem>();

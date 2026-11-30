@@ -2,7 +2,7 @@ import { type Notification, notificationText } from "@prayerteam/domain";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import { api } from "../../api";
+import { api, throwProblem } from "../../api";
 import { openNotification, refreshNotifications } from "../../notifications/use-notifications";
 import { timeAgo } from "../../prayer";
 import { Loading, Notice } from "../../ui";
@@ -18,7 +18,7 @@ export default function Notifications() {
         params: { query: pageParam !== undefined ? { cursor: pageParam } : {} },
         signal,
       });
-      if (error) throw error;
+      if (error) throwProblem(error);
       return data;
     },
     getNextPageParam: (page) => page.nextCursor ?? undefined,
