@@ -312,6 +312,7 @@ export interface paths {
                                     /** Format: date-time */
                                     createdAt: string;
                                 } | null;
+                                isFollowing: boolean;
                                 /** Format: date-time */
                                 createdAt: string;
                             }[];
@@ -410,6 +411,7 @@ export interface paths {
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
+                            isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -557,6 +559,7 @@ export interface paths {
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
+                            isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -652,6 +655,7 @@ export interface paths {
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
+                            isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -732,6 +736,7 @@ export interface paths {
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
+                            isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -824,6 +829,7 @@ export interface paths {
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
+                            isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -904,6 +910,7 @@ export interface paths {
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
+                            isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -1741,6 +1748,599 @@ export interface paths {
                 };
                 path: {
                     barId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Opaque. Pass back a `nextCursor` from the previous page. */
+                    cursor?: string;
+                    /** @description Page size, 1 to 100 (default 20). A larger value is rejected with validation_failed, not clamped. */
+                    limit?: number;
+                };
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "new_prayer_request" | "update" | "comment" | "answered" | "prayed" | "member_joined";
+                                actor: ({
+                                    /** @enum {string} */
+                                    kind: "member";
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "former_member";
+                                }) | null;
+                                team: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                } | null;
+                                prayerRequestId: string | null;
+                                snippet: string | null;
+                                people: number | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                readAt: string | null;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            count: number;
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prayer-requests/{id}/following": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            teamId: string;
+                            requester: {
+                                /** @enum {string} */
+                                kind: "member";
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "former_member";
+                            };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
+                            isRequester: boolean;
+                            canManage: boolean;
+                            title: string;
+                            details: string | null;
+                            /** @enum {string} */
+                            state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
+                            commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
+                            isFollowing: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            teamId: string;
+                            requester: {
+                                /** @enum {string} */
+                                kind: "member";
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "former_member";
+                            };
+                            submitter: ({
+                                /** @enum {string} */
+                                kind: "named";
+                                name: string;
+                                email?: string;
+                            } | {
+                                /** @enum {string} */
+                                kind: "anonymous";
+                            }) | null;
+                            isRequester: boolean;
+                            canManage: boolean;
+                            title: string;
+                            details: string | null;
+                            /** @enum {string} */
+                            state: "active" | "answered" | "archived";
+                            prayers: {
+                                people: number;
+                                prayedBy: string[];
+                                viewerHasPrayed: boolean;
+                            };
+                            commentCount: number;
+                            latestUpdate: {
+                                body: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
+                            isFollowing: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            push: {
+                                newPrayerRequests: boolean;
+                                followedActivity: boolean;
+                                prayersForMyRequests: boolean;
+                            };
+                            mutedTeamIds: string[];
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        push: {
+                            newPrayerRequests: boolean;
+                            followedActivity: boolean;
+                            prayersForMyRequests: boolean;
+                        };
+                        mutedTeamIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            push: {
+                                newPrayerRequests: boolean;
+                                followedActivity: boolean;
+                                prayersForMyRequests: boolean;
+                            };
+                            mutedTeamIds: string[];
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/push-tokens/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    token: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path: {
+                    token: string;
                 };
                 cookie?: never;
             };

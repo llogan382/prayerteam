@@ -11,6 +11,9 @@ import { blockRoutes } from "./blocks.ts";
 import { churchMemberRoutes } from "./church-members.ts";
 import { churchMembershipRoutes } from "./church-membership.ts";
 import { emailInvites } from "./email-invites/index.ts";
+import { notifications, type Notify } from "./notifications/index.ts";
+import { notificationRoutes } from "./notifications/routes.ts";
+import { notificationSettingsRoutes } from "./notifications/settings-routes.ts";
 import { redactingLogger } from "./logging.ts";
 import { commentRoutes } from "./comments.ts";
 import { coreRoutes } from "./core-routes.ts";
@@ -33,6 +36,8 @@ declare module "fastify" {
     accounts: Accounts;
     // Enqueues background jobs (#34).
     jobs: JobRunner;
+    // Records a notification event in a write's transaction (#22).
+    notify: Notify;
   }
 }
 
@@ -48,15 +53,17 @@ export async function buildApp(config: AppConfig) {
   const accounts = createAccounts(config.database, config.auth);
   app.decorate("accounts", accounts);
   const invites = emailInvites(config);
+  const notices = notifications(config);
   const jobs = config.jobRunner
     ? await startJobRunner(config.jobRunner, {
-        jobs: [...invites.jobs, ...(config.testJobs ?? [])],
+        jobs: [...invites.jobs, ...notices.jobs, ...(config.testJobs ?? [])],
         clock: config.clock,
         log: app.log,
         db: config.database,
       })
     : stoppedJobRunner;
   app.decorate("jobs", jobs);
+  app.decorate("notify", notices.notifier(jobs));
   app.decorate("inviteChurchAdmin", invites.inviteChurchAdmin(jobs));
   // In-flight jobs finish, within the grace period, before the pools close.
   app.addHook("onClose", () => jobs.stop());
@@ -85,7 +92,8 @@ export async function buildApp(config: AppConfig) {
 
       await api.register(coreRoutes(config.database, config.minimumVersions));
       // The Team data routes, which need only the database.
-      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, updateRoutes, blockRoutes, churchMembershipRoutes, churchMemberRoutes]) await api.register(routes(config.database));
+      for (const routes of [teamRoutes, prayerRequestRoutes, prayedMarkRoutes, commentRoutes, updateRoutes, blockRoutes, churchMembershipRoutes, churchMemberRoutes, notificationRoutes]) await api.register(routes(config.database));
+      await api.register(notificationSettingsRoutes(config.database, config.clock));
       await api.register(weeklySummaryRoutes(config.database, config.clock));
       await api.register(accountDeletionRoutes(config.database, config.clock, config.auth.rateLimit));
       await api.register(invites.routes);

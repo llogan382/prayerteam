@@ -3,6 +3,7 @@ import { ListQuery, NewComment, ThreadEntry, ThreadPage } from "@prayerteam/doma
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { writeAndNotify } from "./notifications/write.ts";
 import { found, written } from "./outcome.ts";
 import { keysetPagination } from "./pagination.ts";
 import { memberViewer } from "./viewer.ts";
@@ -39,8 +40,15 @@ export function commentRoutes(db: Database): FastifyPluginAsync {
       "/prayer-requests/:id/comments",
       { config, schema: { params: PrayerRequestParams, body: NewComment, response: { 201: ThreadEntry } } },
       async (request, reply) => {
-        const entry = written(await postComment(db, memberViewer(request), request.params.id, request.body.body));
-        return reply.code(201).send(entry);
+        const viewer = memberViewer(request);
+        const prayerRequestId = request.params.id;
+        const outcome = await writeAndNotify(
+          db,
+          api.notify,
+          (tx) => postComment(tx, viewer, prayerRequestId, request.body.body),
+          (entry) => ({ kind: "comment", actorMemberId: viewer.member.id, prayerRequestId, commentId: entry.id }),
+        );
+        return reply.code(201).send(written(outcome));
       },
     );
 

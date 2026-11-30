@@ -2,6 +2,7 @@ import type { Problem, Team } from "@prayerteam/domain";
 import { router } from "expo-router";
 import { useState } from "react";
 import { api } from "../api";
+import { askForPushAfterAction } from "../notifications/push";
 import { refreshAll } from "../prayer";
 import { type FieldErrors, type ForWhom, fieldErrors, validate } from "./draft";
 
@@ -25,6 +26,8 @@ export function useCompose() {
     try {
       await post.mutateAsync({ params: { path: { teamId: team.id } }, body });
       await refreshAll();
+      // A first post is a good moment to ask for push (#22).
+      askForPushAfterAction();
       router.dismissTo({ pathname: "/", params: { team: team.id, tab: "active" } });
     } catch (error) {
       const problem = error as Problem;

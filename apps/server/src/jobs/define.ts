@@ -20,6 +20,17 @@ export interface JobContext {
   // Church-wide access outside viewer scope, for `@prayerteam/db/system`
   // (ADR 0004). Request handlers never get it.
   db: Database;
+  // Queues a follow-up job, inside `tx` when given, as JobRunner.enqueue.
+  enqueue: Enqueue;
+}
+
+export type Enqueue = <Payload>(job: Job<Payload>, payload: Payload, options?: EnqueueOptions) => Promise<void>;
+
+export interface EnqueueOptions {
+  // Commits or rolls back with the caller's write.
+  tx?: Database;
+  // Due this long after now, by the app's clock.
+  delaySeconds?: number;
 }
 
 export interface Job<Payload = unknown> {
@@ -38,6 +49,9 @@ export interface Job<Payload = unknown> {
   // A singleton per key: while a job with this payload's key is queued,
   // enqueueing another with the same key adds nothing.
   singletonKey?: (payload: Payload) => string;
+  // A cron expression (UTC): pg-boss enqueues the job with an empty payload
+  // on this schedule, while the runner polls. Tests enqueue it themselves.
+  cron?: string;
 }
 
 // A job of any payload, for lists of definitions; each checks its own.

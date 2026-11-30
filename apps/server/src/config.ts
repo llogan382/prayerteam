@@ -3,6 +3,7 @@ import type { FastifyPluginAsync, FastifyServerOptions } from "fastify";
 import type { AuthConfig } from "./auth/accounts.ts";
 import type { AnyJob, Clock } from "./jobs/define.ts";
 import type { JobRunnerConfig } from "./jobs/runner.ts";
+import type { PushSender } from "./notifications/push-sender.ts";
 import type { MinimumVersionsProvider } from "./version-check.ts";
 
 // Everything the app needs from outside, passed in so tests can build an
@@ -25,6 +26,9 @@ export interface AppConfig {
   // The background-job runner (#34). Absent, it is off, and enqueueing
   // throws: the OpenAPI generator, the seed and tests without jobs.
   jobRunner?: JobRunnerConfig;
+  // Push notifications (#22): Expo in production. Absent, nothing is sent
+  // (local development and Playwright, which have no Expo access token).
+  push?: PushSender;
   // Email Invite sends and resends per sender per day (#43). Default 50.
   emailInviteDailyLimit?: number;
   // Extra jobs for tests only, next to the app's own.

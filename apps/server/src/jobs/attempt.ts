@@ -3,7 +3,7 @@
 import type { Database } from "@prayerteam/db";
 import type { FastifyBaseLogger } from "fastify";
 import type { Job as FetchedJob } from "pg-boss";
-import type { AnyJob, Clock } from "./define.ts";
+import type { AnyJob, Clock, Enqueue } from "./define.ts";
 
 export interface JobRun {
   name: string;
@@ -15,6 +15,7 @@ interface Dependencies {
   clock: Clock;
   log: FastifyBaseLogger;
   db: Database;
+  enqueue: Enqueue;
 }
 
 export async function runAttempt(job: AnyJob, fetched: FetchedJob<unknown>, deps: Dependencies) {
@@ -24,7 +25,7 @@ export async function runAttempt(job: AnyJob, fetched: FetchedJob<unknown>, deps
   const final = fetched.retryCount >= (job.retryLimit ?? 3);
   try {
     const payload = job.payload.parse(fetched.data);
-    await job.run(payload, { jobId: run.id, attempt: run.attempt, log, clock: deps.clock, db: deps.db });
+    await job.run(payload, { jobId: run.id, attempt: run.attempt, log, clock: deps.clock, db: deps.db, enqueue: deps.enqueue });
     return { run, final, error: undefined };
   } catch (cause) {
     const error = cause instanceof Error ? cause : new Error(String(cause));

@@ -5,6 +5,7 @@ import { MinimumVersions } from "@prayerteam/domain";
 import { systemClock } from "pg-boss";
 import { buildApp } from "./app.ts";
 import { type EmailSender, sesEmailSender, smtpEmailSender } from "./email.ts";
+import { expoPushSender, unconfiguredPushSender } from "./notifications/push-sender.ts";
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -53,6 +54,10 @@ function emailSender(): EmailSender {
   throw new Error(`EMAIL_TRANSPORT must be "ses" or "smtp", got ${JSON.stringify(transport)}`);
 }
 
+// Expo Push Service's access token (#22). Local development and Playwright
+// have none, so nothing is sent; the in-app list works the same.
+const expoAccessToken = setting("EXPO_ACCESS_TOKEN", "");
+
 const app = await buildApp({
   logger: { level: process.env.LOG_LEVEL ?? "info" },
   trustProxy: proxyHops(),
@@ -61,6 +66,7 @@ const app = await buildApp({
   clock: systemClock,
   // Jobs run in this process, locally too (ADR 0005).
   jobRunner: { connectionString: databaseUrl },
+  push: expoAccessToken ? expoPushSender(expoAccessToken) : unconfiguredPushSender(),
   auth: {
     secret: setting("AUTH_SECRET", "development-only-secret-not-for-production"),
     baseUrl,

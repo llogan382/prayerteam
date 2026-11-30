@@ -2,9 +2,10 @@
 // and settle it, until a full pass finds nothing.
 import type { PgBoss } from "pg-boss";
 import { type JobRun, runAttempt } from "./attempt.ts";
+import type { Enqueue } from "./define.ts";
 import type { Dependencies } from "./runner.ts";
 
-export async function drainJobs(boss: PgBoss, deps: Dependencies) {
+export async function drainJobs(boss: PgBoss, deps: Dependencies & { enqueue: Enqueue }) {
   const completed: JobRun[] = [];
   const failed: JobRun[] = [];
   for (let ran = true; ran; ) {

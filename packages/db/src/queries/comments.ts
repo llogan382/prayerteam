@@ -8,6 +8,7 @@ import { team } from "../schema/church.ts";
 import { comment } from "../schema/comment.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
+import { followAutomatically } from "./following.ts";
 import { refused, type Written } from "./outcome.ts";
 import { threadRequests, toEntry, visibleComments } from "./thread-rows.ts";
 import { writableByTeamMember } from "./visibility.ts";
@@ -35,6 +36,7 @@ export async function postComment(
     )
     .returning({ id: comment.id });
   if (inserted.length > 0) {
+    await followAutomatically(db, viewer.member.id, prayerRequestId);
     const [row] = await visibleComments(db, viewer, eq(comment.id, inserted[0]!.id));
     return { ok: true, value: toEntry(viewer, row!) };
   }

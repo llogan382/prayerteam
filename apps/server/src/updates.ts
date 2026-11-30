@@ -3,6 +3,7 @@ import { NewUpdate, ThreadEntry } from "@prayerteam/domain";
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { writeAndNotify } from "./notifications/write.ts";
 import { written } from "./outcome.ts";
 import { memberViewer } from "./viewer.ts";
 
@@ -20,8 +21,15 @@ export function updateRoutes(db: Database): FastifyPluginAsync {
       "/prayer-requests/:id/updates",
       { config, schema: { params: Params, body: NewUpdate, response: { 201: ThreadEntry } } },
       async (request, reply) => {
-        const entry = written(await postUpdate(db, memberViewer(request), request.params.id, request.body.body));
-        return reply.code(201).send(entry);
+        const viewer = memberViewer(request);
+        const prayerRequestId = request.params.id;
+        const outcome = await writeAndNotify(
+          db,
+          api.notify,
+          (tx) => postUpdate(tx, viewer, prayerRequestId, request.body.body),
+          (entry) => ({ kind: "update", actorMemberId: viewer.member.id, prayerRequestId, updateId: entry.id }),
+        );
+        return reply.code(201).send(written(outcome));
       },
     );
 

@@ -23,6 +23,7 @@ export default function Settings() {
       <TextLink testID="settings-change-password" href="/change-password">
         Change password
       </TextLink>
+      <NotificationSettingsLink />
       <AdminLinks />
       <BlockedMembers />
       <LeaveChurch />
@@ -40,6 +41,17 @@ export default function Settings() {
         Back to Home
       </TextLink>
     </Screen>
+  );
+}
+
+// Notification settings belong to the Member (#22).
+function NotificationSettingsLink() {
+  const me = api.query.useQuery("get", "/api/me");
+  if (!me.data?.member) return null;
+  return (
+    <TextLink testID="settings-notifications" href="/notification-settings">
+      Notifications
+    </TextLink>
   );
 }
 

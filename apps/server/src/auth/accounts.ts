@@ -25,6 +25,8 @@ declare module "fastify" {
     // The signed-in Account, on every non-public route. request.viewer
     // (src/viewer.ts) adds its Member, Church, Teams and Blocks (ADR 0004).
     account: Account;
+    // The session it signed in with, which a push token belongs to (#22).
+    sessionId: string;
   }
 }
 

@@ -34,6 +34,17 @@ export {
   prayerRequestLimits,
   prayerRequestStates,
 } from "./prayer-request.ts";
+export {
+  Notification,
+  NotificationEvent,
+  NotificationKind,
+  notificationKinds,
+  NotificationPage,
+  NotificationSettings,
+  notificationText,
+  PushToken,
+  UnreadCount,
+} from "./notification.ts";
 export { commentLimits, NewComment, NewUpdate, ThreadEntry, ThreadPage, updateLimits } from "./thread.ts";
 export {
   AcceptedEmailInvite,

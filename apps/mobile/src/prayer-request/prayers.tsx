@@ -2,6 +2,7 @@ import type { PrayerRequest, PrayerRequestPrayers } from "@prayerteam/domain";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { api } from "../api";
+import { askForPushAfterAction } from "../notifications/push";
 import { refreshAll } from "../prayer";
 import { Notice } from "../ui";
 import { useCanWrite } from "./can-write";
@@ -29,7 +30,10 @@ export function Prayers({ request }: { request: PrayerRequest }) {
     setFailed(false);
     pray
       .mutateAsync({ params: { path: { id: request.id } } })
-      .then(refreshAll)
+      .then(() => {
+        askForPushAfterAction();
+        return refreshAll();
+      })
       .catch(() => setFailed(true));
   }
   return (
