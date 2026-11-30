@@ -16,7 +16,17 @@ export const useSignedOutNotice = signedOutNotice.useValue;
 // show the notice.
 let signingOutOnPurpose = false;
 
-async function signOutHere(): Promise<boolean> {
+// Work a sign-out must do on this device first, such as stopping push
+// (#22). `sessionValid` is false once the API has said the session is
+// gone, so nothing calls it with that session.
+type SignOutStep = (sessionValid: boolean) => Promise<void>;
+const signOutSteps: SignOutStep[] = [];
+export function beforeSignOut(step: SignOutStep): void {
+  signOutSteps.push(step);
+}
+
+async function signOutHere(sessionValid = false): Promise<boolean> {
+  await Promise.all(signOutSteps.map((step) => step(sessionValid).catch(() => undefined)));
   const result = await authClient.signOut().catch(() => undefined);
   // Re-read the session even if the request failed: on native the Expo
   // plugin has already forgotten it.
@@ -27,7 +37,7 @@ async function signOutHere(): Promise<boolean> {
 // Sign out on this device only; other devices stay signed in (#32).
 export async function signOut(): Promise<boolean> {
   signingOutOnPurpose = true;
-  const signedOut = await signOutHere();
+  const signedOut = await signOutHere(true);
   if (!signedOut) signingOutOnPurpose = false;
   return signedOut;
 }

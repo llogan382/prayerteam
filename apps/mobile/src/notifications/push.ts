@@ -2,6 +2,7 @@ import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { api } from "../api";
+import { beforeSignOut } from "../session";
 
 // Push on iOS and Android only (#22): the web build has none and relies on
 // the in-app list. Every call here does nothing on the web.
@@ -26,9 +27,35 @@ async function register(ask: boolean): Promise<void> {
   const id = projectId();
   if (status !== "granted" || !id) return;
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
+  registeredToken = token;
   // Each start signed in marks the token seen, so it isn't pruned.
   await api.client.PUT("/api/me/push-tokens/{token}", { params: { path: { token } } });
 }
+
+let registeredToken: string | undefined;
+
+// How long a sign-out waits to tell the API, so a poor connection doesn't
+// hold it up.
+const forgetTimeoutMs = 3000;
+
+// Signing out stops this device's pushes, offline too. The API forgets the
+// token when it can, and it deletes it with the session anyway. Unregistering
+// here needs no network: Expo stops delivering to this device, and the next
+// send's DeviceNotRegistered removes any token the API still holds.
+async function stopPushHere(sessionValid: boolean): Promise<void> {
+  if (!native) return;
+  const token = registeredToken;
+  registeredToken = undefined;
+  asked = false;
+  if (token && sessionValid) {
+    const forget = api.client.DELETE("/api/me/push-tokens/{token}", { params: { path: { token } } });
+    await Promise.race([forget, new Promise((resolve) => setTimeout(resolve, forgetTimeoutMs))]).catch(() => undefined);
+  }
+  await Notifications.unregisterForNotificationsAsync();
+  await Notifications.setBadgeCountAsync(0);
+}
+
+beforeSignOut(stopPushHere);
 
 // On start, signed in: registers only if push is already allowed.
 export function registerForPushIfAllowed(): void {

@@ -89,4 +89,8 @@ _Avoid_: Flag, complaint
 
 **Block**:
 A **Member**'s choice to hide another **Member**'s **Prayer Requests** and **Comments** from themselves.
-_Avoid_: Mute, ban
+_Avoid_: Ban
+
+**Mute**:
+A **Member**'s choice not to be interrupted by push notifications about new **Prayer Requests** in one of their **Teams**. Unlike a **Block**, it hides nothing: the requests still appear, and still show in their notification list.
+_Avoid_: Silence, snooze, Block
