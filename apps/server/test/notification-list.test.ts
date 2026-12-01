@@ -1,6 +1,6 @@
 import { TestClock } from "pg-boss";
 import { describe, expect, it } from "vitest";
-import { cleanUpJob } from "../src/notifications/index.ts";
+import { cleanUpJob } from "../src/notifications/clean-up-job.ts";
 import { drainJobs } from "./app.ts";
 import { testChurch } from "./members.ts";
 import { expectProblem } from "./problem.ts";

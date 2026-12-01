@@ -1,7 +1,7 @@
 import type { PrayerRequest, Problem } from "@prayerteam/domain";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { authorName, forLine, timeAgo } from "../prayer";
+import { authorName, calendarDate, forLine, timeAgo } from "../prayer";
 import { Notice } from "../ui";
 import { Follow } from "./follow";
 import { Prayers } from "./prayers";
@@ -46,6 +46,7 @@ export function Detail({ request }: { request: PrayerRequest }) {
         <Text testID="prayer-request-status" style={[styles.status, request.state === "answered" && styles.answered]}>
           {statusLine[request.state]}
         </Text>
+        <DeletesOn date={request.deletesOn} />
         <Text testID="prayer-request-requester" style={styles.meta}>
           {authorName(request.requester)}
           {forLine(request.submitter)} · {timeAgo(request.createdAt)}
@@ -73,6 +74,17 @@ export function Detail({ request }: { request: PrayerRequest }) {
         <Thread request={request} />
       </ScrollView>
     </View>
+  );
+}
+
+// When an Archived request is deleted (#35): for its requester and Church
+// Admins only, and never when the Church keeps them forever.
+function DeletesOn({ date }: { date: string | undefined }) {
+  if (!date) return null;
+  return (
+    <Text testID="prayer-request-deletes-on" style={styles.meta}>
+      Will be deleted on {calendarDate(date)}
+    </Text>
   );
 }
 

@@ -19,6 +19,8 @@ export const Problem = z.object({
   code: ProblemCode,
   detail: z.string().optional(),
   errors: z.array(FieldError).optional(),
+  // retention_change_needs_confirmation only: how many would be deleted.
+  deletionCount: z.int().optional(),
 });
 export type Problem = z.infer<typeof Problem>;
 
@@ -30,6 +32,7 @@ export interface ProblemOptions<Code extends ProblemCode> {
   // Must be safe for the client to read.
   detail?: string;
   errors?: FieldError[];
+  deletionCount?: number;
 }
 
 // The one way to make a Problem. `type` is about:blank, so `title` is the
@@ -43,5 +46,6 @@ export function problem<Code extends ProblemCode>(code: Code, options: ProblemOp
     code,
     ...(options.detail === undefined ? {} : { detail: options.detail }),
     ...(options.errors === undefined ? {} : { errors: options.errors }),
+    ...(options.deletionCount === undefined ? {} : { deletionCount: options.deletionCount }),
   };
 }

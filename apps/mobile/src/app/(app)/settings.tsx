@@ -55,7 +55,8 @@ function NotificationSettingsLink() {
   );
 }
 
-// Church Admins invite people by email (#43) and manage Members (#23).
+// Church Admins invite people by email (#43), manage Members (#23) and
+// set how long Archived Prayer Requests are kept (#35).
 function AdminLinks() {
   const me = api.query.useQuery("get", "/api/me");
   if (!me.data?.member?.isChurchAdmin) return null;
@@ -66,6 +67,9 @@ function AdminLinks() {
       </TextLink>
       <TextLink testID="settings-members" href="/members">
         Members
+      </TextLink>
+      <TextLink testID="settings-church" href="/church-settings">
+        Church settings
       </TextLink>
     </>
   );

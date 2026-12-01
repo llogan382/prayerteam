@@ -25,6 +25,8 @@ describe("OpenAPI document", () => {
       "/api/church/membership",
       "/api/church/rejoin-bars",
       "/api/church/rejoin-bars/{barId}",
+      "/api/church/retention-preview",
+      "/api/church/settings",
       "/api/comments/{id}",
       "/api/email-invites/by-token/{token}",
       "/api/email-invites/by-token/{token}/accept",

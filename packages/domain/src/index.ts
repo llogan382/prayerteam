@@ -5,7 +5,7 @@ export { HealthResponse, MetaResponse, ReadyResponse } from "./meta.ts";
 export { Account, BlockedMember, BlockList, MeResponse, Member, Team, TeamList } from "./church.ts";
 export { AccountDeletion } from "./account-deletion.ts";
 export { ChurchMember, ChurchMemberList, RejoinBar, RejoinBarList } from "./church-members.ts";
-export { FieldError, Problem, problem, problemContentType } from "./problem.ts";
+export { FieldError, Problem, problem, problemContentType, type ProblemOptions } from "./problem.ts";
 export { isProblemStatus, ProblemCode, problemCodes } from "./problem-catalogue.ts";
 export { minPasswordLength } from "./password.ts";
 export { normaliseEmail } from "./email.ts";
@@ -58,3 +58,14 @@ export {
   SendEmailInviteJobPayload,
   termsVersion,
 } from "./email-invite.ts";
+export {
+  ChurchSettings,
+  ChurchSettingsChange,
+  deletionDate,
+  RetentionPeriod,
+  RetentionPreview,
+  RetentionPreviewQuery,
+  retentionMonths,
+  retentionPeriods,
+  shortensRetention,
+} from "./retention.ts";

@@ -24,10 +24,13 @@ import { z } from "zod";
 // - cannot_block: a Block on yourself, or on anyone who isn't a Member of
 //   your Church (an unknown id included, so ids can't be probed).
 // - not_church_admin: a Church Admin's action (a Weekly Summary, the
-//   Members list, removal, the rejoin bars) by a Member.
+//   Members list, removal, the rejoin bars, Church settings) by a Member.
 // - cannot_remove_church_admin: a Church Admin may remove only Members who
 //   aren't Church Admins, from the Church or a Team; the Platform Admin
 //   removes the role (#36).
+// - retention_change_needs_confirmation: a shorter retention period would
+//   delete Archived Prayer Requests within a day (#35): resend with
+//   `confirmedDeletionCount` equal to the problem's `deletionCount`.
 // - incorrect_password: deleting your Account with the wrong password;
 //   nothing changes.
 // - cannot_remove_from_last_team: a Member belongs to one or more Teams;
@@ -65,6 +68,7 @@ export const problemStatuses = {
   not_church_admin: [403],
   cannot_remove_church_admin: [403],
   cannot_remove_from_last_team: [409],
+  retention_change_needs_confirmation: [409],
   incorrect_password: [403],
   already_a_member: [409],
   already_in_another_church: [409],
