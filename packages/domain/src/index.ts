@@ -65,6 +65,7 @@ export {
   RetentionPeriod,
   RetentionPreview,
   RetentionPreviewQuery,
+  RetentionPurgeJobPayload,
   retentionMonths,
   retentionPeriods,
   shortensRetention,

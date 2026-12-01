@@ -9,7 +9,6 @@ import { type JobRunner, startJobRunner, stoppedJobRunner } from "./jobs/runner.
 import { accountDeletionRoutes } from "./account-deletion.ts";
 import { blockRoutes } from "./blocks.ts";
 import { churchMemberRoutes } from "./church-members.ts";
-import { churchSettingsRoutes } from "./church-settings.ts";
 import { churchMembershipRoutes } from "./church-membership.ts";
 import { emailInvites } from "./email-invites/index.ts";
 import { notifications, type Notify } from "./notifications/index.ts";
@@ -22,7 +21,7 @@ import { openApiComponents, transformRoute } from "./openapi.ts";
 import { placeholderRoutes } from "./placeholder.ts";
 import { prayedMarkRoutes } from "./prayed-marks.ts";
 import { prayerRequestRoutes } from "./prayer-requests.ts";
-import { retentionPurgeJob } from "./retention-job.ts";
+import { retention } from "./retention/index.ts";
 import { handleProblems } from "./problems.ts";
 import { teamRoutes } from "./teams.ts";
 import { updateRoutes } from "./updates.ts";
@@ -56,9 +55,10 @@ export async function buildApp(config: AppConfig) {
   app.decorate("accounts", accounts);
   const invites = emailInvites(config);
   const notices = notifications(config);
+  const retained = retention(config);
   const jobs = config.jobRunner
     ? await startJobRunner(config.jobRunner, {
-        jobs: [...invites.jobs, ...notices.jobs, retentionPurgeJob, ...(config.testJobs ?? [])],
+        jobs: [...invites.jobs, ...notices.jobs, ...retained.jobs, ...(config.testJobs ?? [])],
         clock: config.clock,
         log: app.log,
         db: config.database,
@@ -108,7 +108,7 @@ export async function buildApp(config: AppConfig) {
         await api.register(routes(config.database));
       await api.register(notificationSettingsRoutes(config.database, config.clock));
       await api.register(weeklySummaryRoutes(config.database, config.clock));
-      await api.register(churchSettingsRoutes(config.database, config.clock));
+      await api.register(retained.routes);
       await api.register(accountDeletionRoutes(config.database, config.clock, config.auth.rateLimit));
       await api.register(invites.routes);
 

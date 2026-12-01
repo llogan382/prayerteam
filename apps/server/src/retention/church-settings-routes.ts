@@ -2,10 +2,10 @@ import { type Database, getChurchSettings, retentionPreview, setChurchSettings }
 import { ChurchSettings, ChurchSettingsChange, RetentionPreview, RetentionPreviewQuery } from "@prayerteam/domain";
 import type { FastifyPluginCallback } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type { Clock } from "./jobs/define.ts";
-import { written } from "./outcome.ts";
-import { ProblemError } from "./problems.ts";
-import { memberViewer } from "./viewer.ts";
+import type { Clock } from "../jobs/define.ts";
+import { written } from "../outcome.ts";
+import { ProblemError } from "../problems.ts";
+import { memberViewer } from "../viewer.ts";
 
 const config = { member: true };
 

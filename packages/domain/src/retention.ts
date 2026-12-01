@@ -67,3 +67,7 @@ export function deletionDate(archivedAt: Date, timeZone: string, period: Retenti
   const months = retentionMonths[period];
   return months === null ? null : addMonths(localDate(archivedAt, timeZone), months);
 }
+
+// The daily retention purge's payload: none, since each run purges whatever
+// is due in every Church.
+export const RetentionPurgeJobPayload = z.object({});

@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
+import { TestClock } from "pg-boss";
 import { describe, expect, it } from "vitest";
 import { fixtures, testApp, testDatabase, testDatabaseUrl } from "./app.ts";
+import { tickUntil } from "./jobs.ts";
 import { inbox, settle } from "./notifications.ts";
 import { feedUrl, post, titles } from "./prayer-requests.ts";
 import { archived, archivedCount, deletesOn, detail, purgeAt, retentionApp, retentionChurch } from "./retention.ts";
@@ -66,13 +68,23 @@ describe("the retention purge", () => {
     expect(await inbox(church.as.ann)).toEqual([]);
   });
 
-  it("is scheduled daily at 03:00 UTC while the runner polls", async () => {
-    await testApp({ jobRunner: { connectionString: testDatabaseUrl, maxConnections: 2, poll: true } });
-
+  // The smoke test: the schedule is registered, and fires the purge at
+  // 03:00 UTC on the clock, as in production.
+  it("runs from its daily 03:00 UTC schedule while the runner polls", { timeout: 60_000 }, async () => {
+    const clock = new TestClock("2027-01-10T12:00:00Z");
+    const app = await testApp({ clock, jobRunner: { connectionString: testDatabaseUrl, maxConnections: 2 } });
     const schedules = await testDatabase.db.execute<{ cron: string }>(
       sql`select cron from pgboss.schedule where name = 'retention-purge'`,
     );
     expect(schedules.rows).toEqual([{ cron: "0 3 * * *" }]);
+    const church = await retentionChurch(app);
+    const { id } = await archived(app, church, "2027-01-10T12:00:00Z");
+
+    await clock.setTime("2028-01-10T02:59:30Z");
+    await tickUntil(clock, async () => (await detail(church.as.ann, id)) === null);
+
+    expect(await detail(church.as.ann, id)).toBeNull();
+    expect(clock.now()).toBeGreaterThanOrEqual(Date.parse("2028-01-10T03:00:00Z"));
   });
 
   it("can run twice at the same time, and clears a backlog bigger than one batch", async () => {

@@ -3,7 +3,7 @@ import { TestClock } from "pg-boss";
 import { expect } from "vitest";
 import type { App } from "../src/app.ts";
 import type { ChurchSpec } from "../src/fixture-church.ts";
-import { retentionPurgeJob } from "../src/retention-job.ts";
+import { retentionPurgeJob } from "../src/retention/job.ts";
 import { drainJobs, fixtures, testApp } from "./app.ts";
 import { type Client, testChurch } from "./members.ts";
 

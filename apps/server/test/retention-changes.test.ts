@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deletionDate } from "@prayerteam/domain";
 import { expectProblem } from "./problem.ts";
 import { archived, archivedCount, detail, purgeAt, retentionApp, retentionChurch, setPeriod } from "./retention.ts";
 
@@ -59,20 +60,26 @@ describe("changing the retention period", () => {
 
   it("stops the clock on un-archiving, and restarts it from zero on re-archiving", async () => {
     const { app, clock } = await retentionApp();
-    const church = await retentionChurch(app);
+    const church = await retentionChurch(app, { timeZone: "America/Chicago" });
     const { id } = await archived(app, church, "2020-01-01T12:00:00Z");
     expect((await church.as.ann.delete(`/api/prayer-requests/${id}/archived`)).statusCode).toBe(200);
     await purgeAt(app, clock, "2030-01-01T03:00:00Z");
     expect(await detail(church.as.ann, id)).toMatchObject({ state: "active" });
 
-    // Re-archived now, by the database's clock.
+    // Re-archived now, by the database's clock: a year from the Church's
+    // local date then, which may change during the request.
+    const before = new Date();
     expect((await church.as.ann.put(`/api/prayer-requests/${id}/archived`)).statusCode).toBe(200);
+    const after = new Date();
     const deletesOn = (await detail(church.as.ann, id))?.deletesOn;
-    expect(deletesOn).toBe(`${new Date().getUTCFullYear() + 1}-${new Date().toISOString().slice(5, 10)}`);
-    const dayBefore = new Date(Date.parse(`${deletesOn}T00:00:00Z`) - 60_000).toISOString();
-    await purgeAt(app, clock, dayBefore);
-    expect(await detail(church.as.ann, id)).not.toBeNull();
+    const expected = [before, after].map((at) => deletionDate(at, "America/Chicago", "one_year"));
+    expect(expected).toContain(deletesOn);
+    // In Chicago, 03:00 UTC on that date is still the evening before; the
+    // next day's run is the first on the date.
     await purgeAt(app, clock, `${deletesOn}T03:00:00Z`);
+    expect(await detail(church.as.ann, id)).not.toBeNull();
+    const nextRun = new Date(Date.parse(`${deletesOn}T03:00:00Z`) + 86_400_000).toISOString();
+    await purgeAt(app, clock, nextRun);
     expect(await detail(church.as.ann, id)).toBeNull();
   });
 });

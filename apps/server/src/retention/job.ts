@@ -3,12 +3,12 @@
 // deletes what is due by each Church's own local date, so nothing goes
 // before the date shown. Logs counts only, never content.
 import { purgeArchivedPrayerRequests } from "@prayerteam/db/system";
-import { z } from "zod";
-import { defineJob } from "./jobs/define.ts";
+import { RetentionPurgeJobPayload } from "@prayerteam/domain";
+import { defineJob } from "../jobs/define.ts";
 
 export const retentionPurgeJob = defineJob({
   name: "retention-purge",
-  payload: z.object({}),
+  payload: RetentionPurgeJobPayload,
   cron: "0 3 * * *",
   // One at a time: a run queued while another waits adds nothing.
   singletonKey: () => "retention-purge",
