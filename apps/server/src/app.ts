@@ -90,7 +90,7 @@ export async function buildApp(config: AppConfig) {
       accounts.mount(api);
       api.addHook("onRequest", viewerHook(config.database));
 
-      await api.register(coreRoutes(config.database, config.minimumVersions));
+      await api.register(coreRoutes(config.database, config.minimumVersions, jobs));
       // The Team data routes, which need only the database.
       for (const routes of [
         teamRoutes,

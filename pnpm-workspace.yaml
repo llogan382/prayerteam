@@ -54,6 +54,10 @@ catalog:
   # Auth email (apps/server, #32): SMTP to Mailpit locally, SES in production
   nodemailer: ^10.6.1
   "@aws-sdk/client-sesv2": ^3.1179.0
+  # Production config (apps/server, #34): secrets and minimum versions from
+  # SSM, the RDS-managed database password from Secrets Manager
+  "@aws-sdk/client-ssm": ^3.1179.0
+  "@aws-sdk/client-secrets-manager": ^3.1179.0
   # Typed API client (packages/api-client, ADR 0002)
   openapi-typescript: 7.13.0
   openapi-fetch: 0.17.0
@@ -103,3 +107,5 @@ minimumReleaseAgeExclude:
   - "@fallow-cli/win32-x64-msvc@3.50.0"
   - fallow@3.50.0
   - "@aws-sdk/client-sesv2@3.1179.0"
+  - "@aws-sdk/client-ssm@3.1179.0"
+  - "@aws-sdk/client-secrets-manager@3.1179.0"

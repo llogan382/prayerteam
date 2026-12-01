@@ -77,3 +77,18 @@ jobs:
           name: playwright-report
           path: apps/mobile/playwright-report
           retention-days: 7
+
+  # The production image and the real deploy.sh against local Docker (#34):
+  # first deploy, a zero-downtime switch, and failed deploys that leave the
+  # old slot serving (deploy/smoke/run.sh). amd64 here; production builds
+  # arm64 in the deploy workflow.
+  deploy-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the server image
+        run: docker build --file apps/server/Dockerfile --tag prayerteam-server:ci .
+
+      - name: Deploy smoke test
+        run: deploy/smoke/run.sh prayerteam-server:ci

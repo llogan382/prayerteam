@@ -1,0 +1,121 @@
+name: Deploy
+
+# Production deploy on every merge to main (#34, ADR 0005). Pull requests
+# have already passed CI (#15). Steps: cdk deploy when infra/ changed, the
+# server image, deploy.sh on the instance, then the web build, so new web
+# code never calls an API that hasn't shipped.
+on:
+  push:
+    branches: [main]
+
+# One deploy at a time, and never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  # GitHub's OIDC token, for the prayerteam-github-deploy role. Only main of
+  # this repository may assume it (infra/src/app/deploy-role.ts).
+  id-token: write
+
+jobs:
+  deploy:
+    # Native arm64, so the Graviton image builds without emulation.
+    runs-on: ubuntu-24.04-arm
+    # No `environment:` here: it would change the OIDC subject to
+    # repo:…:environment:…, which the deploy role's trust policy refuses.
+    env:
+      AWS_REGION: us-east-1
+      # A repository variable (deploy/README.md, "First deploy").
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The pushed range, to see whether infra/ changed.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/prayerteam-github-deploy
+          role-session-name: deploy-${{ github.run_id }}
+          aws-region: us-east-1
+
+      - name: Did infra/ change?
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$BEFORE" =~ ^0+$ ]] || ! git cat-file -e "$BEFORE^{commit}" 2> /dev/null \
+            || ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- infra/; then
+            echo "infra=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: cdk deploy
+        if: steps.changes.outputs.infra == 'true'
+        run: pnpm --filter @prayerteam/infra exec cdk deploy --all --require-approval never
+
+      # Bucket names, distribution, instance and document, from the
+      # PrayerTeamApp outputs. Read through the CDK bootstrap lookup role, so
+      # the deploy role needs no read access of its own.
+      - name: Read the stack outputs
+        run: |
+          lookup_role="arn:aws:iam::$AWS_ACCOUNT_ID:role/cdk-hnb659fds-lookup-role-$AWS_ACCOUNT_ID-$AWS_REGION"
+          read -r key secret token < <(aws sts assume-role --role-arn "$lookup_role" \
+            --role-session-name "deploy-outputs-$GITHUB_RUN_ID" \
+            --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)
+          AWS_ACCESS_KEY_ID="$key" AWS_SECRET_ACCESS_KEY="$secret" AWS_SESSION_TOKEN="$token" \
+            aws cloudformation describe-stacks --stack-name PrayerTeamApp \
+            --query 'Stacks[0].Outputs[].[OutputKey,OutputValue]' --output text |
+            while read -r name value; do echo "$name=$value" >> "$GITHUB_ENV"; done
+
+      - name: Build and push the server image
+        run: |
+          image="$ImageRepositoryUri:$GITHUB_SHA"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${ImageRepositoryUri%%/*}"
+          # Tags are immutable: a re-run of the same commit reuses its image.
+          if docker manifest inspect "$image" > /dev/null 2>&1; then
+            echo "$image is already in ECR"
+          else
+            docker build --file apps/server/Dockerfile --tag "$image" .
+            docker push "$image"
+          fi
+
+      # compose.yaml, the Caddyfile and deploy.sh; the document copies them
+      # to the instance before running deploy.sh.
+      - name: Upload the deploy files
+        run: >-
+          aws s3 cp deploy/ "s3://$DeployBucketName/deploy/" --recursive --only-show-errors
+          --exclude 'smoke/*' --exclude README.md
+
+      - name: Deploy the server
+        run: .github/scripts/run-deploy-command.sh "$DeployDocumentName" "$InstanceId" "$GITHUB_SHA"
+
+      - name: Build the web app
+        run: pnpm export:web
+
+      # Hashed assets are cached for a year; everything else, index.html
+      # above all, is revalidated, so Members get a release right after the
+      # invalidation. Stale files go last, once the new ones are in place.
+      - name: Upload the web app
+        working-directory: apps/mobile/dist
+        run: |
+          aws s3 sync . "s3://$WebBucketName/" --only-show-errors \
+            --exclude '*' --include '_expo/static/*' --cache-control 'public, max-age=31536000, immutable'
+          aws s3 sync . "s3://$WebBucketName/" --only-show-errors \
+            --exclude '_expo/static/*' --cache-control 'no-cache'
+          aws s3 sync . "s3://$WebBucketName/" --only-show-errors --delete
+
+      # One wildcard path counts as one invalidation; hashed files are
+      # unaffected because their names change with their content.
+      - name: Invalidate CloudFront
+        run: aws cloudfront create-invalidation --distribution-id "$DistributionId" --paths '/*' --query Invalidation.Id --output text

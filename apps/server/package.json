@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/main.ts",
     "start": "node src/main.ts",
+    "migrate": "node src/migrate.ts",
     "generate": "node src/generate.ts",
     "seed": "node src/seed.ts",
     "auth:generate": "auth generate --config src/auth/schema.config.ts --output .better-auth/schema.ts --yes",
@@ -14,7 +15,9 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "catalog:",
     "@aws-sdk/client-sesv2": "catalog:",
+    "@aws-sdk/client-ssm": "catalog:",
     "@better-auth/expo": "catalog:",
     "@fastify/swagger": "catalog:",
     "@prayerteam/db": "workspace:*",

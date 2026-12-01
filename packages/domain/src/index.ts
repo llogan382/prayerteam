@@ -1,7 +1,7 @@
 // Shared Zod schemas and types for the app and the API, consumed as TypeScript source.
 // Erasable-only syntax and explicit `.ts` import extensions, so Node can strip types (research doc §4.3).
 export { ProductInfo, productInfo, productName, productTagline } from "./product.ts";
-export { HealthResponse, MetaResponse } from "./meta.ts";
+export { HealthResponse, MetaResponse, ReadyResponse } from "./meta.ts";
 export { Account, BlockedMember, BlockList, MeResponse, Member, Team, TeamList } from "./church.ts";
 export { AccountDeletion } from "./account-deletion.ts";
 export { ChurchMember, ChurchMemberList, RejoinBar, RejoinBarList } from "./church-members.ts";

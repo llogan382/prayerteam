@@ -30,6 +30,7 @@ describe("OpenAPI document", () => {
       "/api/email-invites/by-token/{token}/accept",
       "/api/email-invites/by-token/{token}/accept-new",
       "/api/health",
+      "/api/health/ready",
       "/api/me",
       "/api/me/deletion",
       "/api/me/notification-settings",
@@ -92,7 +93,7 @@ describe("OpenAPI document", () => {
     });
   });
 
-  it("declares the app version headers once, on every operation except health", async () => {
+  it("declares the app version headers once, on every operation except the health probes", async () => {
     const document = openApiDocument(await testApp());
     expect(document.components?.parameters).toMatchObject({
       AppVersion: { in: "header", name: appVersionHeader, required: false, schema: { type: "string" } },
@@ -103,7 +104,8 @@ describe("OpenAPI document", () => {
       for (const method of ["get", "put", "post", "delete", "patch"] as const) {
         if (!item?.[method]) continue;
         const parameters = item[method].parameters ?? [];
-        if (path === "/api/health") expect(parameters, path).not.toEqual(expect.arrayContaining([refs[0]]));
+        if (["/api/health", "/api/health/ready"].includes(path))
+          expect(parameters, path).not.toEqual(expect.arrayContaining([refs[0]]));
         else expect(parameters, `${method} ${path}`).toEqual(expect.arrayContaining(refs));
       }
     }

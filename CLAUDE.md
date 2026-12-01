@@ -11,6 +11,7 @@ Commands and packages: `README.md`. What the README does not say:
 - **Schema.** After changing `packages/db/src/schema/`, run `pnpm --filter @prayerteam/db db:generate` and commit the new migration folder as generated.
 - **Commits.** A PreToolUse hook runs `pnpm fallow` on `git commit` and blocks the commit when it fails. Fix each finding narrowly (`entry`, `ignoreDependencies`, or a `// fallow-ignore-next-line <rule> -- <reason>` comment) and review every change by hand, since an unattended `fallow fix` once deleted real dependencies. When the output says "CRITICAL", find the actual error with `pnpm exec fallow health --format json` (`effective_severity: "error"`); it is usually `maxFileLines` (150).
 - **Feature shape.** A slice runs through every layer: Zod schema in `packages/domain` → viewer-scoped query in `packages/db/src/queries` (ADR 0004) → route and `inject()` test in `apps/server` → screen and hooks in `apps/mobile/src` → Playwright spec in `apps/mobile/e2e`. Comments (`git show c2e036a --stat`) is the worked example.
+- **Background jobs.** Work after a request goes through the job runner (`apps/server/src/jobs/`), never pg-boss directly: `defineJob` with a payload schema from `packages/domain`, list it in the slice's `jobs`, enqueue with `{ tx }` inside the write's transaction, and in tests run it with `drainJobs(app)` and the controllable clock. Email invites are the worked example: `email-invites/job.ts`, the enqueue in `email-invites/index.ts`, and `test/email-invite-sending.test.ts`.
 
 ## Agent skills
 

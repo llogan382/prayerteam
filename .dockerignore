@@ -1,0 +1,14 @@
+# The server image's build context is the repo root (apps/server/Dockerfile);
+# turbo prune picks the server's packages from it.
+.git
+**/node_modules
+**/.turbo
+**/dist
+**/.expo
+**/coverage
+infra/cdk.out
+apps/mobile/ios
+apps/mobile/android
+apps/mobile/playwright-report
+apps/mobile/test-results
+**/.env*

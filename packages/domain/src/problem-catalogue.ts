@@ -47,6 +47,8 @@ import { z } from "zod";
 // - account_exists_sign_in: sign in to accept instead.
 // - terms_not_accepted: agree to the terms of use first.
 // - rate_limited: too many requests from this address; try later.
+// - not_ready: GET /api/health/ready while the database doesn't answer or
+//   the job runner isn't running (#34). Only deploy.sh reads it.
 export const problemStatuses = {
   validation_failed: [400, 413, 414, 415],
   invalid_cursor: [400],
@@ -79,6 +81,7 @@ export const problemStatuses = {
   account_exists_sign_in: [409],
   terms_not_accepted: [422],
   rate_limited: [429],
+  not_ready: [503],
 } as const;
 
 export type ProblemCode = keyof typeof problemStatuses;

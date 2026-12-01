@@ -1,0 +1,22 @@
+# The CI stand-in for the API instance (deploy/smoke/run.sh, #34): the real
+# compose.yaml with Caddy in plain HTTP on a local port, and a Postgres of
+# its own in place of RDS. Images come from the local Docker, not ECR.
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:${SMOKE_PORT:-8480}:80"
+    environment:
+      ORIGIN_SITE: "http://:80"
+
+  postgres:
+    # Same image as the root compose.yaml and CI.
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_USER: prayerteam
+      POSTGRES_PASSWORD: prayerteam
+      POSTGRES_DB: prayerteam
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "prayerteam"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
