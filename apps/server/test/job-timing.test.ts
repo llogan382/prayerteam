@@ -63,9 +63,12 @@ describe("delayed jobs", () => {
   });
 });
 
-describe("cron schedules", () => {
+// Each test names its own jobs: one left queued by an earlier test would
+// otherwise run in a later one, on the same database. Up to 30 clock ticks
+// need more than the default timeout under load.
+describe("cron schedules", { timeout: 60_000 }, () => {
   test("two instances with the same schedule run it once per tick", async () => {
-    const { job, runs } = countingJob({ cron: "* * * * *" });
+    const { job, runs } = countingJob({ cron: "* * * * *", name: "test-cron-shared" });
     const clock = new TestClock("2027-04-01T09:00:30Z");
     await pollingApp([job], clock);
     await pollingApp([job], clock);
@@ -81,13 +84,16 @@ describe("cron schedules", () => {
     const clock = new TestClock("2027-04-01T09:00:30Z");
     const everyMinute = { cron: "* * * * *" };
     const first = await pollingApp(
-      [countingJob(everyMinute).job, countingJob({ ...everyMinute, name: "test-kept" }).job],
+      [
+        countingJob({ ...everyMinute, name: "test-cron-removed" }).job,
+        countingJob({ ...everyMinute, name: "test-cron-kept" }).job,
+      ],
       clock,
     );
     await first.close();
 
-    const removed = countingJob();
-    const kept = countingJob({ ...everyMinute, name: "test-kept" });
+    const removed = countingJob({ name: "test-cron-removed" });
+    const kept = countingJob({ ...everyMinute, name: "test-cron-kept" });
     await pollingApp([removed.job, kept.job], clock);
     await tickUntil(clock, () => kept.runs.length >= 3);
     expect(kept.runs.length).toBeGreaterThanOrEqual(3);

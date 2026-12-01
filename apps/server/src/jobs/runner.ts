@@ -71,6 +71,15 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
   };
   const runDeps = { ...deps, enqueue };
 
+  // Schedules live in the database, so one dropped from the code would keep
+  // firing; only the declared ones stay. First, so it fires as little as
+  // possible.
+  if (poll) {
+    const declared = new Set(deps.jobs.filter((job) => job.cron).map((job) => job.name));
+    for (const schedule of await boss.getSchedules()) {
+      if (!declared.has(schedule.name)) await boss.unschedule(schedule.name, schedule.key);
+    }
+  }
   for (const job of deps.jobs) {
     await registerQueue(boss, job);
     if (!poll) continue;
@@ -81,14 +90,6 @@ export async function startJobRunner(config: JobRunnerConfig, deps: Dependencies
       }
     });
     if (job.cron) await boss.schedule(job.name, job.cron, {});
-  }
-  // Schedules live in the database, so one dropped from the code would keep
-  // firing; only the declared ones stay.
-  if (poll) {
-    const declared = new Set(deps.jobs.filter((job) => job.cron).map((job) => job.name));
-    for (const schedule of await boss.getSchedules()) {
-      if (!declared.has(schedule.name)) await boss.unschedule(schedule.name, schedule.key);
-    }
   }
 
   let running = true;
