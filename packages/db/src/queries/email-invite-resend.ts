@@ -3,7 +3,8 @@ import type { Transaction } from "../database.ts";
 import { member } from "../schema/church.ts";
 import { emailInvite, emailInviteSend } from "../schema/email-invite.ts";
 import type { MemberViewer } from "../viewer.ts";
-import { asChurchAdmin, overDailyLimit, type SendLimits } from "./email-invite-rows.ts";
+import { overDailyLimit, type SendLimits } from "./email-invite-rows.ts";
+import { asChurchAdmin } from "./visibility.ts";
 import { refused, type Written } from "./outcome.ts";
 
 // Resend: a pending invite in the viewer's Church, expired ones included.

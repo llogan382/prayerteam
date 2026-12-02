@@ -31,6 +31,17 @@ export function timeAgo(iso: string, now = Date.now()): string {
   return new Date(iso).toLocaleDateString();
 }
 
+// A calendar day the API sends as YYYY-MM-DD, already in the Church's time
+// zone (#35), such as "3 March 2028": shown as that day wherever the phone is.
+export function calendarDate(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 // After any change to Prayer Requests or Blocks: feeds, counts and details
 // all refetch, so every screen shows what the API now says.
 export function refreshAll(): Promise<void> {

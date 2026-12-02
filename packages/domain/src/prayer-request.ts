@@ -62,6 +62,10 @@ export const PrayerRequest = z.object({
   // and Answered.
   isFollowing: z.boolean(),
   createdAt: z.iso.datetime({ offset: true }),
+  // Detail only, for the requester and Church Admins: the calendar day, in
+  // the Church's time zone, an Archived request is deleted on (ADR 0008,
+  // #35). Absent when the Church keeps them forever.
+  deletesOn: z.iso.date().optional(),
 });
 export type PrayerRequest = z.infer<typeof PrayerRequest>;
 

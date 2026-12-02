@@ -7,7 +7,7 @@ import { account } from "../schema/auth.ts";
 import { member } from "../schema/church.ts";
 import { emailInvite } from "../schema/email-invite.ts";
 import type { MemberViewer } from "../viewer.ts";
-import { asChurchAdmin } from "./email-invite-rows.ts";
+import { asChurchAdmin } from "./visibility.ts";
 import { refused, type Written } from "./outcome.ts";
 import { allOf } from "./expect.ts";
 

@@ -1,4 +1,11 @@
-import { isProblemStatus, type Problem, type ProblemCode, problem, problemContentType } from "@prayerteam/domain";
+import {
+  isProblemStatus,
+  type Problem,
+  type ProblemCode,
+  type ProblemOptions,
+  problem,
+  problemContentType,
+} from "@prayerteam/domain";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
 
@@ -14,9 +21,10 @@ export class ProblemError extends Error {
   override name = "ProblemError";
   readonly problem: Problem;
 
-  constructor(code: ProblemCode, detail?: string) {
-    super(detail ?? code);
-    this.problem = problem(code, detail === undefined ? {} : { detail });
+  constructor(code: ProblemCode, detailOrOptions?: string | ProblemOptions<ProblemCode>) {
+    const options = typeof detailOrOptions === "string" ? { detail: detailOrOptions } : (detailOrOptions ?? {});
+    super(options.detail ?? code);
+    this.problem = problem(code, options);
   }
 }
 

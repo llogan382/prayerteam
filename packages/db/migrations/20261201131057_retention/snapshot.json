@@ -1,0 +1,122 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "147f7c91-ecbb-47d2-9077-a7f8d8ba89b4",
+  "prevIds": [
+    "2b38ee2e-ba4a-4cb6-b51c-ffef67462a2e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "retention_period"
+      ],
+      "writes": [
+        "s|enum|public.retention_period",
+        "n|enum|public.retention_period",
+        "e|enum|public.retention_period",
+        "n|type|public.retention_period"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "church",
+        "retention_period"
+      ],
+      "writes": [
+        "s|col|public.church.retention_period",
+        "n|col|public.church.retention_period",
+        "e|col|public.church.retention_period"
+      ],
+      "reads": [
+        "n|tbl|public.church",
+        "n|sch|public",
+        "n|enum|public.retention_period"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "prayer_request",
+        "prayer_request_archived_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.prayer_request_archived_at_idx",
+        "n|idx|public.prayer_request_archived_at_idx",
+        "e|idx|public.prayer_request_archived_at_idx",
+        "n|rel|public.prayer_request_archived_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.prayer_request",
+        "n|sch|public",
+        "n|col|public.prayer_request.archived_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "retention_period",
+        "values": [
+          "six_months",
+          "one_year",
+          "two_years",
+          "never"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "church",
+        "name": "retention_period",
+        "type": "retention_period",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'one_year'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "prayer_request",
+        "name": "prayer_request_archived_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "archived_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"archived_at\" is not null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

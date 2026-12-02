@@ -4,13 +4,19 @@
 // can see and by their Blocks; writes put their conditions in the WHERE
 // clause. A request the viewer can't see is indistinguishable from one that
 // doesn't exist.
-import type { PrayerRequest, PrayerRequestCounts, PrayerRequestState } from "@prayerteam/domain";
+import {
+  deletionDate,
+  type PrayerRequest,
+  type PrayerRequestCounts,
+  type PrayerRequestState,
+} from "@prayerteam/domain";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { team } from "../schema/church.ts";
 import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { type FeedPosition, inTab, teamIsVisible, toPrayerRequest, visibleRequests } from "./prayer-request-rows.ts";
+import { churchRetention } from "./retention-due.ts";
 import { notBlockedBy, teamVisibleTo } from "./visibility.ts";
 import { one } from "./expect.ts";
 
@@ -57,7 +63,14 @@ export async function prayerRequestCounts(
 }
 
 // Get Prayer Request: null when it is missing or the viewer can't see it.
+// The requester and Church Admins see when an Archived one is deleted; a
+// Former member's request has no requester, so only Church Admins.
 export async function getPrayerRequest(db: Database, viewer: MemberViewer, id: string): Promise<PrayerRequest | null> {
   const [row] = await visibleRequests(db, viewer, eq(prayerRequest.id, id));
-  return row ? toPrayerRequest(viewer, row) : null;
+  if (!row) return null;
+  const request = toPrayerRequest(viewer, row);
+  if (!row.archivedAt || !(request.isRequester || viewer.member.isChurchAdmin)) return request;
+  const church = await churchRetention(db, viewer.member.churchId);
+  const deletesOn = church && deletionDate(row.archivedAt, church.timeZone, church.retentionPeriod);
+  return deletesOn ? { ...request, deletesOn } : request;
 }

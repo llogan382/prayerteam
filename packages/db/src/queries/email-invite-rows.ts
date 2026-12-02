@@ -1,5 +1,5 @@
-// What the Email Invite queries share: the Church Admin check, the daily
-// limit and the inviter's name.
+// What the Email Invite queries share: the daily limit and the inviter's
+// name.
 import { and, count, eq, gt, sql } from "drizzle-orm";
 import type { Transaction } from "../database.ts";
 import { account } from "../schema/auth.ts";
@@ -9,15 +9,6 @@ import type { MemberViewer } from "../viewer.ts";
 import { one } from "./expect.ts";
 
 const day = 24 * 60 * 60 * 1000;
-
-// The viewer's own Member row, only while they are a Church Admin.
-export function asChurchAdmin(viewer: MemberViewer) {
-  return and(
-    eq(member.id, viewer.member.id),
-    eq(member.churchId, viewer.member.churchId),
-    eq(member.isChurchAdmin, true),
-  );
-}
 
 export interface SendLimits {
   now: Date;

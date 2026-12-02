@@ -7,9 +7,13 @@
 // - a Team membership's Member and Team are in the same Church
 // - a Block's two Members are in the same Church
 import { sql } from "drizzle-orm";
-import { boolean, check, index, pgTable, primaryKey, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { retentionPeriods } from "@prayerteam/domain";
+import { boolean, check, index, pgEnum, pgTable, primaryKey, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { account } from "./auth.ts";
 import { createdAt, id, timestamptz, updatedAt } from "./columns.ts";
+
+// How long Archived Prayer Requests are kept (ADR 0008, #35).
+export const retentionPeriod = pgEnum("retention_period", retentionPeriods);
 
 export const church = pgTable("church", {
   id: id(),
@@ -17,6 +21,7 @@ export const church = pgTable("church", {
   // An IANA zone, such as America/Chicago: dates are shown in the Church's
   // time (ADR 0008).
   timeZone: text("time_zone").notNull(),
+  retentionPeriod: retentionPeriod("retention_period").notNull().default("one_year"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

@@ -3,6 +3,10 @@ import { boolean, check, index, pgTable, text, uuid } from "drizzle-orm/pg-core"
 import { member, team } from "./church.ts";
 import { createdAt, id, timestamptz, updatedAt } from "./columns.ts";
 
+// Every table that references a Prayer Request cascades on its deletion,
+// so the retention purge (ADR 0008, #35) leaves nothing behind. A Report's
+// snapshot is the exception: it must not reference this row at all.
+//
 // State is derived, never stored (#33): Archived if archived_at is set,
 // else Answered if answered_at is set, else Active. Archiving keeps
 // answered_at, so un-archiving restores the right tab.
@@ -31,6 +35,10 @@ export const prayerRequest = pgTable(
   // The feed's keyset order: newest first, id breaking ties (#9).
   (table) => [
     index("prayer_request_feed_idx").on(table.teamId, table.createdAt.desc(), table.id.desc()),
+    // The retention purge's scan (#35).
+    index("prayer_request_archived_at_idx")
+      .on(table.archivedAt)
+      .where(sql`${table.archivedAt} is not null`),
     check(
       "prayer_request_submitter",
       sql`(${table.forSubmitter} or (${table.submitterName} is null and ${table.submitterEmail} is null)) and (${table.submitterEmail} is null or ${table.submitterName} is not null)`,

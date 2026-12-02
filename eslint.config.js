@@ -59,6 +59,27 @@ export default defineConfig(
       },
     },
 
+    // The system entry is Church-wide and outside viewer scope (ADR 0004):
+    // background jobs only, never request handlers (#35).
+    {
+      files: ["apps/server/**"],
+      ignores: ["apps/server/src/**/job.ts", "apps/server/src/**/*-job.ts", "apps/server/src/**/*-jobs.ts"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "@prayerteam/db/system",
+                allowTypeImports: true,
+                message: "Jobs only (ADR 0004): request handlers use the viewer-scoped queries in @prayerteam/db.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+
     // Every package again, after Expo's layer so these settings win (eqeqeq
     // is "smart" in Expo's config).
     sharedRules,

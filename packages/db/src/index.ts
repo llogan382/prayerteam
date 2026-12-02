@@ -45,3 +45,9 @@ export { sendEmailInvite, type SendRefusal } from "./queries/email-invites.ts";
 export { resendEmailInvite } from "./queries/email-invite-resend.ts";
 export type { SendLimits } from "./queries/email-invite-rows.ts";
 export { cancelEmailInvite, listEmailInvites, type InvitePosition } from "./queries/email-invite-list.ts";
+export {
+  getChurchSettings,
+  retentionPreview,
+  setChurchSettings,
+  type NeedsConfirmation,
+} from "./queries/church-settings.ts";

@@ -362,6 +362,8 @@ export interface paths {
                                 isFollowing: boolean;
                                 /** Format: date-time */
                                 createdAt: string;
+                                /** Format: date */
+                                deletesOn?: string;
                             }[];
                             nextCursor: string | null;
                         };
@@ -461,6 +463,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -609,6 +613,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -705,6 +711,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -786,6 +794,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -879,6 +889,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -960,6 +972,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -2127,6 +2141,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -2208,6 +2224,8 @@ export interface paths {
                             isFollowing: boolean;
                             /** Format: date-time */
                             createdAt: string;
+                            /** Format: date */
+                            deletesOn?: string;
                         };
                     };
                 };
@@ -2448,6 +2466,155 @@ export interface paths {
                     };
                     content: {
                         "text/plain; charset=utf-8": string;
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/church/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            retentionPeriod: "six_months" | "one_year" | "two_years" | "never";
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        retentionPeriod: "six_months" | "one_year" | "two_years" | "never";
+                        confirmedDeletionCount?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            retentionPeriod: "six_months" | "one_year" | "two_years" | "never";
+                        };
+                    };
+                };
+                /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/church/retention-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    period: "six_months" | "one_year" | "two_years" | "never";
+                };
+                header?: {
+                    /** @description The app's version, MAJOR.MINOR.PATCH. Below the platform's minimum: 426 upgrade_required. */
+                    "x-app-version"?: components["parameters"]["AppVersion"];
+                    /** @description Required with the version header. web is never blocked. */
+                    "x-app-platform"?: components["parameters"]["AppPlatform"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deletionCount: number;
+                        };
                     };
                 };
                 /** @description An error, as RFC 9457 problem+json. Branch on `code`. */
@@ -2993,12 +3160,13 @@ export interface components {
             title: string;
             status: number;
             /** @enum {string} */
-            code: "validation_failed" | "invalid_cursor" | "invalid_app_version" | "upgrade_required" | "not_found" | "internal_error" | "unauthenticated" | "not_a_member" | "not_team_member" | "prayer_request_archived" | "cannot_block" | "cannot_pray_own_request" | "not_church_admin" | "cannot_remove_church_admin" | "cannot_remove_from_last_team" | "incorrect_password" | "already_a_member" | "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join" | "invite_already_pending" | "invite_limit_reached" | "invite_expired" | "invite_used" | "invite_cancelled" | "invite_superseded" | "invite_not_found" | "invite_for_another_account" | "account_exists_sign_in" | "terms_not_accepted" | "rate_limited" | "not_ready";
+            code: "validation_failed" | "invalid_cursor" | "invalid_app_version" | "upgrade_required" | "not_found" | "internal_error" | "unauthenticated" | "not_a_member" | "not_team_member" | "prayer_request_archived" | "cannot_block" | "cannot_pray_own_request" | "not_church_admin" | "cannot_remove_church_admin" | "cannot_remove_from_last_team" | "retention_change_needs_confirmation" | "incorrect_password" | "already_a_member" | "already_in_another_church" | "rejoin_barred" | "platform_admin_cannot_join" | "invite_already_pending" | "invite_limit_reached" | "invite_expired" | "invite_used" | "invite_cancelled" | "invite_superseded" | "invite_not_found" | "invite_for_another_account" | "account_exists_sign_in" | "terms_not_accepted" | "rate_limited" | "not_ready";
             detail?: string;
             errors?: {
                 path: string;
                 message: string;
             }[];
+            deletionCount?: number;
         };
     };
     responses: never;

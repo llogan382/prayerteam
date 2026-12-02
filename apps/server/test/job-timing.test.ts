@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import { type AnyJob, defineJob } from "../src/jobs/define.ts";
 import { drainJobs, testApp, testDatabaseUrl } from "./app.ts";
+import { tickUntil } from "./jobs.ts";
 
 const minute = 60_000;
 
@@ -35,16 +36,6 @@ const enqueueDelayed =
 // the test's clock: time moves only through clock.tick().
 function pollingApp(jobs: AnyJob[], clock: TestClock) {
   return testApp({ clock, testJobs: jobs, jobRunner: { connectionString: testDatabaseUrl, maxConnections: 2 } });
-}
-
-// Moves the clock in 10-second steps until `done`, for up to 5 minutes:
-// tick() fires pg-boss's cron passes and worker polls but doesn't wait for
-// handlers.
-async function tickUntil(clock: TestClock, done: () => boolean) {
-  for (let step = 0; step < 30 && !done(); step++) {
-    await clock.tick(10_000);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
 }
 
 describe("delayed jobs", () => {

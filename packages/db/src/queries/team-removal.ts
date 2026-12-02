@@ -7,7 +7,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { member, teamMembership } from "../schema/church.ts";
 import type { MemberViewer } from "../viewer.ts";
-import { asChurchAdmin } from "./email-invite-rows.ts";
+import { asChurchAdmin } from "./visibility.ts";
 import { departTeam } from "./member-exit.ts";
 import { refused, type Written } from "./outcome.ts";
 import type { RemoveRefusal } from "./church-members.ts";
