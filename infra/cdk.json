@@ -2,6 +2,10 @@
   "app": "node bin/app.ts",
   "context": {
     "githubRepo": "llogan382/prayerteam",
+    "domain": "app.churchprayergroup.com",
+    "originDomain": "origin.app.churchprayergroup.com",
+    "hostedZoneId": "Z05085852WXYVGJNE7MC5",
+    "hostedZoneName": "app.churchprayergroup.com",
     "@aws-cdk/core:defaultCrossStackReferences": "strong"
   }
 }
