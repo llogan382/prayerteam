@@ -6,6 +6,15 @@ import { prayerRequest } from "../schema/prayer-request.ts";
 import type { MemberViewer } from "../viewer.ts";
 import { allOf, anyOf } from "./expect.ts";
 
+// The viewer's own Member row, only while they are a Church Admin.
+export function asChurchAdmin(viewer: MemberViewer): SQL | undefined {
+  return and(
+    eq(member.id, viewer.member.id),
+    eq(member.churchId, viewer.member.churchId),
+    eq(member.isChurchAdmin, true),
+  );
+}
+
 // The Teams the viewer can see: their own, or every Team in their Church
 // for a Church Admin. Never another Church's.
 export function teamVisibleTo(viewer: MemberViewer): SQL {

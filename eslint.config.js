@@ -63,7 +63,7 @@ export default defineConfig(
     // background jobs only, never request handlers (#35).
     {
       files: ["apps/server/**"],
-      ignores: ["apps/server/src/**/*job.ts", "apps/server/src/**/*-jobs.ts"],
+      ignores: ["apps/server/src/**/job.ts", "apps/server/src/**/*-job.ts", "apps/server/src/**/*-jobs.ts"],
       rules: {
         "no-restricted-imports": [
           "error",

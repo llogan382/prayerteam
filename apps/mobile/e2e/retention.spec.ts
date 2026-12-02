@@ -36,6 +36,8 @@ test("shortening the period confirms the count first, and cancelling keeps it", 
   );
   await page.getByTestId("confirm-cancel").click();
   await expect(page.getByTestId("retention-one_year")).toHaveAttribute("aria-checked", "true");
+  await page.reload();
+  await expect(page.getByTestId("retention-one_year")).toHaveAttribute("aria-checked", "true");
 
   await page.getByTestId("retention-six_months").click();
   await page.getByTestId("confirm-ok").click();
@@ -48,17 +50,24 @@ test("the requester sees the deletion date; a teammate doesn't, nor anyone once 
   otherDevice,
 }) => {
   const church = await fixtures.church({ members: { pat: { churchAdmin: true }, ann: {}, bob: {} } });
+  // Noon UTC on the 15th of the month 30 days ago: past, and a day every month has.
+  const archivedAt = daysAgo(30);
+  archivedAt.setUTCDate(15);
+  archivedAt.setUTCHours(12, 0, 0, 0);
   const { id } = await fixtures.prayerRequest({
     teamId: church.teams.Everyone!,
     requesterMemberId: church.members.ann!.id,
     title: "Archived exams",
-    archivedAt: new Date("2027-03-03T12:00:00Z"),
+    archivedAt,
   });
   await signInToFeed(page, church.members.ann!);
   await page.goto(`/prayer-requests/${id}`);
-  // The browser's locale picks the order of day and month.
+  // A year after archiving. The browser's locale picks the order of day and month.
+  const day = archivedAt.getUTCDate();
+  const month = archivedAt.toLocaleString("en", { month: "long", timeZone: "UTC" });
+  const year = archivedAt.getUTCFullYear() + 1;
   await expect(page.getByTestId("prayer-request-deletes-on")).toHaveText(
-    /^Will be deleted on (3 March 2028|March 3, 2028)$/,
+    new RegExp(`^Will be deleted on (${day} ${month} ${year}|${month} ${day}, ${year})$`),
   );
 
   const bob = await otherDevice();

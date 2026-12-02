@@ -10,7 +10,7 @@ import { member, team, teamMembership } from "../schema/church.ts";
 import { emailInvite } from "../schema/email-invite.ts";
 import { rejoinBar } from "../schema/rejoin-bar.ts";
 import type { MemberViewer } from "../viewer.ts";
-import { asChurchAdmin } from "./email-invite-rows.ts";
+import { asChurchAdmin } from "./visibility.ts";
 import { departChurch } from "./member-exit.ts";
 import { refused, type Written } from "./outcome.ts";
 

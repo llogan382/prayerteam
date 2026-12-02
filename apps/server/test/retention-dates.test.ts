@@ -1,3 +1,4 @@
+import { deletionDate } from "@prayerteam/domain";
 import { describe, expect, it } from "vitest";
 import { fixtures } from "./app.ts";
 import { archived, deletesOn, purgeAt, retentionApp, retentionChurch, setPeriod } from "./retention.ts";
@@ -73,10 +74,13 @@ describe("the deletion date", () => {
       (await church.as.ann.post(`/api/teams/${church.teams.Everyone!}/prayer-requests`, { title: "Exams" })).statusCode,
     ).toBe(201);
     const [{ id }] = (await church.as.bob.get(`/api/teams/${church.teams.Everyone!}/prayer-requests`)).json().items;
+    // The database archives at its own now(), between these two instants.
+    const before = new Date();
     expect((await church.as.ann.delete("/api/church/membership")).statusCode).toBe(204);
+    const after = new Date();
 
     const date = await deletesOn(church.as.pat, id);
-    expect(date).toBe(nextYear(new Date()));
+    expect([deletionDate(before, "UTC", "one_year"), deletionDate(after, "UTC", "one_year")]).toContain(date);
     expect(await deletesOn(church.as.bob, id)).toBeUndefined();
 
     await purgeAt(app, clock, `${date}T00:01:00Z`);
@@ -84,8 +88,3 @@ describe("the deletion date", () => {
     expect((await church.as.pat.get(`/api/prayer-requests/${id}`)).statusCode).toBe(404);
   });
 });
-
-// A year after `now`'s UTC date: the database archives at its own now().
-function nextYear(now: Date): string {
-  return `${now.getUTCFullYear() + 1}-${now.toISOString().slice(5, 10)}`;
-}

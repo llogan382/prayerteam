@@ -11,7 +11,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "../database.ts";
 import { church, member } from "../schema/church.ts";
 import type { MemberViewer } from "../viewer.ts";
-import { asChurchAdmin } from "./email-invite-rows.ts";
+import { asChurchAdmin } from "./visibility.ts";
 import { refused, type Refused, type Written } from "./outcome.ts";
 import { dueWithinADay } from "./retention-due.ts";
 
