@@ -1,6 +1,6 @@
 import * as ssm from "aws-cdk-lib/aws-ssm";
 import { DB_NAME } from "../data/database.ts";
-import { ORIGIN_SECRET_PARAMETER, REGION, SSM_PREFIX } from "../settings.ts";
+import { ORIGIN_SECRET_PARAMETER, REGION, SSM_PREFIX, senderAddress } from "../settings.ts";
 import { type AppParts, SERVER_ENV_FILE } from "./parts.ts";
 
 // The only command the deploy role may run on the instance: write the
@@ -20,9 +20,8 @@ export function deployDocument(parts: AppParts): ssm.CfnDocument {
     DATABASE_SECRET_ARN: data.databaseSecretArn,
     // The web domain: the auth cookie's origin behind CloudFront (ADR 0003).
     AUTH_BASE_URL: `https://${parts.settings.domain}`,
-    // The SES domain identity (PrayerTeamData) is the hosted zone. Docker's env_file takes
-    // the value as written, spaces and all.
-    EMAIL_FROM: `Prayer Team <no-reply@${parts.settings.hostedZoneName}>`,
+    // Docker's env_file takes the value as written, spaces and all.
+    EMAIL_FROM: `Prayer Team <${senderAddress(parts.settings)}>`,
     // CloudFront, then Caddy, append to X-Forwarded-For (deploy/README.md).
     TRUST_PROXY_HOPS: "2",
   };
