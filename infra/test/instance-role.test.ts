@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MIN_VERSION_PARAMETERS, SECURE_PARAMETERS, SSM_PREFIX } from "../src/settings.ts";
-import { instanceRoleId, synth } from "./stacks.ts";
+import { instanceRoleId, settings, synth } from "./stacks.ts";
 
 const { app } = synth();
 
@@ -31,6 +31,16 @@ describe("instance role", () => {
       .filter((a) => a !== "ecr:GetAuthorizationToken");
     expect(statements.length).toBeGreaterThan(0);
     expect(starred).toEqual([]);
+  });
+
+  it("sends to any verified identity, as the SES sandbox requires, but only from the app's address", () => {
+    const sandbox = statements.find(
+      (s) => s.Effect === "Allow" && actionsOf(s).includes("ses:SendEmail") && s.Condition !== undefined,
+    );
+    expect(JSON.stringify(sandbox?.Resource)).toContain(":identity/*");
+    expect(sandbox?.Condition).toEqual({
+      StringEquals: { "ses:FromAddress": `no-reply@${settings.hostedZoneName}` },
+    });
   });
 
   it("reads exactly the hand-made parameters, by name", () => {

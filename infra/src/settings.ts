@@ -39,6 +39,12 @@ export function parameterName(name: string): string {
   return `${SSM_PREFIX}/${name}`;
 }
 
+// The address the server sends from, in the SES domain identity
+// (PrayerTeamData), which is the hosted zone.
+export function senderAddress(settings: Pick<Settings, "hostedZoneName">): string {
+  return `no-reply@${settings.hostedZoneName}`;
+}
+
 const required = ["domain", "originDomain", "hostedZoneId", "hostedZoneName", "githubRepo"] as const;
 
 export function settingsFromContext(getContext: (key: string) => unknown, account: string | undefined): Settings {
