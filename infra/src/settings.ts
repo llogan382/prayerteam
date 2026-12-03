@@ -9,7 +9,10 @@ export interface Settings {
   // The existing Route 53 hosted zone both names live in.
   hostedZoneId: string;
   hostedZoneName: string;
-  // owner/name of the GitHub repository allowed to deploy from `main`.
+  // The GitHub repository allowed to deploy from `main`, as its OIDC subject
+  // names it. The repository uses immutable subjects, so this is
+  // owner@ownerId/name@repoId, the `sub_claim_prefix` of
+  // `gh api repos/<owner>/<name>/actions/oidc/customization/sub` without `repo:`.
   githubRepo: string;
   // The Parameter Store version of the CloudFront origin secret that
   // CloudFront sends. Bump it after putting a new value (deploy/README.md).

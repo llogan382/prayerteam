@@ -11,7 +11,7 @@ export const settings: Settings = {
   originDomain: "origin.prayer.example.org",
   hostedZoneId: "Z0123456789ABC",
   hostedZoneName: "example.org",
-  githubRepo: "llogan382/prayerteam",
+  githubRepo: "llogan382@26100101/prayerteam@1471728848",
   originSecretVersion: 1,
 };
 

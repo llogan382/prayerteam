@@ -1,7 +1,7 @@
 {
   "app": "node bin/app.ts",
   "context": {
-    "githubRepo": "llogan382/prayerteam",
+    "githubRepo": "llogan382@26100101/prayerteam@1471728848",
     "domain": "app.churchprayergroup.com",
     "originDomain": "origin.app.churchprayergroup.com",
     "hostedZoneId": "Z05085852WXYVGJNE7MC5",
